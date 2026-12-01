@@ -87,7 +87,7 @@ Every key below links to its entry. Scope lists the [files](./settings.md#settin
 | [`disabledMcpjsonServers`](#disabledmcpjsonservers) | Reject specific servers from a project's [`.mcp.json`](https://code.claude.com/docs/en/mcp#project-scope) | MCP | Any file |
 | [`disableMobileSimulatorTools`](#disablemobilesimulatortools) | Block Claude's tools in the [desktop](./desktop.md) iOS Simulator pane | Tools | Managed |
 | [`disableRemoteControl`](#disableremotecontrol) | Turn off [Remote Control](./remote-control.md) everywhere it can start | Remote, desktop, and notifications | Any file |
-| [`disableRemotePreviewScripts`](#disableremotepreviewscripts) | Turn off scripts in the Browser pane's HTML previews in the [desktop](./desktop.md#preview-html-files-in-ssh-and-wsl-sessions) app's SSH and WSL sessions | Remote, desktop, and notifications | Managed |
+| [`disableRemotePreviewScripts`](#disableremotepreviewscripts) | Turn off scripts in HTML files that people open in the [desktop](./desktop.md#preview-html-files-in-ssh-and-wsl-sessions) app's SSH and WSL sessions | Remote, desktop, and notifications | Managed |
 | [`disableSideloadFlags`](#disablesideloadflags) | Reject the CLI flags that sideload [plugins](./plugins/overview.md), [subagents](./sub-agents.md), and [MCP servers](./mcp.md) | Enterprise and managed settings | Managed |
 | [`disableSkillShellExecution`](#disableskillshellexecution) | Stop [skills](./skills.md) and custom commands from running inline shell | Plugins and skills | Any file |
 | [`disableWorkflows`](#disableworkflows) | Turn [dynamic workflows](./workflows.md) off for everyone; use `enableWorkflows` for yourself | Hooks and automation | Any file |
@@ -451,7 +451,7 @@ Unlike most array settings, this key doesn't merge across settings files: the hi
 
 Turn [fast mode](./fast-mode.md) on for sessions where it's available, for interactive work such as rapid iteration or live debugging where you want speed at a higher cost per token. You don't usually edit this key yourself. Running `/fast` writes `fastMode: true` to `~/.claude/settings.json`, and running it again to turn fast mode off removes the key.
 
-On the Anthropic API, only Fable 5.2, Opus 5.5, Opus 5, and Opus 4.8 support fast mode. Running `/fast` from another model switches you to Opus, and switching to an unsupported model turns fast mode off. See [Switch models while fast mode is on](./fast-mode.md#switch-models-while-fast-mode-is-on). On Google Cloud's Agent Platform, [`/fast` switches you to Fable 5.2](https://code.claude.com/docs/en/fast-mode#use-fast-mode-on-agent-platform) instead and doesn't write this key, and Claude Code ignores a saved `true`.
+On the Anthropic API, only Fable 5.2, Opus 5.5, and Opus 5 support fast mode. Running `/fast` from an unsupported model other than Opus 4.8 switches you to Opus. See [Switch models while fast mode is on](./fast-mode.md#switch-models-while-fast-mode-is-on). On Google Cloud's Agent Platform, [`/fast` switches you to Fable 5.2](https://code.claude.com/docs/en/fast-mode#use-fast-mode-on-agent-platform) instead and doesn't write this key, and Claude Code ignores a saved `true`.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: Boolean
@@ -504,7 +504,7 @@ Have Claude respond in a language other than English by default. There is no fix
 
 Cap the [effort level](./model-config.md#adjust-effort-level) a session can use, leaving lower levels available. Any higher level runs at the cap instead, including one from `/effort`, the `/model` picker, `--effort`, [`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/en/env-vars), a skill's or subagent's `effort` frontmatter, or the model's own default. Claude Code applies the cap itself before each request, so it holds on every provider, including Amazon Bedrock, Google Cloud's Agent Platform, and Microsoft Foundry. Requires Claude Code v2.1.267 or later.
 
-* **Scope**: [`Any file`](#scopes). Deploy it in managed settings to enforce it for an organization. When several scopes set a cap, the lowest applies, so a cap set in one scope can't be raised from another
+* **Scope**: [`Any file`](#scopes). Deploy it in managed settings to enforce it for an organization. When several scopes set a cap, the lowest applies
 * **Type**: string, one of `"low"`, `"medium"`, `"high"`, `"xhigh"`, or `"max"`. A `"max"` value sets no cap
 * **Default**: unset, so no cap applies
 * **Per-model caps**: add `maxEffortLevel` to a model's [`modelSettings`](#modelsettings) entry. That entry replaces this key for the model only within the settings source that sets both, such as your user settings or one [managed source](./managed-settings.md#how-claude-code-combines-managed-sources). Set `"max"` there to exempt the model from that source's cap; Claude Code still applies caps from other sources
@@ -1191,7 +1191,7 @@ In `~/.claude/settings.json`, this example starts sessions in auto mode and deni
 }
 ```
 
-The key applies in `-p` runs, interactive terminal sessions, the [VS Code extension](./vs-code.md), local sessions in the [Desktop app](./desktop.md), [subagents](./sub-agents.md), and [agent teams](./agent-teams.md). To deny what would prompt in a single [non-interactive](./headless.md) run instead, pass [`--permission-prompts none`](https://code.claude.com/docs/en/headless#turn-off-permission-prompts-in-unattended-runs) with `-p`.
+The key applies in `-p` runs, interactive terminal sessions, the [VS Code extension](./vs-code.md), local sessions and [SSH sessions](./desktop.md#why-a-task-waits-in-auto-mode-or-bypass-permissions) in the [Desktop app](./desktop.md), [subagents](./sub-agents.md), and [agent teams](./agent-teams.md). To deny what would prompt in a single [non-interactive](./headless.md) run instead, pass [`--permission-prompts none`](https://code.claude.com/docs/en/headless#turn-off-permission-prompts-in-unattended-runs) with `-p`.
 
 #### What else `denyInsteadOfPrompting` stops
 
@@ -2512,11 +2512,11 @@ This example turns off automatic compaction and routes API requests through a pr
 
 ### `fileCheckpointingEnabled`
 
-Have Claude Code snapshot files before each edit so [`/rewind`](https://code.claude.com/docs/en/checkpointing) can restore them. Appears in `/config` as **Rewind code (checkpoints)**, and toggling it there writes this key to your user settings.
+Have Claude Code snapshot the files Claude edits so [`/rewind`](https://code.claude.com/docs/en/checkpointing) can restore them. Appears in `/config` as **Rewind code (checkpoints)**, and toggling it there writes this key to your user settings.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: Boolean
-  * `true`: Claude Code snapshots files before each edit so `/rewind` can restore them
+  * `true`: Claude Code snapshots the files Claude edits so `/rewind` can restore them
   * `false`: Claude Code doesn't snapshot files, so `/rewind` can't restore them
 * **Default**: `true`
 * **Per-session overrides**: [`CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING`](https://code.claude.com/docs/en/env-vars) turns checkpointing off for one session; whichever of the two turns it off, the other can't turn it back on
@@ -2780,7 +2780,9 @@ If the shell you name isn't available, Claude Code uses the other one: `"powersh
 
 ### `dialogExpiry`
 
-Set the deadline for dialogs Claude Code [forwards to a remote client](./remote-control.md#limitations), such as a Remote Control or SDK host, and for the approval dialog for a [held cross-session message](./cross-session-messaging.md#control-inbound-messages). On Claude Code v2.1.236 or later, the same deadline bounds the mid-session [Fable usage-credits consent prompt](./model-config.md#fable-and-usage-credits) in a session that may have nobody at the terminal. When no answer arrives before the deadline, Claude Code cancels the dialog and continues with its no-action default. Requires Claude Code v2.1.224 or later.
+Set the deadline for dialogs Claude Code [forwards to a remote client](./remote-control.md#limitations), such as a Remote Control or SDK host, and for the approval dialog for a [held cross-session message](./cross-session-messaging.md#control-inbound-messages). Requires Claude Code v2.1.224 or later. On Claude Code v2.1.236 or later, the same deadline applies to the mid-session [Fable usage-credits consent prompt](./model-config.md#fable-and-usage-credits) in some sessions.
+
+When no answer arrives before the deadline, Claude Code cancels the dialog and continues with its no-action default, or ends the turn for the Fable prompt.
 
 * **Scope**: [`User or managed`](#scopes)
 * **Type**: string, one of `"60s"`, `"5m"`, `"10m"`, or `"never"`, which disables the deadline
@@ -3045,7 +3047,7 @@ Show or hide the turn duration message after each response, such as "Cooked for 
 
 ### `spellcheck`
 
-Underline misspelled words in the prompt input as you type, using a spell checker you install. Claude Code checks only the text in the input box. [Check spelling as you type](./interactive-mode.md#check-spelling-as-you-type) covers installing aspell, hunspell, or ispell and what the checker covers. Requires Claude Code v2.1.235 or later.
+Underline misspelled words in the prompt input as you type, using a spell checker you install. Claude Code checks only the text in the input box. [Check spelling as you type](./interactive-mode.md#check-spelling-as-you-type) covers installing aspell, hunspell, or ispell and what the checker covers.
 
 * **Scope**: [`User or managed`](#scopes). The block from the highest tier that sets it applies as a whole.
 * **Type**: object with `enabled` (Boolean), `checker` (`"aspell"`, `"hunspell"`, `"ispell"`, or `"auto"`), `language` (string, passed to the checker as its dictionary name), and `color` (string, a terminal color name, `#rrggbb`, `rgb(r,g,b)`, `ansi256(n)`, or `ansi:<name>`)
@@ -3077,7 +3079,7 @@ While Claude works, the spinner line rotates through short tips about Claude Cod
 
 Add your own tips to the [spinner tips](#spinnertipsenabled) that Claude Code shows while Claude works, or replace the built-in tips with yours. Claude Code puts your tips in the same rotation as the built-in ones.
 
-If you set [`spinnerTipsEnabled`](#spinnertipsenabled) to `false`, Claude Code hides all tips, yours included.
+If you set [`spinnerTipsEnabled`](#spinnertipsenabled) to `false`, Claude Code hides all tips.
 
 * **Scope**: [`Any file`](#scopes). Claude Code honors tip objects, `tipsFile`, `label`, and `excludeDefault` from user settings, the `--settings` flag, and managed settings; from project and local settings it reads plain string tips only.
 * **Type**: object with `tips`, `tipsFile`, `label`, and `excludeDefault` fields, each optional
@@ -3216,7 +3218,7 @@ Claude Code reports it only in terminals that support the indicator: ConEmu, Gho
 
 ### `terminalTitleFromRename`
 
-Claude Code sets your terminal tab's title. By default it uses a title it generates from the conversation, and once you give the session a [name](./sessions.md#name-your-sessions) with `/rename` or `--name`, the tab shows that name instead. Set this key to `false` to keep the generated title on the tab even after you name the session. The name itself still applies, so `/resume <name>` and the session picker find it.
+Claude Code sets your terminal tab's title. By default it uses a title it generates from the conversation, and once you give the session a [name](./sessions.md#name-your-sessions) with `/rename` or `--name`, the tab shows that name instead. Set this key to `false` to keep the generated title on the tab after you name the session. The name itself still applies, so `/resume <name>` and the session picker find it.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: Boolean
@@ -4901,8 +4903,6 @@ Allow Claude to send a push notification to your phone when it decides one is wo
 
 * **Scope**: [`Any file`](#scopes). Claude Code also reads a value left in `~/.claude.json` by older versions.
 * **Type**: Boolean
-  * `true`: Claude can send a push notification to your phone when it decides one is worth sending
-  * `false`: Claude doesn't send those notifications
 * **Default**: unset, so Claude Code uses the value saved to your account, or `false` if none is saved
 
 ```json settings.json theme={null}
@@ -5016,13 +5016,13 @@ Turn off [Remote Control](./remote-control.md): Claude Code then refuses `claude
 
 ### `disableRemotePreviewScripts`
 
-Keep scripts from running when people [preview an HTML file](./desktop.md#preview-html-files-in-ssh-and-wsl-sessions) in the desktop app's Browser pane from an SSH or WSL session. External browsing in that pane is unaffected.
+Keep scripts from running when people [open an HTML file](./desktop.md#preview-html-files-in-ssh-and-wsl-sessions) in an SSH or WSL session, in the desktop app's Browser pane or [**Files** pane](./desktop.md#open-and-edit-files). With the key set to `true`, the file pane shows the file as code. External browsing in the Browser pane is unaffected.
 
-The desktop app reads this key; the terminal CLI ignores it. Requires Claude Desktop v5.1231.0 or later. Earlier versions ignore the key: to stop the scripts there, also set [`disableBrowserExternalNavigation`](#disablebrowserexternalnavigation), which turns off external browsing too.
+The desktop app reads this key; the terminal CLI ignores it. Requires Claude Desktop v5.1231.0 or later for the Browser pane, and v7.37095.0 or later for the file pane. To stop scripts in the Browser pane's HTML previews on versions before v5.1231.0, also set [`disableBrowserExternalNavigation`](#disablebrowserexternalnavigation), which turns off external browsing too.
 
 * **Scope**: [`Managed`](#scopes). The desktop app doesn't read the key from the remote machine or the WSL distribution.
 * **Type**: Boolean; only the JSON Boolean `true` takes effect
-  * `true`: in SSH and WSL sessions, HTML previews in the Browser pane don't run scripts
+  * `true`: in SSH and WSL sessions, HTML previews in the Browser pane don't run scripts. The file pane opens those sessions' HTML files as code.
   * `false`: the key doesn't turn scripts off
 * **Default**: unset, so the key has no effect
 
@@ -5336,7 +5336,7 @@ If you set it to `"claudeai"` in any settings file, Claude Code also stops offer
 * **Scope**: [`Any file`](#scopes). Claude Code honors `"gateway"` from the same sources as [`forceLoginGatewayUrl`](#forcelogingatewayurl) and treats it as unset everywhere else.
 * **Type**: string, one of:
   * `"claudeai"`: claude.ai sign-in
-  * `"console"`: Claude Console sign-in
+  * `"console"`: Claude Console sign-in. For Claude Desktop's own sign-in, see [Restrict sign-in to Claude Console](./desktop.md#restrict-sign-in-to-claude-console).
   * `"gateway"`: Claude Code sends people to a cloud gateway instead of a first-party login
 * **Default**: unset, so people pick a login method
 
@@ -5543,6 +5543,8 @@ Any other value leaves Claude's tools on, and a non-empty string that isn't one 
 
 Turn off external browsing in the desktop app's [Browser pane](./desktop.md#browse-external-sites) for people and Claude alike. Localhost dev server previews keep working. The Browser pane's HTML previews in SSH and WSL sessions still open, but they [don't run scripts](./desktop.md#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization). The desktop app reads this key; the terminal CLI ignores it.
 
+With the key set to `true`, in SSH and WSL sessions, the [**Files** pane](./desktop.md#open-and-edit-files) opens HTML files as code, which requires Claude Desktop v7.37095.0 or later.
+
 * **Scope**: [`Managed`](#scopes)
 * **Type**: Boolean; only the JSON Boolean `true` takes effect
   * `true`: the desktop app turns off external browsing in the Browser pane for people and Claude alike; localhost previews keep working
@@ -5708,7 +5710,7 @@ The desktop app manages some plugins itself, including plugins synced from claud
 
 Block CLI startup until Claude Code has freshly fetched [server-managed settings](./server-managed-settings.md). If the fetch fails, Claude Code exits instead of continuing with cached or no settings. Set it when your environment can't accept even a brief window in which a session runs without its managed policy.
 
-When the key is unset, Claude Code doesn't block startup on the fetch, though when the developer signs in at startup it waits up to five seconds for the fetch. [Anthropic can require the settings](./server-managed-settings.md#fetch-and-caching-behavior), which does block a start without them. A Cloud gateway session waits, and exits if the gateway can't be reached.
+When the key is unset, Claude Code doesn't block startup on the fetch, though when the developer signs in at startup it waits up to five seconds for the fetch. On a saved Team or Enterprise claude.ai login, [Anthropic usually requires the settings](./server-managed-settings.md#fetch-and-caching-behavior), and then a session with no recent cached copy can't start until they load. A Cloud gateway session waits, and exits if the gateway can't be reached.
 
 * **Scope**: [`Managed`](#scopes). Claude Code honors a `true` from any admin-controlled managed source, even one that isn't the highest-priority source.
 * **Type**: Boolean

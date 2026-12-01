@@ -6,7 +6,7 @@
 
 > Draw panes, a band above the prompt, buttons, and text fields from a Claude Code mod, handle presses and input, and keep state between redraws and sessions.
 
-A mod can draw its own interface in Claude Code and change parts of the interface Claude Code already draws. Each place a mod can draw is called a [render site](./reference.md#render-sites), such as a pane, the band above the prompt, or the spinner. Claude Code fires the [`ui.render`](https://code.claude.com/docs/en/plugins/mods/reference#interface) event each time it's about to draw a render site, and your hook for that event returns what to draw there.
+A mod can draw its own interface in Claude Code and change parts of the interface Claude Code already draws. Each place a mod can draw is called a [render site](./reference.md#render-sites), such as a pane, the band above the prompt, or the spinner. Claude Code fires the [`ui.render`](#pick-where-to-draw) event each time it's about to draw a render site, and your hook for that event returns what to draw there.
 
 This map shows where a mod can draw in a terminal session:
 
@@ -18,7 +18,7 @@ Build your [first mod](./create.md) before you start here. Begin with the worked
 
 > [!NOTE]
 >
-> To look up one prop or limit, see the [reference](./reference.md#render-sites).
+> To look up one prop or limit, see the [reference](./reference.md).
 
 ## Build a pane with tabs
 
@@ -159,7 +159,7 @@ export function register(on) {
 
 Each hook also does something the code doesn't make plain:
 
-* **[`session.start`](https://code.claude.com/docs/en/plugins/mods/reference#session)** also reads the saved count from [`$.store`](#keep-state), a key-value store that persists between sessions.
+* **[`session.start`](https://code.claude.com/docs/en/plugins/mods/reference#session)** also reads the saved count from [`$.store`](#keep-state), a key-value store that persists between sessions on your machine.
 * **[`command.run`](https://code.claude.com/docs/en/plugins/mods/api#add-a-command)** only tells Claude Code the pane exists. Opening a pane draws nothing by itself: Claude Code then fires `ui.render` to ask what goes in it.
 * **`ui.render`** returns the element tree, a `Box` that holds other boxes, text, and buttons, and builds it again from `tab` and `count` each time it runs.
 
@@ -282,13 +282,13 @@ on('ui.render', { component: 'Spinner' }, async ($, e, next) => {
 
 While Claude works, the spinner animates as before, and `under the spinner` appears below it.
 
-The permission prompt isn't a render site, so a mod can't change what it shows. The question dialog, `AskUserQuestion`, is one, so a mod can change that dialog when Claude asks a question. A tree for the dialog has to hold the reference exactly once, with your elements above it. Otherwise, Claude Code draws its own dialog.
+To add to the question dialog, `AskUserQuestion`, return a tree that holds the reference exactly once, with your elements above it. Otherwise, Claude Code draws its own dialog.
 
 ### Open a pane at the right time
 
 A pane appears only when your mod opens it. How and when you open it decides whether it takes keyboard focus, how much room it asks for, and whether it shows at all in a narrow terminal.
 
-To open a pane, call [`$.ui.open`](https://code.claude.com/docs/en/plugins/mods/reference#mods-api-methods) with an `id` you choose. The `id` is the pane's name: your `ui.render` hook checks for it, and you pass it again to close the pane. If another mod has a pane open with that `id`, the call rejects.
+To open a pane, call `$.ui.open` with an `id` you choose. The `id` is the pane's name: your `ui.render` hook checks for it, and you pass it again to close the pane. If another mod has a pane open with that `id`, the call rejects.
 
 ```javascript theme={null}
 await $.ui.open({ id: 'hello-tabs', title: 'Hello tabs', focus: true })
@@ -339,7 +339,7 @@ When the pane appears, `$.ui.open` resolves to `{ isPlaced: true }`. When the pa
 
 ### Draw in the VS Code extension
 
-In the VS Code extension, what a mod draws appears in the chat panel with extension version 2.1.299 or later. A session that [doesn't fetch feature flags](../../env-vars.md#features-that-need-feature-flag-fetching), such as one on Amazon Bedrock, needs 2.1.304 or later. In a `ui.render` hook for the panel, `e.surface` is `vscode`. To check which sites and elements the panel draws, and which props it ignores, see the [render sites](./reference.md#render-sites) and [elements](./reference.md#elements) tables.
+In the VS Code extension, what a mod draws appears in the chat panel with extension version 2.1.299 or later. A session that [doesn't fetch feature flags](../../env-vars.md#features-that-need-feature-flag-fetching), such as one on Amazon Bedrock, needs 2.1.304 or later. In a `ui.render` hook for the panel, `e.surface` is `vscode`. To check what the panel draws, see the [render sites](./reference.md#render-sites) and [elements](#build-a-tree-from-elements) tables and the [props it ignores](./reference.md#vs-code-ignored-props).
 
 To make a mod work in the panel as well as the terminal, account for these differences:
 
@@ -358,7 +358,7 @@ A row is a line your mod adds to the transcript in the terminal, after the lates
 
 **1. Place the row**
 
-Call [`$.ui.place`](https://code.claude.com/docs/en/plugins/mods/reference#mods-api-methods) with an `id`. The `id` is a name you make up for the row, such as `build-status`. It can be 1 to 64 letters, digits, `_`, or `-`, and each row your mod has in the transcript needs its own.
+Call `$.ui.place` with an `id`. The `id` is a name you make up for the row, such as `build-status`. It can be 1 to 64 letters, digits, `_`, or `-`, and each row your mod has in the transcript needs its own.
 
 **2. Draw the row**
 
@@ -440,6 +440,8 @@ Check what `backdrop` takes, what the call's result tells you, and what other mo
 * **The `backdrop` fields**: `scene` is a [name](./reference.md#limits) you choose for a backdrop your hook draws. For the other fields and `overrideColorScheme`, see [the types for your build](./create.md#get-the-types-for-your-build).
 * **Whether the backdrop is drawn**: `$.theme.set` resolves with `isDrawn: true` when a Desktop or mobile app connected to the session says it draws backdrops. Otherwise `isDrawn` is `false` and `reason` says why.
 * **One theme for each session**: a mod that calls `$.theme.set` replaces the session's backdrop, [colors](#change-the-colors-of-the-desktop-app), [message style](#style-messages-in-the-desktop-app), and [sound](#add-sound-to-a-theme), and a mod that calls `$.theme.clear()` removes them, whichever mod set them. Call `$.theme.clear()` only when the user asks for it.
+
+If a backdrop you draw with an [`Svg`](https://code.claude.com/docs/en/plugins/mods/reference#elements) element is blank in the Desktop app, check its markup against the [backdrop `Svg` limits](https://code.claude.com/docs/en/plugins/mods/reference#limits).
 
 ### Animate a backdrop with a shader
 
@@ -540,7 +542,9 @@ A CLI older than v2.1.326 reports `"ui.pointer" is not an event`. If yours does,
 
 Start a new local session in the Code tab by sending a message. The background turns dark blue. If it doesn't, turn off any other mod that sets a theme and start a new session, because a session has [one theme](#put-a-backdrop-behind-the-conversation). If the background still doesn't change, [find out why the mod does nothing](./troubleshoot.md#find-out-why-a-mod-does-nothing).
 
-Move the pointer. A blue light follows it, and fades when you stop. If no light appears, see [Fix a backdrop that shows only the `Svg`](#fix-a-backdrop-that-shows-only-the-svg). Click the empty space beside the conversation, then move the pointer again. The light is now orange. If it's still blue, answer any permission prompt or question from Claude, then click again quickly without dragging, away from messages and buttons.
+Move the pointer. A blue light follows it, and fades when you stop. If no light appears, see [Fix a backdrop that shows only the `Svg`](#fix-a-backdrop-that-shows-only-the-svg).
+
+Click the empty space beside the conversation, then move the pointer again. The light is now orange. If it's still blue, answer any permission prompt or question from Claude, then click once away from messages and buttons, without holding or dragging, and move the pointer.
 
 To try a change, save `glow.ts` or `register.js`, and the mod reloads in the running session. If the change doesn't show within a few seconds, send a message to load it. To turn the mod off, move `glow` out of `~/.claude/skills/` and start a new session.
 
@@ -928,6 +932,10 @@ The [interface gallery](./gallery.md) has samples and screenshots of most elemen
 | `Client` | A region drawn by a second file of yours, for animation and pointer input. That file gets no mods API. It reaches your hooks by posting data, which arrives as a `ui.message` event. If it fails to load, draw, or run, your hooks receive a [`ui.fault`](https://code.claude.com/docs/en/plugins/mods/reference#interface) event. | Terminal, Desktop |
 | `Raster`, `Image` | A [grid of colored cells](#draw-a-grid-of-colored-cells), and a picture | Terminal |
 
+> [!NOTE]
+>
+> Spacing step names and the `Text` props `size`, `weight`, `mono`, and `tabular` require Claude Code v2.1.299 or later. On an earlier release, a tree that uses one doesn't draw.
+
 If your module is a `.tsx` or `.jsx` file, you can write the tree as JSX. Destructure the elements from `$.ui.resolve(e)` first.
 
 If your drawing doesn't show up, check its tree for a prop an element doesn't take or a child where none goes. A hook that returns such a tree [fails](./events.md#handle-a-hook-that-fails), and a [`hook skipped` line](https://code.claude.com/docs/en/plugins/mods/troubleshoot#a-pane-or-band-is-empty) names your mod and the rule the tree broke. For a `Text` in a pane with a prop named `bogusProp`, that line reads:
@@ -950,7 +958,7 @@ In the terminal, these requirements don't apply.
 
 In the terminal, when the file a `Client` runs fails, a dimmed line such as `my-mod: Client client/spinner.js: boom` takes the `Client`'s place, and the rest of your drawing still shows.
 
-If your mod handles [`ui.fault`](https://code.claude.com/docs/en/plugins/mods/reference#interface), Claude Code then [draws the site again](#when-claude-code-redraws-without-being-asked).
+If your mod handles `ui.fault`, Claude Code then [draws the site again](#when-claude-code-redraws-without-being-asked). The event requires Claude Code v2.1.289 or later.
 
 ### Draw a grid of colored cells
 
@@ -1017,7 +1025,7 @@ If a message says `needs a key` or `is drawn twice`, [find the cause by that mes
 
 ### Keyboard focus and hotkeys
 
-Your mod never reads the keyboard itself. The user presses a key, Claude Code decides which of your controls it's for, and that control's callback runs. Apart from a [digit hotkey on the band or an `action` binding](https://code.claude.com/docs/en/plugins/mods/reference#elements), that happens only while your pane or band has keyboard focus. The rest of the time, keys go to the prompt.
+The user presses a key, Claude Code decides which of your controls it's for, and that control's callback runs. Apart from a [digit hotkey on the band or an `action` binding](https://code.claude.com/docs/en/plugins/mods/reference#look-up), that happens only while your pane or band has keyboard focus.
 
 In the [VS Code extension](#draw-in-the-vs-code-extension), buttons have no hotkeys: the user clicks a button or presses Enter on it, and types into fields.
 
@@ -1061,7 +1069,7 @@ How a hotkey shows depends on the button and the app:
 | With brackets, the default | `[ Add one ]`, with no hotkey shown | The label with a small key beside it | The label, and the hotkey does nothing |
 | With `plain: true` | `1: One` | The label with a small key beside it | The label, and the hotkey does nothing |
 
-In the terminal, name the key in a bracketed button's label, or use `plain: true`, so the user can see what to press. The [elements reference](./reference.md#elements) has the other `Button` rules: `action`, digit hotkeys on the band, and two buttons on one hotkey.
+In the terminal, name the key in a bracketed button's label, or use `plain: true`, so the user can see what to press. The [type declarations](./reference.md#look-up) have the other `Button` rules: `action`, digit hotkeys on the band, and two buttons on one hotkey.
 
 #### When the user collapses the band
 
@@ -1076,7 +1084,7 @@ A collapsed band hides everything the mods draw there and shows one dim row inst
 ▸ plugin panel hidden · ctrl+x ctrl+a or click to show
 ```
 
-The same keys, or in fullscreen rendering a click on the row, expand the band again. Until then, nothing presses a button in it: no hotkey, no digit typed into an empty prompt, and no keybinding for a button's [`action`](https://code.claude.com/docs/en/plugins/mods/reference#elements). If the band has keyboard focus when the user collapses it, the focus returns to the prompt, and Ctrl+X then Tab skips the band while it's collapsed.
+The same keys, or in fullscreen rendering a click on the row, expand the band again. Until then, nothing presses a button in it. If the band has keyboard focus when the user collapses it, the focus returns to the prompt, and Ctrl+X then Tab skips the band while it's collapsed.
 
 The band stays collapsed until the user expands it, even after `/clear`, and is expanded again the next time Claude Code starts. Your mod can't expand it. Don't make the band the only place your mod shows something the user has to answer. To show that elsewhere only while the band is collapsed, read `e.props.isCollapsed` in your `ui.render` hook, which keeps running. `isCollapsed` requires Claude Code v2.1.321 or later.
 
@@ -1164,7 +1172,7 @@ To try the pane:
 
 Each change follows the same render cycle as `hello-tabs`: the callback changes `notes`, calls `redraw`, and saves the list to `$.store`. If your hook draws the pane again while the user is typing a note, the field keeps their text as long as the hook passes the same `value` each time. To replace their text with your own, pass a different `value`.
 
-The example saves the notes and doesn't load them. To bring them back in the next session, read them in a `session.start` hook, the way `hello-tabs` reads `count`.
+The example saves the notes and doesn't load them. To bring them back in the next local session, read them in a `session.start` hook, the way `hello-tabs` reads `count`.
 
 These props make up the field's line, `Note: Type a note and press Enter ⏎ add`:
 
@@ -1183,7 +1191,7 @@ A drawing is a snapshot: it shows what your `ui.render` hook returned the last t
 
 ### When Claude Code redraws without being asked
 
-Claude Code runs your `ui.render` hook again when the site's props change or the terminal's width changes. When a `Client` in the site fails and your mod handles [`ui.fault`](https://code.claude.com/docs/en/plugins/mods/reference#interface), Claude Code runs the hook once more after your `ui.fault` hooks return, so your `ui.render` hook can leave the `Client` out. It doesn't run the hook on a timer, and it can't tell when a variable in your module changes.
+Claude Code runs your `ui.render` hook again when the site's props change or the terminal's width changes. When a `Client` in the site fails and your mod handles [`ui.fault`](#when-a-client-fails), Claude Code runs the hook once more after your `ui.fault` hooks return, so your `ui.render` hook can omit the `Client`. It doesn't run the hook on a timer, and it can't tell when a variable in your module changes.
 
 ### Redraw when your data changes
 
@@ -1244,11 +1252,18 @@ Where a mod keeps a value decides how long the value lasts: until the module rel
 
 | Keep it in | It lasts until | Use it for |
 | :- | :- | :- |
-| A module-level variable | The module reloads, which happens every time you save a file during development | Values you can lose, as `tab` is in `hello-tabs` |
+| A module-level variable | The module reloads, such as when you edit the module during development | Values you can lose, such as `tab` in `hello-tabs` |
 | `$.state` | The session ends, or the user runs `/clear`, `/resume`, or `/branch` | Values a drawing depends on that should survive a reload |
-| `$.store` | Your mod deletes it, or no session reads or writes the store for [`cleanupPeriodDays`](https://code.claude.com/docs/en/settings-reference#cleanupperioddays). The store is a key-value store, saved as a JSON file of your plugin's own under `~/.claude/plugins/store/`. | Settings, history, anything the user expects to find next time |
+| `$.store` | Your mod deletes it, or no session reads or writes the store for [`cleanupPeriodDays`](https://code.claude.com/docs/en/settings-reference#cleanupperioddays). In an Anthropic-hosted cloud session, [values can be missing sooner](#store-in-cloud-sessions). | Settings, history, anything the user expects to find next time |
 
-`$.store.get(key)` resolves to the value or `undefined`, and `$.store.set(key, value)` takes any JSON value.
+`$.store` is a key-value store, saved as a JSON file of your plugin's own under `~/.claude/plugins/store/`. `$.store.get(key)` resolves to the value or `undefined`, and `$.store.set(key, value)` takes any JSON value.
+
+### Handle missing `$.store` values in cloud sessions
+
+In an Anthropic-hosted [cloud environment](../../cloud-environments.md), Claude Code saves `$.store` on the session's VM, so `$.store.get` resolves to `undefined` for a key your mod saved only on another machine or VM. Give each value a default, as in `(await $.store.get('count')) ?? 0`, to cover cases such as these:
+
+* **A user starts a new cloud session**: it begins without the values that earlier local or cloud sessions saved
+* **A user reopens a session after its VM was [reclaimed](../../claude-code-on-the-web.md#environment-expired)**: it runs on a fresh VM, without the values it saved itself
 
 ### Keep a value in `$.state`
 
@@ -1356,7 +1371,7 @@ To check the reload without a session, [test the drawing after `/clear`](https:/
 
 ### Save from more than one session
 
-Every session on your machine that runs your mod shares one `$.store`. A `get` followed by a `set` isn't atomic. When two sessions each read a value, change it, and write it back, they race, and the second write replaces the first.
+Local sessions on your machine that run your mod share one `$.store`. A `get` followed by a `set` isn't atomic. When two sessions each read a value, change it, and write it back, they race, and the second write replaces the first.
 
 To make that less likely:
 
@@ -1382,4 +1397,4 @@ If a second session has pressed its own button three times since this session st
 * [React to events](./events.md): feed your drawing from tool calls and turns
 * [Use the mods API](./api.md): feed your drawing from timers and model calls
 * [Test a drawing](./test.md#test-a-drawing): press your buttons from a test, on more than one surface
-* [Render sites](./reference.md#render-sites) and [elements](./reference.md#elements): each site's props and each element's props
+* [Mods reference](./reference.md): where to look up a prop, which app draws each site, and the limits

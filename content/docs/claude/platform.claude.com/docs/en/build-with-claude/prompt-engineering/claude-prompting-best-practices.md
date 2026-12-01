@@ -7,7 +7,7 @@ description: Comprehensive guide to prompt engineering techniques for Claude's l
 This is the reference for prompt engineering with current Claude models, including Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, Claude Mythos 5, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Haiku 5.5, and Claude Haiku 4.5. The page is organized in three parts:
 
 * **[Model-specific guidance](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices?sdk_languages=curl#model-specific-guidance)** first: where a single model behaves differently and what to change in your prompt.
-* **Techniques for all current models** after that: general principles, output and formatting, tool use, thinking, and agentic systems.
+* **General techniques** after that: general principles, output and formatting, tool use, thinking, agentic systems, and capability-specific tips.
 * **Migration considerations** last, for prompts moving from earlier generations.
 
 <Tip>
@@ -32,7 +32,7 @@ Each of these models has its own prompting page. Read the one for your model fir
 
 ## General principles
 
-The techniques in this section and the sections that follow apply to current Claude models, including Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, and Claude Mythos 5. Where a technique names a specific model, treat it as measured on that model and re-check it against your own evals before applying it to another.
+The techniques in this section and the sections that follow apply to current Claude models, except where a technique names a model. Treat a technique that names a model as measured on that model. Before you apply it to another model, test it against [your own evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests?sdk_languages=curl).
 
 ### Be clear and direct
 
@@ -218,7 +218,11 @@ This means Claude might skip verbal summaries after tool calls, jumping directly
 After completing a task that involves tool use, provide a quick summary of the work you've done.
 ```
 
-Claude Opus 5 is an exception on verbosity: its default user-facing responses run longer than prior models’, and raising or lowering [effort](https://platform.claude.com/docs/en/build-with-claude/effort?sdk_languages=curl) does not reliably change visible response length. Prompt explicitly for conciseness instead. See [Prompting Claude Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5?sdk_languages=curl#response-length-and-verbosity) for a sample instruction. Claude Fable 5.1 has the opposite tendency during agentic work: it writes fewer user-facing updates between tool calls. Ask for progress text explicitly, and remove any instruction telling it to keep that text brief. See [Ask for user-facing progress updates](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1?sdk_languages=curl#ask-for-user-facing-progress-updates). For Claude Fable 5.2, see [Keep users informed during long turns](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2?sdk_languages=curl#keep-users-informed-during-long-turns).
+Some models differ from these defaults. Check your model’s guide in the [Model-specific guidance](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices?sdk_languages=curl#model-specific-guidance) section. For example:
+
+* **Claude Opus 5:** Its default user-facing responses can run long, and lowering the [effort setting](https://platform.claude.com/docs/en/build-with-claude/effort?sdk_languages=curl) doesn’t reliably shorten them. Prompt explicitly for conciseness. For a sample instruction, see the [Response length and verbosity](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5?sdk_languages=curl#response-length-and-verbosity) section of the Claude Opus 5 guide.
+* **Claude Fable 5.1:** It tends to write few progress updates during long tool-calling turns. Remove any instruction that holds updates back, then ask for them explicitly. See the [Ask for user-facing progress updates](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1?sdk_languages=curl#ask-for-user-facing-progress-updates) section of the Claude Fable 5.1 guide.
+* **Claude Fable 5.2:** It sometimes writes few progress updates during long runs of tool calls. It might also make its first tool call without saying what it’s about to do. Ask for an opening line and for regular updates. See the [Keep users informed during long turns](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2?sdk_languages=curl#keep-users-informed-during-long-turns) section of the Claude Fable 5.2 guide.
 
 ### Control the format of responses
 
@@ -423,7 +427,7 @@ contradicts your reasoning. If you're weighing two approaches, pick one and see 
 through. You can always course-correct later if the chosen approach fails.
 ```
 
-If you need a hard ceiling on thinking costs, extended thinking with a `budget_tokens` cap is still functional on Opus 4.6 and Sonnet 4.6 but is deprecated. On Claude 4.7 and later models, setting `budget_tokens` returns a 400 error. Prefer lowering the [effort](https://platform.claude.com/docs/en/build-with-claude/effort?sdk_languages=curl) setting or using `max_tokens` as a hard limit with [adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=curl).
+The `effort` parameter guides thinking depth, but it doesn’t guarantee a token count. For a hard ceiling on thinking costs, set `max_tokens`, which caps a request’s total output, thinking and response text combined. Set it high enough to leave room for both. At the cap, the response stops with `stop_reason: "max_tokens"`. See the [Cost control](https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost?sdk_languages=curl#cost-control) section of the Steering thinking page.
 
 ### Leverage thinking and interleaved thinking capabilities
 
@@ -451,7 +455,25 @@ doubt, respond directly.
 
 On Claude Fable 5.2, lower the effort level instead. In Anthropic’s testing, an instruction to answer directly without deliberating didn’t stop the model from thinking at `medium` effort and above. See [Calibrate effort](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2?sdk_languages=curl#calibrate-effort).
 
-If you are migrating from [extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking?sdk_languages=curl) with `budget_tokens`, replace your thinking configuration and move budget control to `effort`. The following examples show the same request before and after the migration (see [effort](https://platform.claude.com/docs/en/build-with-claude/effort?sdk_languages=curl) for the available levels and per-model availability):
+The `budget_tokens` field goes with a `thinking.type` of `enabled`. Whether a request can keep it depends on the model:
+
+* **Claude 4.7 and later models:** The API returns a 400 error for `budget_tokens`.
+* **Claude Opus 4.6 and Claude Sonnet 4.6:** `budget_tokens` is deprecated but accepted.
+* **Claude 4.5 and earlier models:** `budget_tokens` is the only way to turn thinking on. Keep it until you move to a model that supports adaptive thinking.
+
+For each model, see the [Configuring thinking](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=curl#configuring-thinking) section of the Thinking page.
+
+To move a request from [extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking?sdk_languages=curl) with `budget_tokens` to adaptive thinking, follow these steps:
+
+1. Set `thinking` to `{type: "adaptive"}` with no `budget_tokens`. On [models where thinking is always on or on by default](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=curl#configuring-thinking), you can omit the field instead.
+2. Set `output_config.effort` to control thinking depth. Choose a starting level from the [Recommended effort levels](https://platform.claude.com/docs/en/build-with-claude/effort?sdk_languages=curl#recommended-effort-levels) section of the Effort page.
+3. Check that `max_tokens` leaves room for thinking and the response text.
+
+Don’t translate your `budget_tokens` value into an effort level. Instead, compare levels on your own evaluations.
+
+If a response ends with a `stop_reason` of `max_tokens`, raise `max_tokens` or lower the effort level.
+
+The following request uses a manual budget, which is the form to move away from. It runs on Claude Opus 4.6.
 
 <CodeGroup>
   ```bash cURL
@@ -468,7 +490,19 @@ If you are migrating from [extended thinking](https://platform.claude.com/docs/e
         {"role": "user", "content": "..."}
       ]
     }'
+  ```
+</CodeGroup>
 
+The following request uses adaptive thinking. It differs from the first request in three fields:
+
+* **`model`:** The steps don’t change the model, but this request moves to the latest Opus model. To stay on Claude Opus 4.6, which also supports adaptive thinking, keep your `model` value.
+* **`thinking`:** The type is `adaptive`, and the field has no `budget_tokens`.
+* **`output_config.effort`:** The level `high` is an example, not a conversion of the budget.
+
+Both requests set `max_tokens` to `16000`.
+
+<CodeGroup>
+  ```bash cURL
   # After: adaptive thinking with effort
   curl https://api.anthropic.com/v1/messages \
     -H "content-type: application/json" \
@@ -511,7 +545,7 @@ Claude’s latest models handle long-horizon reasoning tasks with strong state t
 
 Only Claude Sonnet 4.5 and Claude Haiku 4.5 have [context awareness](https://platform.claude.com/docs/en/build-with-claude/context-windows?sdk_languages=curl#context-awareness). These models track their remaining context window (their “token budget”) throughout a conversation and manage tasks against the space that remains.
 
-Claude Sonnet 4.5 is deprecated on [Anthropic-operated platforms](https://platform.claude.com/docs/en/about-claude/model-deprecations?sdk_languages=curl#overview). For its retirement date and recommended replacement, see [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations?sdk_languages=curl#2026-09-30-claude-sonnet-4-5-model). [Partner-operated platforms](https://platform.claude.com/docs/en/about-claude/model-deprecations?sdk_languages=curl#overview) set their own retirement schedules.
+Claude Sonnet 4.5 is retired on [Anthropic-operated platforms](https://platform.claude.com/docs/en/about-claude/model-deprecations?sdk_languages=curl#overview). For its retirement date and recommended replacement, see [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations?sdk_languages=curl#2026-09-30-claude-sonnet-4-5-model). [Partner-operated platforms](https://platform.claude.com/docs/en/about-claude/model-deprecations?sdk_languages=curl#overview) set their own retirement schedules.
 
 **Managing context limits:**
 
@@ -863,7 +897,7 @@ When migrating to current Claude models from earlier generations:
 
 3. **Request specific features explicitly:** Ask explicitly for animations and interactive elements when you want them.
 
-4. **Update thinking configuration:** Claude 4.6 and later models use [adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=curl) (`thinking: {type: "adaptive"}`) instead of manual thinking with `budget_tokens`. On Claude 4.7 and later models, setting `budget_tokens` returns a 400 error. Use the [effort parameter](https://platform.claude.com/docs/en/build-with-claude/effort?sdk_languages=curl) to control thinking depth.
+4. **Update thinking configuration:** On Claude 4.6 and later models, use [adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=curl) (`thinking: {type: "adaptive"}`) and the [effort parameter](https://platform.claude.com/docs/en/build-with-claude/effort?sdk_languages=curl) in place of manual thinking with `budget_tokens`. On Claude Opus 4.6 and Claude Sonnet 4.6, `budget_tokens` is deprecated but accepted. Claude 4.7 and later models return a 400 error for it.
 
 5. **Migrate away from prefilled responses:** Prefilled responses on the last assistant turn are no longer supported starting with Claude 4.6 models and Claude Mythos Preview. See [Migrating away from prefilled responses](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices?sdk_languages=curl#migrating-away-from-prefilled-responses) for detailed guidance on alternatives.
 

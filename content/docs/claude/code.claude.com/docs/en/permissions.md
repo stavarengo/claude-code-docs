@@ -286,7 +286,7 @@ Claude Code recognizes a built-in set of Bash commands as read-only and runs the
 
 A redirect such as `ls > out.txt` adds a check on the target. See [Redirections](#redirections).
 
-In Manual mode, commands from this set still prompt in these cases:
+In Manual mode, commands from this set still prompt in cases such as these:
 
 * **Unquoted globs for commands with write-capable flags**: commands with write-capable or exec-capable flags, such as `find`, `sort`, `sed`, and `git`, prompt when an unquoted glob is present, because the glob could expand to a flag like `-delete`. Commands such as `ls *.ts` and `head src/*.py` run without a prompt despite the unquoted glob.
 * **`docker` pointed at another daemon**: read-only forms of `docker` prompt when the command carries a flag that selects a different daemon, such as `-H`, `--context`, or Podman's `--url` and `--connection`.
@@ -466,8 +466,6 @@ The following example shows each pattern shape against a project with a top-leve
 > In gitignore patterns, `*` matches within a single path segment and can appear at any position in the pattern, while `**` matches across directories.
 
 #### Special characters and `!` negation
-
-When you approve a file path with "Yes, and don't ask again", Claude Code escapes gitignore pattern characters in that path, such as `[`, `]`, and `*`, so the generated rule matches only the literal path you approved. Rules you write yourself aren't escaped.
 
 Claude Code reads the paths you write as gitignore patterns:
 
@@ -794,7 +792,7 @@ One of those keys, [`allowManagedPermissionRulesOnly`](https://code.claude.com/d
 
 ## Settings precedence
 
-Permission rules follow the same [settings precedence](./settings.md#settings-precedence) as all other Claude Code settings, with managed settings highest: no other level, including command line arguments, can override a managed permission rule.
+By default, Claude Code [combines the permission rules](./settings.md#lists-merge-instead-of-overriding) from every settings level and from command line arguments, apart from [allow rules that wait for workspace trust](#project-allow-rules-and-workspace-trust). To see which rule decides, check the [evaluation order](#manage-permissions).
 
 If a tool is denied at any level, no other level can allow it. For example, a managed settings deny can't be overridden by `--allowedTools`, and `--disallowedTools` can add restrictions beyond what managed settings define.
 

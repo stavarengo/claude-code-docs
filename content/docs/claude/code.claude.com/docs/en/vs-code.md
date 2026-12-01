@@ -875,7 +875,6 @@ Claude Code is available as both a VS Code extension (graphical panel) and a CLI
 | MCP server config | Yes | Yes: [add and manage servers](#connect-to-external-tools-with-mcp) with `/mcp` in the chat panel |
 | Checkpoints | Yes | Yes |
 | `!` Bash shortcut | Yes | No |
-| Tab completion | Yes | No |
 
 ### Run CLI in VS Code
 
@@ -955,7 +954,7 @@ The server is named `ide` and is hidden from `/mcp` because there's nothing to c
 
 Hooks and permission rules see the chat panel's diagnostics tool as `mcp__claude-vscode__getDiagnostics`. To cover diagnostics in both the CLI and the chat panel, name both `mcp__ide__getDiagnostics` and `mcp__claude-vscode__getDiagnostics` in your hook or rule.
 
-This `settings.json` example denies both tools:
+This `settings.json` example blocks both tools by name with [deny rules](./permissions.md#mcp):
 
 ```json theme={null}
 {
@@ -967,8 +966,6 @@ This `settings.json` example denies both tools:
   }
 }
 ```
-
-A `Read` deny rule covers neither tool, so block them by name with a [deny rule](./permissions.md#mcp) as the example does.
 
 **Jupyter execution always asks first.** `mcp__ide__executeCode` can't run anything silently. Each call goes through these steps:
 

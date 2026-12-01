@@ -94,7 +94,7 @@ You can start a Remote Control session from the CLI, the [Claude Desktop app](./
 > claude --remote-control "My Project"
 > ```
 >
-> This gives you a full interactive session in your terminal that you can also control from claude.ai or the Claude app. Unlike `claude remote-control` (server mode), you can type messages locally while the session is also available remotely.
+> You can type messages locally while the session is also available remotely.
 
 > [tab] From an existing session
 >
@@ -302,7 +302,7 @@ Enrollment is a one-time step per device. After that, the only visible change is
 * **Day to day**: members with an enrolled device and a recent sign-in see no prompts. When the sign-in ages past 18 hours, the next Remote Control interaction shows a single Face ID, Touch ID, Windows Hello, or passkey prompt.
 * **Unenrolled devices**: Remote Control sessions cannot be viewed or steered until the device is enrolled. Regular Claude chat on that device is unaffected.
 * **No platform authenticator**: members on a machine without Face ID, Touch ID, or Windows Hello can use a hardware security key, or sign in again instead of stepping up.
-* **In the terminal**: the machine running Claude Code receives its own credential automatically when the developer signs in to the CLI. There is no separate enrollment step in the terminal.
+* **In the terminal**: the machine running Claude Code receives its own credential automatically when the developer signs in to the CLI.
 
 ### Manage enrolled devices
 
@@ -318,11 +318,10 @@ Remote Control and [cloud sessions](./claude-code-on-the-web.md) both use the cl
 
 Use Remote Control when you're in the middle of local work and want to keep going from another device. Use a cloud session when you want to start a task without any local setup, work on a repo you don't have cloned, or run multiple tasks in parallel. A [project](./claude-projects.md) combines the two: its threads run in the cloud, and it uses Remote Control to [run a thread on your computer](./claude-projects.md#run-a-thread-on-your-own-computer) when you ask for one there.
 
-Claude Code offers several ways to work when you're not at your terminal. They differ in what triggers the work, where Claude runs, and how much you need to set up. [Dispatch](./desktop.md#sessions-from-dispatch) isn't available to new users.
+Claude Code offers several ways to work when you're not at your terminal. They differ in what triggers the work, where Claude runs, and how much you need to set up. [Dispatch](./desktop.md#sessions-from-dispatch) is being retired and isn't available to new users.
 
 | | Trigger | Claude runs on | Setup | Best for |
 | :- | :- | :- | :- | :- |
-| [Dispatch](./desktop.md#sessions-from-dispatch) | Message a task from the Claude mobile app | Your machine (Desktop) | [Pair the mobile app with Desktop](https://support.claude.com/en/articles/13947068) | Delegating work while you're away, minimal setup |
 | [Remote Control](./remote-control.md) | Drive a running session from [claude.ai/code](https://claude.ai/code) or the Claude mobile app | Your machine (CLI, Desktop, or VS Code) | Run [`claude remote-control` or `/remote-control`](https://code.claude.com/docs/en/remote-control#start-a-remote-control-session) | Steering in-progress work from another device |
 | [Channels](./channels.md) | Push events from a chat app like Telegram or Discord, or your own server | Your machine (CLI) | [Install a channel plugin](./channels.md#quickstart) or [build your own](./channels-reference.md) | Reacting to external events like CI failures or chat messages |
 | [Self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments) | Start a [cloud session](./claude-code-on-the-web.md) and pick your organization's environment | Your organization's infrastructure | [Deploy runners](./self-hosted-environments-quickstart.md), on Team and Enterprise plans | Cloud sessions that must run inside your network |
@@ -358,7 +357,7 @@ If notifications don't arrive:
 * On iOS, Focus modes and notification summaries can suppress or delay pushes. Check Settings → Notifications → Claude.
 * On Android, aggressive battery optimization can delay delivery. Exempt the Claude app from battery optimization in system settings.
 
-Claude Code skips mobile push notifications while you are typing in or focused on the connected terminal. To extend this to any time you are at the machine, even in another window, set [`CLAUDE_CLIENT_PRESENCE_FILE`](https://code.claude.com/docs/en/env-vars) to a marker file path: notifications are skipped while the file exists. Configure a screen-lock listener or similar tool to create the file when your screen unlocks and delete it when your screen locks.
+While you type in the connected terminal, Claude Code skips mobile push notifications. Outside server mode, set the [`CLAUDE_CLIENT_PRESENCE_FILE`](https://code.claude.com/docs/en/env-vars) variable to a marker file path to skip pushes for permission prompts and questions any time you are at the machine. Configure a screen-lock listener or similar tool to create the file when your screen unlocks and delete it when your screen locks.
 
 ## Limitations
 
@@ -371,8 +370,8 @@ Claude Code skips mobile push notifications while you are typing in or focused o
   * **Interactive session**: keep working locally. Until your terminal shows a Remote Control failure, Claude Code keeps retrying and reconnects on its own when the network returns. If your terminal shows a failure, wait until the network is back, then follow [the steps to reconnect after a failure](#session-ended-elsewhere).
 * **Attachments that don't download**: if a file you attach from your phone or browser can't be downloaded to your machine, Claude still receives your message and the files that were downloaded. In place of the missing files, Claude Code adds a note such as `[1 of 3 attachments did not arrive]` to the message.
 * **Presence heartbeats failing**: if an interactive session disconnects with `could not reach the Remote Control server for about 30 minutes`, run `/remote-control` to reconnect.
-* **Forwarded dialogs expire**: Claude Code keeps permission prompts and `AskUserQuestion` questions open until you answer them. When Claude Code forwards another kind of dialog to the remote session, such as the model-choice prompt shown after a safety refusal, it waits five minutes by default, then closes the dialog and continues with the dialog's no-action default. Set [`dialogExpiry`](https://code.claude.com/docs/en/settings-reference#dialogexpiry) to adjust or disable the deadline. Requires Claude Code v2.1.224 or later.
-* **Unanswered Fable usage-credits prompts end the turn**: if nobody answers the [Fable usage-credits consent prompt](./model-config.md#fable-and-usage-credits) by the [`dialogExpiry`](https://code.claude.com/docs/en/settings-reference#dialogexpiry) deadline, the turn ends and nothing is sent; see [The prompt to confirm went unanswered](./errors.md#the-prompt-to-confirm-went-unanswered). In an interactive session in a terminal, the prompt can also appear on your connected device, and you can answer it there. Requires Claude Code v2.1.323 or later.
+* **Forwarded dialogs expire**: Claude Code keeps forwarded permission prompts and `AskUserQuestion` questions open until you answer them. For other forwarded dialogs, such as the model-choice prompt shown after a safety refusal, it waits five minutes by default, then closes the dialog and continues with its no-action default. Set [`dialogExpiry`](https://code.claude.com/docs/en/settings-reference#dialogexpiry) to adjust or disable the deadline. Requires Claude Code v2.1.224 or later.
+* **Unanswered Fable usage-credits prompts can end the turn**: the [consent prompt](./model-config.md#fable-and-usage-credits) can close at the [`dialogExpiry`](https://code.claude.com/docs/en/settings-reference#dialogexpiry) deadline. Claude Code then [ends the turn](./errors.md#the-prompt-to-confirm-went-unanswered) without sending the request.
 * **Some commands are local-only**: commands that only run in the terminal interface, such as `/plugin` or `/resume`, work only from the local CLI, whether or not you pass an argument. `/claude-api` is also unavailable when you type it from mobile or web. Claude can still [load that skill on its own](./skills.md#work-on-claude-api-projects) there. The following work from mobile and web:
   * Text-output commands: `/compact`, `/clear`, `/context`, `/usage`, `/exit`, `/usage-credits`, `/recap`, and `/reload-plugins`. `/usage-credits` replies in text, such as where to manage usage credits. `/reload-plugins` works only when the session runs in an interactive terminal; a session without one declines it.
   * `/model`, `/effort`, `/fast`, `/color`, and `/rename`: pass the value as an argument, for example `/model sonnet` or `/effort high`. From mobile and web, `/model` and `/effort` take the argument in place of the terminal picker or slider.
@@ -435,7 +434,7 @@ Run `claude auth login` and choose the claude.ai option. If the message names `A
 
 ### "Remote Control requires a full-scope login token"
 
-You're authenticated with a long-lived token from `claude setup-token` or the `CLAUDE_CODE_OAUTH_TOKEN` environment variable. These tokens can only make model requests, so they can't establish Remote Control sessions. Run `claude auth login` to authenticate with a full-scope session token instead.
+You're authenticated with a long-lived token from `claude setup-token` or the `CLAUDE_CODE_OAUTH_TOKEN` environment variable. These tokens can't establish Remote Control sessions. Run `claude auth login` to authenticate with a full-scope session token instead.
 
 ### "Unable to determine your organization for Remote Control eligibility"
 
@@ -557,7 +556,7 @@ The Remote Control server accepted a request but replied in a form this version 
 
 ### "Your organization requires Trusted Devices for Remote Control, but this device is not enrolled"
 
-Your organization has [Trusted Devices](#trusted-devices) enabled and this machine has not enrolled yet. Run `/login` in Claude Code. Enrollment happens as part of sign-in, and there is no separate enrollment command.
+Your organization has [Trusted Devices](#trusted-devices) enabled and this machine has not enrolled yet. Run `/login` in Claude Code. Enrollment happens as part of sign-in.
 
 ### "session expired for trusted-device check"
 
@@ -568,7 +567,6 @@ Your sign-in is more than 18 hours old. Run `/login` in Claude Code, or confirm 
 * [Use Claude Code in the cloud](./claude-code-on-the-web.md): run sessions in the cloud instead of your machine, configured through [cloud environments](./cloud-environments.md)
 * [Cross-session messaging](./cross-session-messaging.md): let Claude message your sessions on other machines or your [cloud sessions](./claude-code-on-the-web.md)
 * [Channels](./channels.md): forward Telegram, Discord, or iMessage into a session so Claude reacts to messages while you're away
-* [Dispatch](./desktop.md#sessions-from-dispatch): message a task from your phone and it can spawn a Desktop session to handle it
 * [Authentication](./authentication.md): set up `/login` and manage credentials for claude.ai
 * [CLI reference](./cli-reference.md): full list of flags and commands including `claude remote-control`
 * [Security](./security.md): how Remote Control sessions fit into the Claude Code security model

@@ -739,6 +739,159 @@ app.post("/session", async (req, res) => {
 app.listen(3000);
 ```
 
+```python
+import json
+import os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlsplit
+
+import requests
+
+ORIGIN = "http://127.0.0.1:3000"
+SESSION = {
+    "type": "realtime",
+    "model": "gpt-realtime-2.1",
+    "audio": {"output": {"voice": "marin"}},
+}
+
+
+def signaling_query(path: str) -> dict[str, str]:
+    target = urlsplit(path)
+    if target.path != "/session" or target.scheme or target.netloc or target.fragment:
+        raise ValueError("Invalid signaling path")
+    if target.query:
+        raise ValueError("Unexpected query parameters")
+    return {}
+
+
+def main() -> None:
+    key = os.environ["OPENAI_API_KEY"]
+    if not key.strip():
+        raise ValueError("OPENAI_API_KEY must not be empty")
+
+    # This is an HTTP signaling example, not a browser media implementation.
+    # Authenticate application users before public deployment and derive their
+    # hashed safety IDs. Keep this credential server-side; use HTTPS publicly.
+    class SessionHandler(BaseHTTPRequestHandler):
+        def setup(self) -> None:
+            super().setup()
+            self.connection.settimeout(30)
+
+        def reply(
+            self,
+            status: int,
+            body: bytes,
+            content_type: str,
+            location: str | None = None,
+        ) -> None:
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Connection", "close")
+            if location:
+                self.send_header("Location", location)
+            if status == 405:
+                self.send_header("Allow", "POST")
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+            self.close_connection = True
+
+        def do_POST(self) -> None:
+            try:
+                path = urlsplit(self.path).path
+            except ValueError:
+                self.reply(
+                    400, b'{"error":"Invalid signaling request"}', "application/json"
+                )
+                return
+            if path != "/session":
+                self.reply(404, b'{"error":"Not found"}', "application/json")
+                return
+            if self.headers.get("Origin", ORIGIN) != ORIGIN:
+                self.reply(403, b'{"error":"Origin not allowed"}', "application/json")
+                return
+            if self.headers.get_content_type() not in ("application/sdp", "text/plain"):
+                self.reply(415, b'{"error":"Expected SDP"}', "application/json")
+                return
+            try:
+                query = signaling_query(self.path)
+                lengths = self.headers.get_all("Content-Length", [])
+                if len(lengths) != 1 or self.headers.get("Transfer-Encoding"):
+                    raise ValueError("A single Content-Length is required")
+                length = int(lengths[0])
+                if not 0 < length <= 1024 * 1024:
+                    raise ValueError("Invalid SDP length")
+                self.connection.settimeout(30)
+                offer = self.rfile.read(length)
+                if (
+                    len(offer) != length
+                    or offer.decode("utf-8").splitlines()[0] != "v=0"
+                ):
+                    raise ValueError("Invalid SDP offer")
+            except (ValueError, OSError):
+                self.reply(
+                    400, b'{"error":"Invalid signaling request"}', "application/json"
+                )
+                return
+            try:
+                # requests generates multipart boundaries; SDP bytes remain intact.
+                with requests.post(
+                    "https://api.openai.com/v1/realtime/calls",
+                    params=query,
+                    headers={
+                        "Authorization": f"Bearer {key}",
+                        "OpenAI-Safety-Identifier": "hashed-user-id",
+                        "Accept": "application/sdp",
+                    },
+                    files={
+                        "sdp": (None, offer, "application/sdp"),
+                        "session": (None, json.dumps(SESSION), "application/json"),
+                    },
+                    timeout=(10, 60),
+                    allow_redirects=False,
+                ) as upstream:
+                    status = upstream.status_code
+                    body = upstream.content
+                    content_type = (
+                        "application/sdp"
+                        if 200 <= status < 300
+                        else upstream.headers.get("Content-Type", "text/plain")
+                    )
+                    location = upstream.headers.get("Location")
+            except requests.RequestException:
+                self.reply(
+                    502, b'{"error":"Failed to create session"}', "application/json"
+                )
+                return
+            self.reply(status, body, content_type, location)
+
+        def method_not_allowed(self) -> None:
+            self.reply(405, b'{"error":"Method not allowed"}', "application/json")
+
+        do_GET = method_not_allowed
+        do_PUT = method_not_allowed
+        do_PATCH = method_not_allowed
+        do_DELETE = method_not_allowed
+        do_HEAD = method_not_allowed
+        do_OPTIONS = method_not_allowed
+
+        def log_message(self, format: str, *args: object) -> None:
+            return  # Do not log signaling bodies or upstream errors.
+
+    with ThreadingHTTPServer(("127.0.0.1", 3000), SessionHandler) as server:
+        server.daemon_threads = False
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            return  # Close the listening socket and wait for handler threads.
+
+
+if __name__ == "__main__":
+    main()
+```
+
 ```go
 func handler(client openai.Client) http.Handler {
 	mux := http.NewServeMux()
@@ -1018,6 +1171,105 @@ app.get("/token", async (req, res) => {
 app.listen(3000);
 ```
 
+```python
+import json
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from openai import APIError, OpenAI
+
+MODEL = "gpt-realtime-2.1"
+ORIGIN = "http://127.0.0.1:3000"
+
+
+def validate_credential(payload: dict) -> None:
+    session = payload.get("session", {})
+    if (
+        not isinstance(payload.get("value"), str)
+        or not payload["value"].strip()
+        or not isinstance(payload.get("expires_at"), int)
+        or payload["expires_at"] <= time.time()
+        or session.get("type") != "realtime"
+        or session.get("model") != MODEL
+        or session.get("audio", {}).get("output", {}).get("voice") != "marin"
+    ):
+        raise ValueError("Invalid Realtime client credential")
+
+
+def main() -> None:
+    # Local demonstration only. Before public deployment, authenticate the
+    # requesting application user and derive their stable hashed safety ID.
+    # Keep OPENAI_API_KEY on the server and serve the browser from ORIGIN.
+    with OpenAI(timeout=30.0, max_retries=0) as client:
+
+        class TokenHandler(BaseHTTPRequestHandler):
+            def setup(self) -> None:
+                super().setup()
+                self.connection.settimeout(30)
+
+            def reply(self, status: int, payload: dict) -> None:
+                body = json.dumps(payload).encode("utf-8")
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Connection", "close")
+                if status == 405:
+                    self.send_header("Allow", "GET")
+                self.end_headers()
+                if self.command != "HEAD":
+                    self.wfile.write(body)
+                self.close_connection = True
+
+            def do_GET(self) -> None:
+                if self.path != "/token":
+                    self.reply(404, {"error": "Not found"})
+                    return
+                if self.headers.get("Origin", ORIGIN) != ORIGIN:
+                    self.reply(403, {"error": "Origin not allowed"})
+                    return
+                try:
+                    secret = client.realtime.client_secrets.create(
+                        session={
+                            "type": "realtime",
+                            "model": MODEL,
+                            "audio": {"output": {"voice": "marin"}},
+                        },
+                        extra_headers={"OpenAI-Safety-Identifier": "hashed-user-id"},
+                    )
+                    payload = secret.model_dump(mode="json", exclude_unset=True)
+                    validate_credential(payload)
+                except (APIError, ValueError, TypeError, AttributeError):
+                    self.reply(502, {"error": "Could not create client credential"})
+                    return
+                self.reply(200, payload)
+
+            def method_not_allowed(self) -> None:
+                self.reply(405, {"error": "Method not allowed"})
+
+            do_POST = method_not_allowed
+            do_PUT = method_not_allowed
+            do_PATCH = method_not_allowed
+            do_DELETE = method_not_allowed
+            do_HEAD = method_not_allowed
+            do_OPTIONS = method_not_allowed
+
+            def log_message(self, format: str, *args: object) -> None:
+                # Avoid logging URLs, credentials, or upstream error details.
+                return
+
+        with ThreadingHTTPServer(("127.0.0.1", 3000), TokenHandler) as server:
+            server.daemon_threads = False
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                return  # The context managers close the listener and SDK client.
+
+
+if __name__ == "__main__":
+    main()
+```
+
 ```go
 func handler(client openai.Client) http.Handler {
 	mux := http.NewServeMux()
@@ -1118,6 +1370,154 @@ Runtime.getRuntime()
               client.close();
             }));
 server.start();
+```
+
+```csharp
+using System;
+using System.ClientModel;
+using System.ClientModel.Primitives;
+using System.Net;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using OpenAI.Realtime;
+#pragma warning disable OPENAI002
+
+const string Model = "gpt-realtime-2.1";
+const string Origin = "http://127.0.0.1:3000";
+
+string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")
+    ?? throw new InvalidOperationException("Set OPENAI_API_KEY on the server.");
+// Local demonstration: authenticate users before public deployment,
+// derive their hashed safety IDs, and use HTTPS. Keep this key private.
+using HttpClient http = new();
+http.DefaultRequestHeaders.Add("OpenAI-Safety-Identifier", "hashed-user-id");
+RealtimeClient client = new(new ApiKeyCredential(key), new RealtimeClientOptions
+{
+    Transport = new HttpClientPipelineTransport(http)
+});
+using HttpListener listener = new();
+listener.Prefixes.Add(Origin + "/");
+using CancellationTokenSource shutdown = new();
+ConsoleCancelEventHandler cancel = (_, e) =>
+{
+    e.Cancel = true;
+    shutdown.Cancel();
+};
+Console.CancelKeyPress += cancel;
+try
+{
+    listener.Start();
+    while (!shutdown.IsCancellationRequested)
+    {
+        HttpListenerContext context = await listener.GetContextAsync().WaitAsync(shutdown.Token);
+        try
+        {
+            context.Response.ContentType = "application/json";
+            context.Response.Headers["Cache-Control"] = "no-store";
+            string body;
+            if (context.Request.Url?.AbsolutePath != "/token"
+                || !string.IsNullOrEmpty(context.Request.Url?.Query))
+            {
+                context.Response.StatusCode = 404;
+                body = "{\"error\":\"Not found\"}";
+            }
+            else if (context.Request.HttpMethod != "GET")
+            {
+                context.Response.StatusCode = 405;
+                context.Response.Headers["Allow"] = "GET";
+                body = "{\"error\":\"Method not allowed\"}";
+            }
+            else if (context.Request.Headers["Origin"] is string origin && origin != Origin)
+            {
+                context.Response.StatusCode = 403;
+                body = "{\"error\":\"Origin not allowed\"}";
+            }
+            else
+            {
+                try
+                {
+                    using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(shutdown.Token);
+                    timeout.CancelAfter(TimeSpan.FromSeconds(30));
+                    ClientResult<CreateClientSecretResult> result = await client.CreateRealtimeClientSecretAsync(
+                        new CreateClientSecretOptions
+                        {
+                            SessionOptions = new RealtimeConversationSessionOptions
+                            {
+                                Model = Model,
+                                AudioOptions = new RealtimeConversationSessionAudioOptions
+                                {
+                                    OutputAudioOptions = new RealtimeConversationSessionOutputAudioOptions
+                                    {
+                                        Voice = RealtimeVoice.Marin
+                                    }
+                                }
+                            }
+                        }, timeout.Token);
+                    body = result.GetRawResponse().Content.ToString();
+                    ValidateCredential(body);
+                    context.Response.StatusCode = 200;
+                }
+                catch (Exception error) when (error is ClientResultException
+                    or OperationCanceledException or InvalidOperationException or JsonException)
+                {
+                    context.Response.StatusCode = 502;
+                    body = "{\"error\":\"Could not create client credential\"}";
+                }
+            }
+            byte[] bytes = Encoding.UTF8.GetBytes(body);
+            context.Response.ContentLength64 = bytes.Length;
+            if (context.Request.HttpMethod != "HEAD")
+                await context.Response.OutputStream.WriteAsync(bytes, shutdown.Token);
+        }
+        catch (Exception error) when (error is HttpListenerException or System.IO.IOException)
+        {
+            // The caller disconnected; never log the credential body.
+            Console.Error.WriteLine("Token client disconnected.");
+        }
+        finally
+        {
+            context.Response.Close();
+        }
+    }
+}
+catch (OperationCanceledException) when (shutdown.IsCancellationRequested)
+{
+    // Ctrl+C cancels the listener wait or the current response write.
+}
+finally
+{
+    listener.Stop();
+    Console.CancelKeyPress -= cancel;
+}
+
+static void ValidateCredential(string json)
+{
+    using JsonDocument document = JsonDocument.Parse(json);
+    JsonElement root = document.RootElement;
+    if (!root.TryGetProperty("value", out JsonElement value)
+        || value.ValueKind != JsonValueKind.String
+        || string.IsNullOrWhiteSpace(value.GetString())
+        || !root.TryGetProperty("expires_at", out JsonElement expiry)
+        || !expiry.TryGetInt64(out long expiresAt)
+        || expiresAt <= DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+        || !root.TryGetProperty("session", out JsonElement session)
+        || !session.TryGetProperty("type", out JsonElement type)
+        || type.GetString() != "realtime"
+        || !session.TryGetProperty("model", out JsonElement model)
+        || model.GetString() != Model
+        || !session.TryGetProperty("audio", out JsonElement audio)
+        || !audio.TryGetProperty("output", out JsonElement output)
+        || !output.TryGetProperty("voice", out JsonElement voice)
+        || voice.GetString() != "marin")
+    {
+        throw new InvalidOperationException("Invalid Realtime client credential.");
+    }
+}
+
+#pragma warning restore OPENAI002
 ```
 
 ```ruby

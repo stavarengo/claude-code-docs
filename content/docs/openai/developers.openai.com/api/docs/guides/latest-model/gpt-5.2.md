@@ -402,7 +402,7 @@ While the model should be close to a drop-in replacement for GPT-5.1, there are 
 
 Using GPT-5 models with the Responses API provides improved intelligence because of the API design. The Responses API can pass the previous turn's CoT to the model. This leads to fewer generated reasoning tokens, higher cache hit rates, and less latency. To learn more, see an [in-depth guide](https://developers.openai.com/cookbook/examples/responses_api/reasoning_items) on the benefits of the Responses API.
 
-When migrating to GPT-5.2 from an older OpenAI model, start by experimenting with reasoning levels and prompting strategies. Based on our testing, we recommend using our [prompt optimizer](https://platform.openai.com/chat/edit?models=gpt-5.2&optimize=true), which automatically updates your prompts for GPT-5.2 based on our best practices, and following this model-specific guidance:
+When migrating to GPT-5.2 from an older OpenAI model, start by experimenting with reasoning levels and prompting strategies. Run [an evaluation](https://developers.openai.com/api/docs/guides/evaluation-best-practices) to compare results after each change. Follow this model-specific guidance.
 
 - **`gpt-5.1`**: `gpt-5.2` with default settings is meant to be a drop-in replacement.
 - **o3**: `gpt-5.2` with `medium` or `high` reasoning. Start with `medium` reasoning with prompt tuning, then increase to `high` if you aren't getting the results you want.
@@ -1004,12 +1004,12 @@ Use the following default mappings when updating to GPT-5.2
 
 \*Note that default reasoning level for GPT-5 is medium, and for GPT-5.1 and GPT-5.2 is none.
 
-We introduced the [Prompt Optimizer](https://platform.openai.com/chat/edit?optimize=true) in the Playground to help users quickly improve existing prompts and migrate them across GPT-5 and other OpenAI models. General steps to migrate to a new model are as follows:
+Use the following steps to test prompt changes when migrating to a new model.
 
 - Step 1: Switch models, don’t change prompts yet. Keep the prompt functionally identical so you’re testing the model change—not prompt edits. Make one change at a time.
 - Step 2: Pin reasoning_effort. Explicitly set GPT-5.2 reasoning_effort to match the prior model’s latency/depth profile (avoid provider-default “thinking” traps that skew cost/verbosity/structure).
 - Step 3: Run Evals for a baseline. After model + effort are aligned, run your eval suite. If results look good (often better at med/high), you’re ready to ship.
-- Step 4: If regressions, tune the prompt. Use Prompt Optimizer + targeted constraints (verbosity/format/schema, scope discipline) to restore parity or improve.
+- Step 4: If you see regressions, tune the prompt. Adjust specific constraints such as output format, verbosity, or scope. Compare the results with your baseline.
 - Step 5: Re-run Evals after each small change. Iterate by either bumping reasoning_effort one notch or making incremental prompt tweaks—then re-measure.
 
 ### 9. Web search and research

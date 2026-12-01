@@ -59,7 +59,7 @@ For configuration locations and scope rules, see [MCP](./mcp.md).
 
 ## Check hooks
 
-Run `/hooks` to list every hook registered for the current session, grouped by event. If a hook you defined doesn't appear, Claude Code didn't load it. Check for these causes:
+If a hook you defined doesn't appear when you run `/hooks`, check for these causes:
 
 * The hook is defined in a standalone file. Hooks go under the `"hooks"` key in a [settings file](./settings.md#settings-files).
 * The `matcher` value is an array instead of a single string. Claude Code lists the entry as an invalid setting when you start an interactive session and in `claude doctor`. If the array is under `PreToolUse`, `PermissionRequest`, or `PreSkillShellCommand`, none of that file's other hooks load either.

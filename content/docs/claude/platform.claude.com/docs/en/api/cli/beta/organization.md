@@ -121,6 +121,18 @@ ant beta:organization retrieve
 
   - `"user"`
 
+### Beta Report Page Too Large Error Details
+
+- `beta_report_page_too_large_error_details: object`
+
+  - `error_code: "report_page_too_large"`
+
+### Beta Too Many Report Groups Error Details
+
+- `beta_too_many_report_groups_error_details: object`
+
+  - `error_code: "too_many_report_groups"`
+
 ## Errors
 
 ### approval_required
@@ -162,6 +174,30 @@ HTTP status 400
   - `details: object`
 
     - `error_code: "organization_not_eligible"`
+
+### report_page_too_large
+
+HTTP status 400
+
+- `"report_page_too_large"`
+
+  The requested page of the report has more usage than one page can hold. Send a lower `limit` and page through the rest.
+
+  - `details: object`
+
+    - `error_code: "report_page_too_large"`
+
+### too_many_report_groups
+
+HTTP status 400
+
+- `"too_many_report_groups"`
+
+  A day in the report has usage in more groups than the report can return. The error message names the endpoint to use instead.
+
+  - `details: object`
+
+    - `error_code: "too_many_report_groups"`
 
 ### authorization_check_unavailable
 
@@ -357,7 +393,7 @@ ant beta:organization:api-keys list
 {
   "data": [
     {
-      "id": "apikey_01Rj2N8SVvo6BePZj99NhmiT",
+      "id": "apikey_01BcDeFgHjKmNpQrStUvWxYz",
       "created_at": "2024-10-30T23:58:27.427722Z",
       "created_by": {
         "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
@@ -372,7 +408,7 @@ ant beta:organization:api-keys list
       },
       "scope": {
         "type": "workspace",
-        "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"
+        "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"
       },
       "status": "active",
       "type": "api_key"
@@ -517,7 +553,7 @@ ant beta:organization:api-keys retrieve \
 
 ```json
 {
-  "id": "apikey_01Rj2N8SVvo6BePZj99NhmiT",
+  "id": "apikey_01BcDeFgHjKmNpQrStUvWxYz",
   "created_at": "2024-10-30T23:58:27.427722Z",
   "created_by": {
     "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
@@ -532,7 +568,7 @@ ant beta:organization:api-keys retrieve \
   },
   "scope": {
     "type": "workspace",
-    "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"
+    "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"
   },
   "status": "active",
   "type": "api_key"
@@ -691,6 +727,10 @@ Each code below is the value of `error.details.error_code` in the response body.
 
   The workspace has reached its limit of active API keys.
 
+- `api_key_requester_unconfirmed` (HTTP status 403)
+
+  The API could not confirm that this request came from your organization, so it refused a change to an API key. If you were updating an API key, the key did not change. If you were archiving a service account, it is archived, but some of its API keys are not. If you were removing a user, they are still a member, but they may be signed out and some of their API keys may be turned off. It is safe to send the same request again. If the error continues, contact Anthropic support and give them the `request_id` from this response.
+
 - `sandbox_egress_restricted` (HTTP status 403)
 
   The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
@@ -706,7 +746,7 @@ ant beta:organization:api-keys update \
 
 ```json
 {
-  "id": "apikey_01Rj2N8SVvo6BePZj99NhmiT",
+  "id": "apikey_01BcDeFgHjKmNpQrStUvWxYz",
   "created_at": "2024-10-30T23:58:27.427722Z",
   "created_by": {
     "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
@@ -721,7 +761,7 @@ ant beta:organization:api-keys update \
   },
   "scope": {
     "type": "workspace",
-    "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"
+    "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"
   },
   "status": "active",
   "type": "api_key"
@@ -1810,6 +1850,8 @@ matched as the JWT's `iss` claim and is not fetched.
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -2165,6 +2207,8 @@ Archived issuers are excluded unless `include_archived=true`.
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -2501,6 +2545,8 @@ Retrieve a federation issuer by its ID (`fdis_...`).
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -2917,6 +2963,8 @@ session.
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -3263,6 +3311,8 @@ issuer cannot be changed), or recreate them against another issuer.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -3698,6 +3748,8 @@ manage rules whose `oauth_scope` is `workspace:developer` or
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -4067,6 +4119,8 @@ unless `include_archived=true`.
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -4403,6 +4457,8 @@ Retrieve a federation rule by its ID (`fdrl_...`).
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -4834,6 +4890,8 @@ Console session.
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -5189,6 +5247,8 @@ other scopes require a Console session.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -5553,6 +5613,8 @@ other scopes require a Console session.
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -5638,7 +5700,7 @@ Each code below is the value of `error.details.error_code` in the response body.
 ```bash
 ant beta:organization:federation:rules:workspaces add \
   --federation-rule-id federation_rule_id \
-  --workspace-id wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ
+  --workspace-id wrkspc_01AbCdEfGhJkLmNpQrStUvWx
 ```
 
 ##### Response (200)
@@ -5785,6 +5847,8 @@ rules with `applies_to_all_workspaces` or a legacy single
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -6011,6 +6075,8 @@ Console session.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -6752,6 +6818,8 @@ accounts.
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -7020,6 +7088,8 @@ archived service accounts.
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -7268,6 +7338,8 @@ Retrieve a service account by its ID (`svac_...`).
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -7532,6 +7604,8 @@ interactive credential (a user OAuth token or a Console session).
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -7791,6 +7865,8 @@ those rules first or change their target to another service account.
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -7899,6 +7975,10 @@ those rules first or change their target to another service account.
 Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=cli).
 
 Each code below is the value of `error.details.error_code` in the response body.
+
+- `api_key_requester_unconfirmed` (HTTP status 403)
+
+  The API could not confirm that this request came from your organization, so it refused a change to an API key. If you were updating an API key, the key did not change. If you were archiving a service account, it is archived, but some of its API keys are not. If you were removing a user, they are still a member, but they may be signed out and some of their API keys may be turned off. It is safe to send the same request again. If the error continues, contact Anthropic support and give them the `request_id` from this response.
 
 - `sandbox_egress_restricted` (HTTP status 403)
 
@@ -8069,6 +8149,8 @@ rejected.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -8320,6 +8402,8 @@ page to recover.
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -8556,6 +8640,8 @@ to the implicit `workspace_user` membership. Archived workspaces return
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -8801,6 +8887,8 @@ as `pending_configuration` and verified when activated.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -9171,6 +9259,8 @@ List the organization's External Storage, newest first.
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -9498,6 +9588,8 @@ Get one External Storage in the organization.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -9833,6 +9925,8 @@ Rename External Storage or clear its name, in any status.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -10172,6 +10266,8 @@ get the storage: if `status.removal_started` is true, delete it again later to f
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -10377,6 +10473,8 @@ check.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -10618,6 +10716,1280 @@ ant beta:organization:external-storage activate \
   "type": "external_storage",
   "updated_at": "2024-10-30T23:58:27.427722Z",
   "user_profile_id": "uprof_01SDCCSbTxrXDpWc1phhtcfK"
+}
+```
+
+## Organization › Providers › Google › Projects › Data Controls
+
+### Get Google-Managed Project Data Controls
+
+`$ ant beta:organization:providers:google:projects:data-controls retrieve`
+
+**GET** `/v1/organizations/providers/google/projects/{project_number}/data_controls`
+
+Get a Google Cloud project's encryption keys and storage buckets for Claude on Google Cloud's Agent Platform, with each region's status.
+
+Your organization must have proved that it owns the project.
+
+#### Parameters
+
+- `--project-number: string` (path parameter)
+
+  The Google Cloud project's number, such as `123456789012`, not its project ID.
+
+- `--beta: optional array of AnthropicBeta` (header parameter)
+
+  This endpoint is in beta: requests must send `google-managed-data-controls-2026-09-01` in this header.
+
+  - `"computer-use-2024-10-22"`
+
+  - `"computer-use-2025-01-24"`
+
+  - `"output-128k-2025-02-19"`
+
+  - `"mcp-client-2025-04-04"`
+
+  - `"mcp-client-2025-11-20"`
+
+  - `"dev-full-thinking-2025-05-14"`
+
+  - `"interleaved-thinking-2025-05-14"`
+
+  - `"code-execution-2025-05-22"`
+
+  - `"context-1m-2025-08-07"`
+
+  - `"context-management-2025-06-27"`
+
+  - `"model-context-window-exceeded-2025-08-26"`
+
+  - `"fast-mode-2026-02-01"`
+
+  - `"output-300k-2026-03-24"`
+
+  - `"user-profiles-2026-03-24"`
+
+  - `"user-profiles-2026-08-18"`
+
+  - `"user-profiles-2026-09-04"`
+
+  - `"advisor-tool-2026-03-01"`
+
+  - `"managed-agents-2026-04-01"`
+
+  - `"dreaming-2026-04-21"`
+
+  - `"thinking-token-count-2026-05-13"`
+
+  - `"server-side-fallback-2026-06-01"`
+
+  - `"server-side-fallback-2026-07-01"`
+
+  - `"fallback-credit-2026-06-01"`
+
+  - `"fallback-credit-2026-07-01"`
+
+  - `"agent-memory-2026-07-22"`
+
+  - `"mid-conversation-tool-changes-2026-07-01"`
+
+  - `"compact-2026-01-12"`
+
+  - `"computer-use-2025-11-24"`
+
+  - `"mcp-tunnels-2026-06-22"`
+
+  - `"structured-outputs-2025-11-13"`
+
+  - `"task-budgets-2026-03-13"`
+
+  - `"thinking-display-updates-2026-08-18"`
+
+  - `"mid-conversation-output-config-2026-07-01"`
+
+  - `"thinking-binding-controls-2026-08-01"`
+
+  - `"mid-conversation-system-clear-at-2026-08-21"`
+
+  - `"compact-2026-09-04"`
+
+  - `"inline-tools-2026-09-15"`
+
+  - `"mcp-client-2026-09-15"`
+
+  - `"ce-plugins-2026-09-01"`
+
+  - `"spend-limit-reads-2026-09-26"`
+
+  - `"telemetry-destinations-2026-08-11"`
+
+  - `"webhooks-2026-10-07"`
+
+  - `"admin-user-sign-out-2026-10-08"`
+
+  - `"message-threads-2026-08-12"`
+
+  - `"analytics-usage-cost-2026-08-24"`
+
+  - `"experimental-claude-tag-2026-10-21"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"user-profiles-billing-2026-10-01"`
+
+  - `"message-batches-2024-09-24"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"prompt-caching-2024-07-31"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"pdfs-2024-09-25"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"token-counting-2024-11-01"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"token-efficient-tools-2025-02-19"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"files-api-2025-04-14"`
+
+    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
+
+  - `"extended-cache-ttl-2025-04-11"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"skills-2025-10-02"`
+
+    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
+
+  - `"cache-diagnosis-2026-04-07"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"ce-user-management-2026-07-13"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+#### Returns
+
+- `beta_google_managed_project_data_controls: object`
+
+  A Google Cloud project's encryption key and storage bucket settings for Claude on Google Cloud's Agent Platform. Your organization has one of these objects for each Google Cloud project that it has proved it owns. You can read and update it, but not create or delete it. Keys and buckets are set for each region. A request's region depends on the Google endpoint it is sent to: `us` is the US multi-region endpoint and the regional endpoint of every location whose name starts with `us-`, `eu` is the EU multi-region endpoint and the regional endpoint of every location whose name starts with `europe-`, `sg` is the `asia-southeast1` regional endpoint, and `global` is the global endpoint, wherever Google serves the request. Anthropic may add regions.
+
+  - `type: "google_managed_project_data_controls"`
+
+    Object type. Always `google_managed_project_data_controls`.
+
+  - `cmek: BetaGoogleManagedProjectCMEKDisabled or BetaGoogleManagedProjectCMEKEnabled`
+
+    The customer-managed encryption key control: the key in your Google Cloud KMS that is set for each region. It covers the project's requests that name no user profile, or a user profile that has no key of its own for the project.
+
+    - `beta_google_managed_project_cmek_disabled: object`
+
+      The control is off and has no keys.
+
+      - `type: "disabled"`
+
+      - `retired_keys: array of BetaGoogleManagedProjectRetiredKey`
+
+        Keys that a region has retired, earliest `expires_at` first.
+
+        - `expires_at: string`
+
+          When this entry is removed, in RFC 3339 format.
+
+          format: date-time
+
+        - `external_key_id: string`
+
+          The ID of the retired External Key (`ekey_...`).
+
+        - `region: string`
+
+          The code of the region that retired the key.
+
+    - `beta_google_managed_project_cmek_enabled: object`
+
+      The control is on and has a key for at least one region.
+
+      - `type: "enabled"`
+
+      - `external_key_ids: map[string]`
+
+        The ID of the External Key configured for each region (`ekey_...`), keyed by region code. A region with no key is left out.
+
+      - `retired_keys: array of BetaGoogleManagedProjectRetiredKey`
+
+        Keys that a region has retired, earliest `expires_at` first.
+
+        - `expires_at: string`
+
+          When this entry is removed, in RFC 3339 format.
+
+          format: date-time
+
+        - `external_key_id: string`
+
+          The ID of the retired External Key (`ekey_...`).
+
+        - `region: string`
+
+          The code of the region that retired the key.
+
+      - `status: map[BetaGoogleManagedProjectCMEKRegionStatus]`
+
+        Each region's status for the control, keyed by region code. A region that your organization is not offered may have no entry, and Anthropic may add regions.
+
+        - `beta_google_managed_project_cmek_region_not_configured: object`
+
+          No key is set for this region.
+
+          - `type: "not_configured"`
+
+          - `effective_external_key_id: string`
+
+            The ID of the External Key that the region applies now (`ekey_...`). While a replacement key is `pending` or `failed`, this is the previous key. `null` when the region applies no key.
+
+        - `beta_google_managed_project_cmek_region_pending: object`
+
+          The region is validating the configured key, or the key has passed validation and the region has not started to apply it.
+
+          - `type: "pending"`
+
+          - `effective_external_key_id: string`
+
+            The ID of the External Key that the region applies now (`ekey_...`). While a replacement key is `pending` or `failed`, this is the previous key. `null` when the region applies no key.
+
+          - `error: string`
+
+            Why the latest validation attempt failed. `null` when no attempt has failed.
+
+        - `beta_google_managed_project_cmek_region_active: object`
+
+          The configured key passed validation, and the region applies it.
+
+          - `type: "active"`
+
+          - `effective_external_key_id: string`
+
+            The ID of the External Key that the region applies now (`ekey_...`). While a replacement key is `pending` or `failed`, this is the previous key. `null` when the region applies no key.
+
+          - `error: string`
+
+            Why Google Cloud KMS refused the region's latest use of the key. `null` when the region has no refusal to report. A `null` does not mean that the key works.
+
+          - `last_checked_at: string`
+
+            When the region last got a successful answer from Google Cloud KMS for the key, in RFC 3339 format. `null` when it has none to report.
+
+            format: date-time
+
+          - `validated_at: string`
+
+            When the status last became `active`, in RFC 3339 format.
+
+            format: date-time
+
+        - `beta_google_managed_project_cmek_region_failed: object`
+
+          The region stopped retrying validation before the configured key passed. To restart validation, send the region a key again. It can be the same key.
+
+          - `type: "failed"`
+
+          - `effective_external_key_id: string`
+
+            The ID of the External Key that the region applies now (`ekey_...`). While a replacement key is `pending` or `failed`, this is the previous key. `null` when the region applies no key.
+
+          - `error: string`
+
+            Why the region cannot use the configured key.
+
+        - `beta_google_managed_project_cmek_region_suspended: object`
+
+          Anthropic has withdrawn or paused its approval of customer-managed keys for this project, so the region does not apply the control.
+
+          - `type: "suspended"`
+
+          - `effective_external_key_id: string`
+
+            The ID of the External Key that the region applies now (`ekey_...`). While a replacement key is `pending` or `failed`, this is the previous key. `null` when the region applies no key.
+
+  - `project_number: string`
+
+    The number of the Google Cloud project that these controls belong to, in decimal.
+
+  - `storage: BetaGoogleManagedProjectStorageDisabled or BetaGoogleManagedProjectStorageEnabled`
+
+    The customer-owned storage control: your Cloud Storage bucket that is set for each region. It covers the project's requests that name no user profile, or a user profile that has no bucket of its own for the project.
+
+    - `beta_google_managed_project_storage_disabled: object`
+
+      The control is off and has no buckets.
+
+      - `type: "disabled"`
+
+      - `retired_buckets: array of BetaGoogleManagedProjectRetiredBucket`
+
+        Buckets that a region has retired, earliest `expires_at` first.
+
+        - `bucket_name: string`
+
+          The bucket's Cloud Storage name.
+
+        - `expires_at: string`
+
+          When this entry is removed, in RFC 3339 format.
+
+          format: date-time
+
+        - `project_number: string`
+
+          The number of the Google Cloud project that holds the bucket, in decimal.
+
+        - `region: string`
+
+          The code of the region that retired the bucket.
+
+    - `beta_google_managed_project_storage_enabled: object`
+
+      The control is on and has a bucket for at least one region.
+
+      - `type: "enabled"`
+
+      - `buckets: map[BetaGoogleManagedProjectStorageBucket]`
+
+        The bucket configured for each region, keyed by region code. A region with no bucket is left out.
+
+        - `bucket_name: string`
+
+          The bucket's Cloud Storage name.
+
+        - `kms_key_name: string`
+
+          The resource name of the Cloud KMS key that the bucket encrypts objects under by default. `null` until the region has confirmed the bucket, and when the bucket has no default key.
+
+        - `location: string`
+
+          The bucket's location, as Cloud Storage reports it. `null` until the region has confirmed the bucket.
+
+        - `project_id: string`
+
+          The ID of the project that holds the bucket. `null` until the region has confirmed the bucket.
+
+        - `project_number: string`
+
+          The number of the Google Cloud project that holds the bucket, in decimal.
+
+      - `retired_buckets: array of BetaGoogleManagedProjectRetiredBucket`
+
+        Buckets that a region has retired, earliest `expires_at` first.
+
+        - `bucket_name: string`
+
+          The bucket's Cloud Storage name.
+
+        - `expires_at: string`
+
+          When this entry is removed, in RFC 3339 format.
+
+          format: date-time
+
+        - `project_number: string`
+
+          The number of the Google Cloud project that holds the bucket, in decimal.
+
+        - `region: string`
+
+          The code of the region that retired the bucket.
+
+      - `status: map[BetaGoogleManagedProjectStorageRegionStatus]`
+
+        Each region's status for the control, keyed by region code. A region that your organization is not offered may have no entry, and Anthropic may add regions.
+
+        - `beta_google_managed_project_storage_region_not_configured: object`
+
+          No bucket is set for this region.
+
+          - `type: "not_configured"`
+
+          - `effective_bucket: object`
+
+            The bucket that the region applies now. While a replacement bucket is `pending` or `failed`, this is the previous bucket. `null` when the region applies no bucket.
+
+            - `bucket_name: string`
+
+              The bucket's Cloud Storage name.
+
+            - `project_number: string`
+
+              The number of the Google Cloud project that holds the bucket, in decimal.
+
+        - `beta_google_managed_project_storage_region_pending: object`
+
+          The region is verifying the configured bucket.
+
+          - `type: "pending"`
+
+          - `effective_bucket: object`
+
+            The bucket that the region applies now. While a replacement bucket is `pending` or `failed`, this is the previous bucket. `null` when the region applies no bucket.
+
+          - `failed_checks: array of BetaGoogleManagedProjectStorageFailedCheck`
+
+            The checks that the latest reported verification attempt failed. Empty when none has failed.
+
+            - `check: "bucket_settings" or "deletion_policy" or "encryption" or 8 more`
+
+              Which check failed, such as `label_mismatch` or `grant_mismatch`. Anthropic may add values.
+
+              - `"bucket_settings"`
+
+              - `"deletion_policy"`
+
+              - `"encryption"`
+
+              - `"grant_mismatch"`
+
+              - `"kms_key_refused"`
+
+              - `"label_mismatch"`
+
+              - `"lifecycle_rules"`
+
+              - `"location_mismatch"`
+
+              - `"probe_failed"`
+
+              - `"project_not_verified"`
+
+              - `"versioning"`
+
+            - `message: string`
+
+              What failed and, where you can fix it, what to change.
+
+            - `role: "ingest" or "maintenance" or "media_erasure" or 2 more`
+
+              On a check about one of the accounts that Anthropic uses to reach the bucket, that account's kind of access, such as `ingest`. `null` on any other check. Anthropic may add values.
+
+              - `"ingest"`
+
+              - `"maintenance"`
+
+              - `"media_erasure"`
+
+              - `"read"`
+
+              - `"verify"`
+
+        - `beta_google_managed_project_storage_region_active: object`
+
+          The configured bucket passed verification, and the region applies it.
+
+          - `type: "active"`
+
+          - `effective_bucket: object`
+
+            The bucket that the region applies now. While a replacement bucket is `pending` or `failed`, this is the previous bucket. `null` when the region applies no bucket.
+
+          - `failed_checks: array of BetaGoogleManagedProjectStorageFailedCheck`
+
+            The checks that the latest reported daily verification failed. Empty when it passed.
+
+            - `check: "bucket_settings" or "deletion_policy" or "encryption" or 8 more`
+
+              Which check failed, such as `label_mismatch` or `grant_mismatch`. Anthropic may add values.
+
+            - `message: string`
+
+              What failed and, where you can fix it, what to change.
+
+            - `role: "ingest" or "maintenance" or "media_erasure" or 2 more`
+
+              On a check about one of the accounts that Anthropic uses to reach the bucket, that account's kind of access, such as `ingest`. `null` on any other check. Anthropic may add values.
+
+          - `validated_at: string`
+
+            When the status last became `active`, in RFC 3339 format.
+
+            format: date-time
+
+        - `beta_google_managed_project_storage_region_failed: object`
+
+          The region stopped retrying verification before the configured bucket passed. To restart verification, send the region a bucket again. It can be the same bucket.
+
+          - `type: "failed"`
+
+          - `effective_bucket: object`
+
+            The bucket that the region applies now. While a replacement bucket is `pending` or `failed`, this is the previous bucket. `null` when the region applies no bucket.
+
+          - `failed_checks: array of BetaGoogleManagedProjectStorageFailedCheck`
+
+            The checks that the last reported verification attempt failed.
+
+            - `check: "bucket_settings" or "deletion_policy" or "encryption" or 8 more`
+
+              Which check failed, such as `label_mismatch` or `grant_mismatch`. Anthropic may add values.
+
+            - `message: string`
+
+              What failed and, where you can fix it, what to change.
+
+            - `role: "ingest" or "maintenance" or "media_erasure" or 2 more`
+
+              On a check about one of the accounts that Anthropic uses to reach the bucket, that account's kind of access, such as `ingest`. `null` on any other check. Anthropic may add values.
+
+        - `beta_google_managed_project_storage_region_suspended: object`
+
+          Anthropic has withdrawn or paused its approval of customer-owned storage for this project, so the region does not apply the control.
+
+          - `type: "suspended"`
+
+          - `effective_bucket: object`
+
+            The bucket that the region applies now. While a replacement bucket is `pending` or `failed`, this is the previous bucket. `null` when the region applies no bucket.
+
+  - `updated_at: string`
+
+    When an update last changed a control, or a region's status last changed, in RFC 3339 format. A region that starts or stops reading `suspended`, a change to `last_checked_at` alone, and the removal of a retired entry do not count.
+
+    format: date-time
+
+#### Example
+
+```bash
+ant beta:organization:providers:google:projects:data-controls retrieve \
+  --project-number 123456789012
+```
+
+##### Response (200)
+
+```json
+{
+  "cmek": {
+    "retired_keys": [
+      {
+        "expires_at": "2019-12-27T18:11:19.117Z",
+        "external_key_id": "ekey_01SDCCSbTxrXDpWc1phhtcfK",
+        "region": "us"
+      }
+    ],
+    "type": "disabled"
+  },
+  "project_number": "123456789012",
+  "storage": {
+    "retired_buckets": [
+      {
+        "bucket_name": "bucket_name",
+        "expires_at": "2019-12-27T18:11:19.117Z",
+        "project_number": "project_number",
+        "region": "us"
+      }
+    ],
+    "type": "disabled"
+  },
+  "type": "google_managed_project_data_controls",
+  "updated_at": "2019-12-27T18:11:19.117Z"
+}
+```
+
+### Update Google-Managed Project Data Controls
+
+`$ ant beta:organization:providers:google:projects:data-controls update`
+
+**POST** `/v1/organizations/providers/google/projects/{project_number}/data_controls`
+
+Turn a control on or off, or change the key or bucket set for a region. Controls and regions that you leave out stay as they are.
+
+Your organization must have proved that it owns the project. Only one organization at a time can have controls turned on for a project.
+
+**Requires a credential that identifies a user or a service account**: an OAuth access token with the `org:admin` scope, or an organization-scoped API key that belongs to a user or service account whose organization role can update these controls. The `admin`, `owner` and `primary_owner` roles can. An Admin API key gets a `403` error.
+
+#### Parameters
+
+- `--project-number: string` (path parameter)
+
+  The Google Cloud project's number, such as `123456789012`, not its project ID.
+
+- `--cmek: optional BetaGoogleManagedProjectCMEKControlParams`
+
+  The customer-managed encryption key control. Leave it out to keep the control as it is. Send `cmek`, `storage`, or both.
+
+  - `beta_google_managed_project_cmek_disabled_params: object`
+
+    Turns the control off and removes every region's key.
+
+    - `type: "disabled"`
+
+  - `beta_google_managed_project_cmek_enabled_params: object`
+
+    Turns the control on, or changes its keys while it is on.
+
+    - `type: "enabled"`
+
+    - `external_key_ids: optional map[string]`
+
+      The External Key to use in each region, keyed by region code, such as `us` or `eu`. An External Key ID (`ekey_...`) sets that region's key, `null` removes it, and a region you leave out keeps its key. While the control is on, at least one region must have a key.
+
+- `--storage: optional BetaGoogleManagedProjectStorageControlParams`
+
+  The customer-owned storage control. Leave it out to keep the control as it is. Send `cmek`, `storage`, or both.
+
+  - `beta_google_managed_project_storage_disabled_params: object`
+
+    Turns the control off and removes every region's bucket.
+
+    - `type: "disabled"`
+
+  - `beta_google_managed_project_storage_enabled_params: object`
+
+    Turns the control on, or changes its buckets while it is on.
+
+    - `type: "enabled"`
+
+    - `buckets: optional map[BetaGoogleManagedProjectBucketReference]`
+
+      The bucket to use in each region, keyed by region code, such as `us` or `eu`. An object with `project_number` and `bucket_name` sets that region's bucket, `null` removes it, and a region you leave out keeps its bucket. A bucket can serve only one region. While the control is on, at least one region must have a bucket.
+
+      - `bucket_name: string`
+
+        The bucket's Cloud Storage name.
+
+      - `project_number: string`
+
+        The number of the Google Cloud project that holds the bucket, in decimal.
+
+- `--beta: optional array of AnthropicBeta` (header parameter)
+
+  This endpoint is in beta: requests must send `google-managed-data-controls-2026-09-01` in this header.
+
+  - `"computer-use-2024-10-22"`
+
+  - `"computer-use-2025-01-24"`
+
+  - `"output-128k-2025-02-19"`
+
+  - `"mcp-client-2025-04-04"`
+
+  - `"mcp-client-2025-11-20"`
+
+  - `"dev-full-thinking-2025-05-14"`
+
+  - `"interleaved-thinking-2025-05-14"`
+
+  - `"code-execution-2025-05-22"`
+
+  - `"context-1m-2025-08-07"`
+
+  - `"context-management-2025-06-27"`
+
+  - `"model-context-window-exceeded-2025-08-26"`
+
+  - `"fast-mode-2026-02-01"`
+
+  - `"output-300k-2026-03-24"`
+
+  - `"user-profiles-2026-03-24"`
+
+  - `"user-profiles-2026-08-18"`
+
+  - `"user-profiles-2026-09-04"`
+
+  - `"advisor-tool-2026-03-01"`
+
+  - `"managed-agents-2026-04-01"`
+
+  - `"dreaming-2026-04-21"`
+
+  - `"thinking-token-count-2026-05-13"`
+
+  - `"server-side-fallback-2026-06-01"`
+
+  - `"server-side-fallback-2026-07-01"`
+
+  - `"fallback-credit-2026-06-01"`
+
+  - `"fallback-credit-2026-07-01"`
+
+  - `"agent-memory-2026-07-22"`
+
+  - `"mid-conversation-tool-changes-2026-07-01"`
+
+  - `"compact-2026-01-12"`
+
+  - `"computer-use-2025-11-24"`
+
+  - `"mcp-tunnels-2026-06-22"`
+
+  - `"structured-outputs-2025-11-13"`
+
+  - `"task-budgets-2026-03-13"`
+
+  - `"thinking-display-updates-2026-08-18"`
+
+  - `"mid-conversation-output-config-2026-07-01"`
+
+  - `"thinking-binding-controls-2026-08-01"`
+
+  - `"mid-conversation-system-clear-at-2026-08-21"`
+
+  - `"compact-2026-09-04"`
+
+  - `"inline-tools-2026-09-15"`
+
+  - `"mcp-client-2026-09-15"`
+
+  - `"ce-plugins-2026-09-01"`
+
+  - `"spend-limit-reads-2026-09-26"`
+
+  - `"telemetry-destinations-2026-08-11"`
+
+  - `"webhooks-2026-10-07"`
+
+  - `"admin-user-sign-out-2026-10-08"`
+
+  - `"message-threads-2026-08-12"`
+
+  - `"analytics-usage-cost-2026-08-24"`
+
+  - `"experimental-claude-tag-2026-10-21"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"user-profiles-billing-2026-10-01"`
+
+  - `"message-batches-2024-09-24"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"prompt-caching-2024-07-31"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"pdfs-2024-09-25"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"token-counting-2024-11-01"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"token-efficient-tools-2025-02-19"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"files-api-2025-04-14"`
+
+    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
+
+  - `"extended-cache-ttl-2025-04-11"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"skills-2025-10-02"`
+
+    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
+
+  - `"cache-diagnosis-2026-04-07"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"ce-user-management-2026-07-13"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+#### Returns
+
+- `beta_google_managed_project_data_controls: object`
+
+  A Google Cloud project's encryption key and storage bucket settings for Claude on Google Cloud's Agent Platform. Your organization has one of these objects for each Google Cloud project that it has proved it owns. You can read and update it, but not create or delete it. Keys and buckets are set for each region. A request's region depends on the Google endpoint it is sent to: `us` is the US multi-region endpoint and the regional endpoint of every location whose name starts with `us-`, `eu` is the EU multi-region endpoint and the regional endpoint of every location whose name starts with `europe-`, `sg` is the `asia-southeast1` regional endpoint, and `global` is the global endpoint, wherever Google serves the request. Anthropic may add regions.
+
+  - `type: "google_managed_project_data_controls"`
+
+    Object type. Always `google_managed_project_data_controls`.
+
+  - `cmek: BetaGoogleManagedProjectCMEKDisabled or BetaGoogleManagedProjectCMEKEnabled`
+
+    The customer-managed encryption key control: the key in your Google Cloud KMS that is set for each region. It covers the project's requests that name no user profile, or a user profile that has no key of its own for the project.
+
+    - `beta_google_managed_project_cmek_disabled: object`
+
+      The control is off and has no keys.
+
+      - `type: "disabled"`
+
+      - `retired_keys: array of BetaGoogleManagedProjectRetiredKey`
+
+        Keys that a region has retired, earliest `expires_at` first.
+
+        - `expires_at: string`
+
+          When this entry is removed, in RFC 3339 format.
+
+          format: date-time
+
+        - `external_key_id: string`
+
+          The ID of the retired External Key (`ekey_...`).
+
+        - `region: string`
+
+          The code of the region that retired the key.
+
+    - `beta_google_managed_project_cmek_enabled: object`
+
+      The control is on and has a key for at least one region.
+
+      - `type: "enabled"`
+
+      - `external_key_ids: map[string]`
+
+        The ID of the External Key configured for each region (`ekey_...`), keyed by region code. A region with no key is left out.
+
+      - `retired_keys: array of BetaGoogleManagedProjectRetiredKey`
+
+        Keys that a region has retired, earliest `expires_at` first.
+
+        - `expires_at: string`
+
+          When this entry is removed, in RFC 3339 format.
+
+          format: date-time
+
+        - `external_key_id: string`
+
+          The ID of the retired External Key (`ekey_...`).
+
+        - `region: string`
+
+          The code of the region that retired the key.
+
+      - `status: map[BetaGoogleManagedProjectCMEKRegionStatus]`
+
+        Each region's status for the control, keyed by region code. A region that your organization is not offered may have no entry, and Anthropic may add regions.
+
+        - `beta_google_managed_project_cmek_region_not_configured: object`
+
+          No key is set for this region.
+
+          - `type: "not_configured"`
+
+          - `effective_external_key_id: string`
+
+            The ID of the External Key that the region applies now (`ekey_...`). While a replacement key is `pending` or `failed`, this is the previous key. `null` when the region applies no key.
+
+        - `beta_google_managed_project_cmek_region_pending: object`
+
+          The region is validating the configured key, or the key has passed validation and the region has not started to apply it.
+
+          - `type: "pending"`
+
+          - `effective_external_key_id: string`
+
+            The ID of the External Key that the region applies now (`ekey_...`). While a replacement key is `pending` or `failed`, this is the previous key. `null` when the region applies no key.
+
+          - `error: string`
+
+            Why the latest validation attempt failed. `null` when no attempt has failed.
+
+        - `beta_google_managed_project_cmek_region_active: object`
+
+          The configured key passed validation, and the region applies it.
+
+          - `type: "active"`
+
+          - `effective_external_key_id: string`
+
+            The ID of the External Key that the region applies now (`ekey_...`). While a replacement key is `pending` or `failed`, this is the previous key. `null` when the region applies no key.
+
+          - `error: string`
+
+            Why Google Cloud KMS refused the region's latest use of the key. `null` when the region has no refusal to report. A `null` does not mean that the key works.
+
+          - `last_checked_at: string`
+
+            When the region last got a successful answer from Google Cloud KMS for the key, in RFC 3339 format. `null` when it has none to report.
+
+            format: date-time
+
+          - `validated_at: string`
+
+            When the status last became `active`, in RFC 3339 format.
+
+            format: date-time
+
+        - `beta_google_managed_project_cmek_region_failed: object`
+
+          The region stopped retrying validation before the configured key passed. To restart validation, send the region a key again. It can be the same key.
+
+          - `type: "failed"`
+
+          - `effective_external_key_id: string`
+
+            The ID of the External Key that the region applies now (`ekey_...`). While a replacement key is `pending` or `failed`, this is the previous key. `null` when the region applies no key.
+
+          - `error: string`
+
+            Why the region cannot use the configured key.
+
+        - `beta_google_managed_project_cmek_region_suspended: object`
+
+          Anthropic has withdrawn or paused its approval of customer-managed keys for this project, so the region does not apply the control.
+
+          - `type: "suspended"`
+
+          - `effective_external_key_id: string`
+
+            The ID of the External Key that the region applies now (`ekey_...`). While a replacement key is `pending` or `failed`, this is the previous key. `null` when the region applies no key.
+
+  - `project_number: string`
+
+    The number of the Google Cloud project that these controls belong to, in decimal.
+
+  - `storage: BetaGoogleManagedProjectStorageDisabled or BetaGoogleManagedProjectStorageEnabled`
+
+    The customer-owned storage control: your Cloud Storage bucket that is set for each region. It covers the project's requests that name no user profile, or a user profile that has no bucket of its own for the project.
+
+    - `beta_google_managed_project_storage_disabled: object`
+
+      The control is off and has no buckets.
+
+      - `type: "disabled"`
+
+      - `retired_buckets: array of BetaGoogleManagedProjectRetiredBucket`
+
+        Buckets that a region has retired, earliest `expires_at` first.
+
+        - `bucket_name: string`
+
+          The bucket's Cloud Storage name.
+
+        - `expires_at: string`
+
+          When this entry is removed, in RFC 3339 format.
+
+          format: date-time
+
+        - `project_number: string`
+
+          The number of the Google Cloud project that holds the bucket, in decimal.
+
+        - `region: string`
+
+          The code of the region that retired the bucket.
+
+    - `beta_google_managed_project_storage_enabled: object`
+
+      The control is on and has a bucket for at least one region.
+
+      - `type: "enabled"`
+
+      - `buckets: map[BetaGoogleManagedProjectStorageBucket]`
+
+        The bucket configured for each region, keyed by region code. A region with no bucket is left out.
+
+        - `bucket_name: string`
+
+          The bucket's Cloud Storage name.
+
+        - `kms_key_name: string`
+
+          The resource name of the Cloud KMS key that the bucket encrypts objects under by default. `null` until the region has confirmed the bucket, and when the bucket has no default key.
+
+        - `location: string`
+
+          The bucket's location, as Cloud Storage reports it. `null` until the region has confirmed the bucket.
+
+        - `project_id: string`
+
+          The ID of the project that holds the bucket. `null` until the region has confirmed the bucket.
+
+        - `project_number: string`
+
+          The number of the Google Cloud project that holds the bucket, in decimal.
+
+      - `retired_buckets: array of BetaGoogleManagedProjectRetiredBucket`
+
+        Buckets that a region has retired, earliest `expires_at` first.
+
+        - `bucket_name: string`
+
+          The bucket's Cloud Storage name.
+
+        - `expires_at: string`
+
+          When this entry is removed, in RFC 3339 format.
+
+          format: date-time
+
+        - `project_number: string`
+
+          The number of the Google Cloud project that holds the bucket, in decimal.
+
+        - `region: string`
+
+          The code of the region that retired the bucket.
+
+      - `status: map[BetaGoogleManagedProjectStorageRegionStatus]`
+
+        Each region's status for the control, keyed by region code. A region that your organization is not offered may have no entry, and Anthropic may add regions.
+
+        - `beta_google_managed_project_storage_region_not_configured: object`
+
+          No bucket is set for this region.
+
+          - `type: "not_configured"`
+
+          - `effective_bucket: object`
+
+            The bucket that the region applies now. While a replacement bucket is `pending` or `failed`, this is the previous bucket. `null` when the region applies no bucket.
+
+            - `bucket_name: string`
+
+              The bucket's Cloud Storage name.
+
+            - `project_number: string`
+
+              The number of the Google Cloud project that holds the bucket, in decimal.
+
+        - `beta_google_managed_project_storage_region_pending: object`
+
+          The region is verifying the configured bucket.
+
+          - `type: "pending"`
+
+          - `effective_bucket: object`
+
+            The bucket that the region applies now. While a replacement bucket is `pending` or `failed`, this is the previous bucket. `null` when the region applies no bucket.
+
+          - `failed_checks: array of BetaGoogleManagedProjectStorageFailedCheck`
+
+            The checks that the latest reported verification attempt failed. Empty when none has failed.
+
+            - `check: "bucket_settings" or "deletion_policy" or "encryption" or 8 more`
+
+              Which check failed, such as `label_mismatch` or `grant_mismatch`. Anthropic may add values.
+
+              - `"bucket_settings"`
+
+              - `"deletion_policy"`
+
+              - `"encryption"`
+
+              - `"grant_mismatch"`
+
+              - `"kms_key_refused"`
+
+              - `"label_mismatch"`
+
+              - `"lifecycle_rules"`
+
+              - `"location_mismatch"`
+
+              - `"probe_failed"`
+
+              - `"project_not_verified"`
+
+              - `"versioning"`
+
+            - `message: string`
+
+              What failed and, where you can fix it, what to change.
+
+            - `role: "ingest" or "maintenance" or "media_erasure" or 2 more`
+
+              On a check about one of the accounts that Anthropic uses to reach the bucket, that account's kind of access, such as `ingest`. `null` on any other check. Anthropic may add values.
+
+              - `"ingest"`
+
+              - `"maintenance"`
+
+              - `"media_erasure"`
+
+              - `"read"`
+
+              - `"verify"`
+
+        - `beta_google_managed_project_storage_region_active: object`
+
+          The configured bucket passed verification, and the region applies it.
+
+          - `type: "active"`
+
+          - `effective_bucket: object`
+
+            The bucket that the region applies now. While a replacement bucket is `pending` or `failed`, this is the previous bucket. `null` when the region applies no bucket.
+
+          - `failed_checks: array of BetaGoogleManagedProjectStorageFailedCheck`
+
+            The checks that the latest reported daily verification failed. Empty when it passed.
+
+            - `check: "bucket_settings" or "deletion_policy" or "encryption" or 8 more`
+
+              Which check failed, such as `label_mismatch` or `grant_mismatch`. Anthropic may add values.
+
+            - `message: string`
+
+              What failed and, where you can fix it, what to change.
+
+            - `role: "ingest" or "maintenance" or "media_erasure" or 2 more`
+
+              On a check about one of the accounts that Anthropic uses to reach the bucket, that account's kind of access, such as `ingest`. `null` on any other check. Anthropic may add values.
+
+          - `validated_at: string`
+
+            When the status last became `active`, in RFC 3339 format.
+
+            format: date-time
+
+        - `beta_google_managed_project_storage_region_failed: object`
+
+          The region stopped retrying verification before the configured bucket passed. To restart verification, send the region a bucket again. It can be the same bucket.
+
+          - `type: "failed"`
+
+          - `effective_bucket: object`
+
+            The bucket that the region applies now. While a replacement bucket is `pending` or `failed`, this is the previous bucket. `null` when the region applies no bucket.
+
+          - `failed_checks: array of BetaGoogleManagedProjectStorageFailedCheck`
+
+            The checks that the last reported verification attempt failed.
+
+            - `check: "bucket_settings" or "deletion_policy" or "encryption" or 8 more`
+
+              Which check failed, such as `label_mismatch` or `grant_mismatch`. Anthropic may add values.
+
+            - `message: string`
+
+              What failed and, where you can fix it, what to change.
+
+            - `role: "ingest" or "maintenance" or "media_erasure" or 2 more`
+
+              On a check about one of the accounts that Anthropic uses to reach the bucket, that account's kind of access, such as `ingest`. `null` on any other check. Anthropic may add values.
+
+        - `beta_google_managed_project_storage_region_suspended: object`
+
+          Anthropic has withdrawn or paused its approval of customer-owned storage for this project, so the region does not apply the control.
+
+          - `type: "suspended"`
+
+          - `effective_bucket: object`
+
+            The bucket that the region applies now. While a replacement bucket is `pending` or `failed`, this is the previous bucket. `null` when the region applies no bucket.
+
+  - `updated_at: string`
+
+    When an update last changed a control, or a region's status last changed, in RFC 3339 format. A region that starts or stops reading `suspended`, a change to `last_checked_at` alone, and the removal of a retired entry do not count.
+
+    format: date-time
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=cli).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `cmek_not_approved` (HTTP status 400)
+
+  Anthropic has not approved customer-managed encryption keys for the organization, project or user profile this request applies to, or has paused or withdrawn its approval. If you did not expect this, contact Anthropic.
+
+- `external_key_not_found` (HTTP status 400)
+
+  The organization has no active External Key with this ID. The message names the field.
+
+- `external_key_provider_mismatch` (HTTP status 400)
+
+  The External Key is held by a key management service that this endpoint does not take. The message names the field and the service it takes.
+
+- `gcp_project_not_verified` (HTTP status 400)
+
+  The organization has not proved that it owns the Google Cloud project that holds the key or bucket. The message names the field.
+
+- `key_profile_mismatch` (HTTP status 400)
+
+  After this request, the External Key and the Workspace would not have the same user profile. A key and its Workspace must have the same user profile, or both have none.
+
+- `organization_not_eligible` (HTTP status 400)
+
+  The feature isn't offered to this organization. The error's `message` names the kind of organization or, when it names none, says to contact your Anthropic account team.
+
+- `region_not_supported` (HTTP status 400)
+
+  The request names a region code that the control does not take from this organization. The message names the field.
+
+- `storage_not_approved` (HTTP status 400)
+
+  Anthropic has not approved keeping data in a customer-owned storage bucket for the organization, project or user profile this request applies to, or has paused or withdrawn its approval. If you did not expect this, contact Anthropic.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+- `gcp_project_controlled_by_another_organization` (HTTP status 409)
+
+  Another organization has data controls turned on for this Google Cloud project, or turned them off recently. The message says how long to wait.
+
+- `storage_in_use` (HTTP status 409)
+
+  The bucket is already in use, or was in use recently. Name a different bucket.
+
+- `authorization_check_unavailable` (HTTP status 503)
+
+  One of the organization's approvals from Anthropic could not be read right now, so nothing was done. Retry after the `Retry-After` delay.
+
+#### Example
+
+```bash
+ant beta:organization:providers:google:projects:data-controls update \
+  --project-number 123456789012
+```
+
+##### Response (200)
+
+```json
+{
+  "cmek": {
+    "retired_keys": [
+      {
+        "expires_at": "2019-12-27T18:11:19.117Z",
+        "external_key_id": "ekey_01SDCCSbTxrXDpWc1phhtcfK",
+        "region": "us"
+      }
+    ],
+    "type": "disabled"
+  },
+  "project_number": "123456789012",
+  "storage": {
+    "retired_buckets": [
+      {
+        "bucket_name": "bucket_name",
+        "expires_at": "2019-12-27T18:11:19.117Z",
+        "project_number": "project_number",
+        "region": "us"
+      }
+    ],
+    "type": "disabled"
+  },
+  "type": "google_managed_project_data_controls",
+  "updated_at": "2019-12-27T18:11:19.117Z"
 }
 ```
 
@@ -10984,6 +12356,10 @@ Each code below is the value of `error.details.error_code` in the response body.
 
   The user is the organization's only member. Add another member before removing this one.
 
+- `api_key_requester_unconfirmed` (HTTP status 403)
+
+  The API could not confirm that this request came from your organization, so it refused a change to an API key. If you were updating an API key, the key did not change. If you were archiving a service account, it is archived, but some of its API keys are not. If you were removing a user, they are still a member, but they may be signed out and some of their API keys may be turned off. It is safe to send the same request again. If the error continues, contact Anthropic support and give them the `request_id` from this response.
+
 - `sandbox_egress_restricted` (HTTP status 403)
 
   The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
@@ -11127,6 +12503,8 @@ Every request must include the beta header `anthropic-beta: admin-user-sign-out-
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -11418,6 +12796,8 @@ List Workspaces
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -11623,7 +13003,7 @@ ant beta:organization:workspaces list
 {
   "data": [
     {
-      "id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ",
+      "id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
       "archived_at": "2024-11-01T23:59:27.427722Z",
       "compartment_id": "f8a7b6c5-4d3e-4f1a-8b9c-0d1e2f3a4b5c",
       "created_at": "2024-10-30T23:58:27.427722Z",
@@ -11870,6 +13250,8 @@ Create Workspace
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -12147,7 +13529,7 @@ ant beta:organization:workspaces create \
 
 ```json
 {
-  "id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ",
+  "id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
   "archived_at": "2024-11-01T23:59:27.427722Z",
   "compartment_id": "f8a7b6c5-4d3e-4f1a-8b9c-0d1e2f3a4b5c",
   "created_at": "2024-10-30T23:58:27.427722Z",
@@ -12292,6 +13674,8 @@ Get Workspace
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -12483,7 +13867,7 @@ ant beta:organization:workspaces retrieve \
 
 ```json
 {
-  "id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ",
+  "id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
   "archived_at": "2024-11-01T23:59:27.427722Z",
   "compartment_id": "f8a7b6c5-4d3e-4f1a-8b9c-0d1e2f3a4b5c",
   "created_at": "2024-10-30T23:58:27.427722Z",
@@ -12723,6 +14107,8 @@ Update Workspace
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -12973,6 +14359,10 @@ Each code below is the value of `error.details.error_code` in the response body.
 
   In an organization managed through AWS or Google Cloud, the request would leave the Workspace with `inference_data_privacy.human_review` disabled and `inference_data_privacy.transcripts_storage` not set to External Storage. With human review disabled, the organization reviews its own flagged requests, and it receives them only in that storage.
 
+- `user_profile_cleared` (HTTP status 400)
+
+  Deleting a user profile removed it from the Workspace, and a user profile can't be attached to that Workspace again. Create a new Workspace for the user profile.
+
 - `user_profile_not_found` (HTTP status 400)
 
   The request depends on a user profile that does not exist in the organization or is no longer active. The request either names this user profile by ID, or names a resource, such as an External Key, that is bound to it.
@@ -13016,7 +14406,7 @@ ant beta:organization:workspaces update \
 
 ```json
 {
-  "id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ",
+  "id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
   "archived_at": "2024-11-01T23:59:27.427722Z",
   "compartment_id": "f8a7b6c5-4d3e-4f1a-8b9c-0d1e2f3a4b5c",
   "created_at": "2024-10-30T23:58:27.427722Z",
@@ -13159,6 +14549,8 @@ Archive Workspace
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -13364,7 +14756,7 @@ ant beta:organization:workspaces archive \
 
 ```json
 {
-  "id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ",
+  "id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
   "archived_at": "2024-11-01T23:59:27.427722Z",
   "compartment_id": "f8a7b6c5-4d3e-4f1a-8b9c-0d1e2f3a4b5c",
   "created_at": "2024-10-30T23:58:27.427722Z",
@@ -13944,7 +15336,7 @@ ant beta:organization:workspaces:members list \
     {
       "type": "workspace_member",
       "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
-      "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ",
+      "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
       "workspace_role": "workspace_admin"
     }
   ],
@@ -14045,7 +15437,7 @@ ant beta:organization:workspaces:members add \
 {
   "type": "workspace_member",
   "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
-  "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ",
+  "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
   "workspace_role": "workspace_admin"
 }
 ```
@@ -14114,7 +15506,7 @@ ant beta:organization:workspaces:members retrieve \
 {
   "type": "workspace_member",
   "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
-  "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ",
+  "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
   "workspace_role": "workspace_admin"
 }
 ```
@@ -14212,7 +15604,7 @@ ant beta:organization:workspaces:members update \
 {
   "type": "workspace_member",
   "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
-  "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ",
+  "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
   "workspace_role": "workspace_admin"
 }
 ```
@@ -14277,7 +15669,7 @@ ant beta:organization:workspaces:members remove \
 {
   "type": "workspace_member_deleted",
   "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
-  "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"
+  "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"
 }
 ```
 
@@ -14415,6 +15807,8 @@ omitted from the results.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -14666,6 +16060,8 @@ accounts cannot be added and are rejected.
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -14902,6 +16298,8 @@ account returns 404.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -15141,6 +16539,8 @@ rejected.
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -15376,6 +16776,8 @@ membership. Archived workspaces return 400.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -15768,6 +17170,8 @@ organization reads the state inherited from the parent's configuration.
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -15995,6 +17399,8 @@ compliance settings.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -18537,6 +19943,8 @@ returns a 400 error.
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -18897,7 +20305,7 @@ ant beta:organization:analytics:usage list \
         },
         "actor_type": "user_actor",
         "agent_id": "agent_01VHd3EAGJ6PLkP9LM7DDu3f",
-        "api_key_id": "apikey_01Rj2N8SVvo6BePZj99NhmiT",
+        "api_key_id": "apikey_01BcDeFgHjKmNpQrStUvWxYz",
         "claude_tag_category": "dm",
         "claude_tag_user_id": "U0123ABCDEF",
         "context_window": "0-200k",
@@ -18913,7 +20321,7 @@ ant beta:organization:analytics:usage list \
         "slack_channel_id": "C0123ABCDEF",
         "speed": "fast",
         "user_profile_id": "uprof_01M33NeYUQK2WV9PpYcsPHLi",
-        "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"
+        "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"
       },
       "starting_at": "2026-09-01T00:00:00Z",
       "usage": {
@@ -19356,6 +20764,8 @@ returns a 400 error.
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -19720,7 +21130,7 @@ ant beta:organization:analytics:cost list \
         },
         "actor_type": "user_actor",
         "agent_id": "agent_01VHd3EAGJ6PLkP9LM7DDu3f",
-        "api_key_id": "apikey_01Rj2N8SVvo6BePZj99NhmiT",
+        "api_key_id": "apikey_01BcDeFgHjKmNpQrStUvWxYz",
         "claude_tag_category": "dm",
         "claude_tag_user_id": "U0123ABCDEF",
         "context_window": "0-200k",
@@ -19738,7 +21148,7 @@ ant beta:organization:analytics:cost list \
         "speed": "fast",
         "token_type": "cache_creation.ephemeral_1h_input_tokens",
         "user_profile_id": "uprof_01M33NeYUQK2WV9PpYcsPHLi",
-        "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"
+        "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"
       },
       "starting_at": "2026-09-01T00:00:00Z"
     }
@@ -21446,6 +22856,8 @@ Anthropic account team.
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -22008,6 +23420,8 @@ come in a fixed order that is not creation order.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -24968,6 +26382,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -25407,6 +26823,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -25836,6 +27254,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -26330,6 +27750,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -26754,6 +28176,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -26985,6 +28409,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -27372,6 +28798,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -27724,6 +29152,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -28086,6 +29516,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -28308,6 +29740,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -28596,6 +30030,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -28880,6 +30316,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -29150,6 +30588,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -29433,6 +30873,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -29727,6 +31169,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -30024,6 +31468,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -30339,6 +31785,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -30635,6 +32083,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -31028,6 +32478,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -31409,6 +32861,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -31788,6 +33242,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -32293,6 +33749,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -32663,6 +34121,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -32846,6 +34306,8 @@ Send one test span, named `anthropic.test`, to the destination with its register
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -33064,6 +34526,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -33284,6 +34748,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -33492,6 +34958,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -33720,6 +35188,8 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -33996,6 +35466,8 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -34266,6 +35738,8 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -34557,6 +36031,8 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -34807,6 +36283,8 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -35008,6 +36486,8 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -35200,6 +36680,8 @@ Every request must include the beta header `anthropic-beta: ce-claude-code-manag
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -35444,6 +36926,8 @@ A write that returns `503` may have applied. Retrying it is safe.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -35703,6 +37187,8 @@ Every request must include the beta header `anthropic-beta: ce-claude-code-manag
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -35941,6 +37427,8 @@ Every request must include the beta header `anthropic-beta: ce-claude-code-manag
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -36203,6 +37691,8 @@ A write that returns `503` may have applied. Retrying it is safe.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -36481,6 +37971,8 @@ A write that returns `503` may have applied. Retrying it is safe.
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -36688,6 +38180,8 @@ Every request must include the beta header `anthropic-beta: ce-claude-code-manag
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -36900,6 +38394,8 @@ A write that returns `503` may have applied. Retrying it is safe.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -37211,6 +38707,8 @@ Set a Slack channel up for Claude Tag and return it with its identifier. If the 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -37700,6 +39198,8 @@ List the set-up Slack channels of one Slack workspace, newest first by `created_
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -38168,6 +39668,8 @@ Get one Slack channel and its settings. By default `settings` holds what the cha
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -38697,6 +40199,8 @@ Change the settings a Slack channel stores. The update is partial: a setting lef
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -39164,6 +40668,8 @@ Remove a Slack channel from Claude Tag. This deletes the channel's stored settin
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -39389,6 +40895,8 @@ List the set-up Slack workspaces the organization owns, newest first by `created
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -39860,6 +41368,8 @@ Get one Slack workspace and its settings. By default `settings` holds what the w
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -40392,6 +41902,8 @@ Change the settings a Slack workspace stores. The update is partial: a setting l
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -40870,6 +42382,8 @@ List the organization's Bundles, newest first by `created_at`. A Bundle that Cla
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -41115,6 +42629,8 @@ Get one Bundle. What the Bundle grants (connectors, repositories and credentials
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -41353,6 +42869,8 @@ Change a Bundle's instructions. The update is partial: a field left out is uncha
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -41612,6 +43130,8 @@ List the Slack channels and Slack workspaces a Bundle is attached to, newest fir
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -41892,6 +43412,8 @@ Attach a Bundle to a Slack channel or a Slack workspace. A Bundle attached to a 
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -42139,6 +43661,8 @@ Get one Bundle Target. Returns 404 when `target_id` is the identifier of another
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -42385,6 +43909,8 @@ Detach a Bundle from a Slack channel or a Slack workspace. A repeated detach ret
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 

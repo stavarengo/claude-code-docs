@@ -56,7 +56,7 @@ To add custom tools, connect an [MCP server](./mcp.md). To extend Claude with re
 | `SendFeedback` | Drafts a feedback report about Claude Code, covering a product problem or Claude's own behavior in the session, and queues it on your machine for you to review. Claude Code sends nothing until you choose to send the draft. See [SendFeedback tool behavior](#sendfeedback-tool-behavior). Requires Claude Code v2.1.238 or later | No |
 | `SendMessage` | Sends a message to another agent: an [agent team](./agent-teams.md) teammate, a [subagent it resumes](./sub-agents.md#resume-subagents) by agent ID or name, or one of your other Claude Code sessions, on this machine or beyond it. Messaging other sessions requires Claude Code v2.1.224 or later. [Cross-session messaging](./cross-session-messaging.md) covers which sessions Claude can reach, [what a message looks like when it arrives](./cross-session-messaging.md#what-a-message-looks-like), and [how Claude gets a notice when another session goes idle](./cross-session-messaging.md#get-a-notice-when-another-session-goes-idle). Claude can include an optional `summary` input, typically 5-10 words, that Claude Code shows as a one-line preview. When Claude omits it on a [plain-text message](./cross-session-messaging.md#limitations), Claude Code uses the first line of the message as the summary. Claude Code truncates a summary longer than 200 characters with an ellipsis | No |
 | `SendUserFile` | Sends files from the session to you with an optional caption, so a generated report, diagram, screenshot, or built artifact reaches your device instead of only being mentioned in the transcript. The optional `display` input controls presentation: `render` opens the file inline in the client, `attach` shows a download card only, and when unset the client decides by file type. Available when a [Remote Control](./remote-control.md) client is connected or in a [cloud session](./claude-code-on-the-web.md). Delivery runs through Anthropic-hosted infrastructure, so the tool is not available on Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry | No |
-| `ShareOnboardingGuide` | Uploads `ONBOARDING.md` and returns a share link teammates can open in Claude Code. Called from `/team-onboarding` after the guide is written. Available to claude.ai subscribers on Team and Enterprise plans | Yes |
+| `ShareOnboardingGuide` | Uploads `ONBOARDING.md` and returns a share link teammates can open in Claude Code. Called from `/team-onboarding` after the guide is written. Available to claude.ai subscribers on Team and Enterprise plans | No |
 | `Skill` | Executes a [skill](./skills.md#control-who-invokes-a-skill) within the main conversation. Can prompt for skills that set `allowed-tools`, `disallowed-tools`, or `hooks`, and for [skills from MCP servers](./mcp.md#approvals-for-mcp-skills) | Some skills |
 | `SubagentHandback` | Delivers a subagent's final report to whichever conversation receives that subagent's result. Provided only in [auto mode](./permission-modes.md#eliminate-prompts-with-auto-mode), to subagents that the Agent tool runs locally other than [forks](./sub-agents.md#fork-the-current-conversation), and available in the terminal CLI, IDE extensions, cloud sessions, and the Agent SDK; the classifier reviews the report before it's delivered. Requires Claude Code v2.1.271 or later | No |
 | `SuggestPluginInstall` | Shows a [card of suggested plugins](./claude-code-on-the-web.md#plugin-suggestions-in-the-conversation) you can add. Available in the same sessions as `ListPlugins` | No |
@@ -83,7 +83,6 @@ For the most part, Claude decides when to use these tools and you don't need to 
 * in the `--allowedTools` and `--disallowedTools` [CLI flags](./cli-reference.md)
 * in the Agent SDK's [`allowedTools` and `disallowedTools`](https://code.claude.com/docs/en/agent-sdk/permissions#allow-and-deny-rules) options
 * in a [skill's `allowed-tools`](https://code.claude.com/docs/en/skills#frontmatter-reference) frontmatter
-* in a hook's [`if` condition](https://code.claude.com/docs/en/hooks-guide#filter-by-tool-name-and-arguments-with-the-if-field)
 
 All of these accept the same rule format, `ToolName(specifier)`. The specifier depends on the tool, and several tools share a format:
 
@@ -98,7 +97,7 @@ All of these accept the same rule format, `ToolName(specifier)`. The specifier d
 | `WebFetch(domain:example.com)` | WebFetch | [Domain matching](./permissions.md#webfetch) |
 | `WebSearch` | WebSearch | No specifier; allow or deny the tool as a whole |
 
-Tools not listed here, such as `ExitPlanMode` or `ShareOnboardingGuide`, accept only the bare tool name with no specifier.
+To [match all uses](./permissions.md#match-all-uses-of-a-tool) of another tool, such as `ExitPlanMode` or `ShareOnboardingGuide`, write its name without parentheses. For narrower deny and ask rules, see [Match by input parameter](./permissions.md#match-by-input-parameter). For a hook's `if` condition, see [which tools accept a pattern](./hooks-guide.md#filter-by-tool-name-and-arguments-with-the-if-field).
 
 An `Edit(...)` allow rule also grants read access to the same path, so you don't need a matching `Read(...)` rule. A `Read(...)` deny rule also blocks the Edit and Write tools on the same path, including creating a new file there, because both tools change content Claude has to be able to read back. For the Write tool, the `Read` deny check requires Claude Code v2.1.228 or later.
 
@@ -122,7 +121,7 @@ Which tools a non-fork subagent can use depends on the `tools` and `disallowedTo
 
 In every case, the resolved set is limited to the [tools available to subagents](./sub-agents.md#available-tools): a tool that isn't available to subagents is never granted, even when listed in `tools`. Where the conditions in the `SubagentHandback` tools-table entry hold, Claude Code also gives the subagent that tool, even if you leave it out of `tools` or list it in `disallowedTools`.
 
-If every entry in a subagent's `tools` list fails to match a usable tool, the Agent tool usually returns an error naming the entries instead of launching the subagent; see [Agent would be spawned with zero tools](./errors.md#agent-would-be-spawned-with-zero-tools) for the message and how to fix each entry.
+If no entry in `tools` matches a usable tool, see [Agent would be spawned with zero tools](./errors.md#agent-would-be-spawned-with-zero-tools).
 
 Launching the subagent doesn't itself prompt for permission. Claude Code checks the subagent's own tool calls against your permission rules as it runs.
 
@@ -143,7 +142,9 @@ Questions stay open until you answer them. If you want a question you leave unan
 
 After a question sits that long with no input, the dialog closes on its own: it submits any options you'd already selected and tells Claude you may be away from your keyboard, so Claude proceeds on its own judgment and can re-ask later. You see a countdown for the last 20 seconds. Press any key to restart the timer. While your terminal reports that its window is focused, the timer doesn't count down.
 
-The timer never starts for a question Claude asks in a [background session](./agent-view.md), in [screen reader mode](./accessibility.md), or while the session is connected to [Remote Control](./remote-control.md). Those questions wait until you answer them. The timeout applies only to `AskUserQuestion`'s multiple-choice questions; permission prompts, including plan approval, never auto-resolve on idle.
+> [!NOTE]
+>
+> A question Claude asks in a [background session](./agent-view.md), in [screen reader mode](./accessibility.md), or while the session is connected to [Remote Control](./remote-control.md) waits until you answer it. The timeout applies only to `AskUserQuestion`'s multiple-choice questions.
 
 ## Bash tool behavior
 
@@ -162,7 +163,7 @@ Activate your virtualenv or conda environment before launching Claude Code. To m
 
 ### Timeout and output limits
 
-Each command runs under a timeout, and Claude manages it: when it wants longer than the default for a command, it passes the `timeout` parameter with that call. You never set a per-command timeout.
+Each command runs under a timeout, and Claude manages it: when it wants longer than the default for a command, it passes the `timeout` parameter with that call.
 
 Two [environment variables](./env-vars.md) control what Claude gets for a command that runs in the foreground:
 
@@ -257,7 +258,7 @@ Whatever you list, these rules apply:
 
 ## Edit tool behavior
 
-The Edit tool performs exact string replacement. It takes an `old_string` and a `new_string` and replaces the first with the second. It doesn't use regex or fuzzy matching.
+The Edit tool performs exact string replacement. It takes an `old_string` and a `new_string` and replaces the first with the second.
 
 These checks must pass for an edit to apply. Before any of them, a path matched by a [`Read` deny rule](https://code.claude.com/docs/en/permissions#tool-specific-permission-rules) is refused, including creating a new file there.
 
@@ -347,7 +348,7 @@ A `pattern` or `path` value that contains a null byte returns an error asking Cl
 
 ## Grep tool behavior
 
-The Grep tool searches file contents for patterns. Where [Glob](#glob-tool-behavior) finds files by name, Grep finds lines inside them. On macOS, Linux, and WSL, Grep is absent by default under the same conditions as Glob. See [Glob tool behavior](#glob-tool-behavior) for when both tools are available.
+The Grep tool searches file contents for patterns. On macOS, Linux, and WSL, Grep is absent by default under the same conditions as Glob. See [Glob tool behavior](#glob-tool-behavior) for when both tools are available.
 
 Grep is built on [ripgrep](https://github.com/BurntSushi/ripgrep) and uses ripgrep's regex syntax, not POSIX grep. Patterns that include regex metacharacters need escaping. For example, finding `interface{}` in Go code takes the pattern `interface\{\}`.
 
@@ -447,7 +448,7 @@ The ask rule, and a deny rule you add during a session, cover these watches in C
 
 ## NotebookEdit tool behavior
 
-NotebookEdit modifies a Jupyter notebook one cell at a time, targeting cells by their `cell_id`. It doesn't perform string replacement across the notebook the way [Edit](#edit-tool-behavior) does on plain files.
+NotebookEdit modifies a Jupyter notebook one cell at a time, targeting cells by their `cell_id`.
 
 Three edit modes control what happens to the target cell:
 

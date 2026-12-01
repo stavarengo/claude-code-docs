@@ -8,11 +8,11 @@
 
 The mods API is the set of methods a mod calls to act: add commands and tools, call a model, run work between events, and reach the file system, processes, and the network. Every hook receives it as its first argument, `$`, with the methods grouped in namespaces such as `$.ui` and `$.fs`. [Events](./events.md) decide when a hook runs, and the mods API is what the hook calls once it does.
 
-Build your [first mod](./create.md) before you start here. For every method, see [mods API methods](./reference.md#mods-api-methods) or read [the types for your build](./create.md#get-the-types-for-your-build).
+Build your [first mod](./create.md) before you start here. For every method, see the [type declarations](./reference.md#look-up).
 
 ## Add a command or a tool
 
-A mod can add a command for the user to run and a tool for Claude to call. Register both in a [`session.start`](https://code.claude.com/docs/en/plugins/mods/reference#session) hook. Claude Code waits for that hook before the first prompt, so what you register is available from the first turn.
+A mod can add a command for the user to run and a tool for Claude to call. Register both in a `session.start` hook. Claude Code waits for that hook before the first prompt, so what you register is available from the first turn.
 
 ### Add a command
 
@@ -262,7 +262,7 @@ When a background job finds something that needs Claude's attention, it can star
 
 ### Stop background work
 
-Timers stop after the module reloads. For long-running work inside a hook, [`next.signal`](https://code.claude.com/docs/en/plugins/mods/reference#the-hook-function) is an `AbortSignal` that aborts when the event your hook is handling is abandoned, for example when the user interrupts. Pass it to anything long-running.
+Timers stop after the module reloads. For long-running work inside a hook, `next.signal` is an `AbortSignal` that aborts when the event your hook is handling is abandoned, for example when the user interrupts. Pass it to anything long-running.
 
 ### Calls and background work after the user interrupts a turn
 
@@ -418,7 +418,7 @@ A mod reaches the file system, processes, and the network through the mods API, 
 | `$.fs` | `read(path)`, `write(path, text)`, `exists(path)`, `stat(path)`, and `list(path)` work on files and directories |
 | `$.process` | `run(['git', 'status'])` starts a command and resolves when it exits. `spawn` streams a long-running command's output. |
 | `$.http` | `fetch(url, init)` over `http` or `https`. It resolves to `{ status, ok, headers, text }` once the body is read. |
-| `$.store` | A JSON key-value store of your plugin's own, kept between sessions |
+| `$.store` | A JSON key-value store of your plugin's own, kept between local sessions on the same machine. For how long values last, locally and in Anthropic-hosted cloud sessions, see [Keep state](./interface.md#keep-state). |
 | `$.env` | `get` and `set` environment variables. Write the name as a string literal. |
 | `$.settings` | `read()` resolves to all settings, merged into one object. With `{ source }` or `{ key }`, it resolves to [one source's settings or one key's value](#read-one-source-or-one-key) instead. |
 | `$.session` | `messages()` returns the transcript as a list of `{ role, text, toolUses }`. Also the working directory, model, and more. [`usage()`](https://code.claude.com/docs/en/plugins/mods/reference#mods-api-methods) returns context window use and plan limits. |
@@ -465,4 +465,4 @@ For `key`, pass the exact name of one top-level key, not a dotted path into a ne
 * [React to events](./events.md): hook tool calls, prompts, and turns
 * [Draw in the interface](./interface.md): show what your mod collects in a pane or above the prompt
 * [Test a mod](./test.md): stub any of these calls in a test
-* [Mods reference](./reference.md): events, mods API methods, and limits
+* [Mods reference](./reference.md): where to look up a method, and the limits

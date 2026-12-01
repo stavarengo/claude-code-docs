@@ -5940,7 +5940,10 @@ Schema name: `BetaResponsesClientEventResponseCreate`
 - `prompt: optional BetaResponsePrompt or null`
 
   Reference to a prompt template and its variables.
-  [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+
+  This field is deprecated in favor of
+  [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+  OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 
   - `id: string`
 
@@ -31457,7 +31460,10 @@ Schema name: `BetaResponseCreatedEvent`
   - `prompt: optional BetaResponsePrompt or null`
 
     Reference to a prompt template and its variables.
-    [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+
+    This field is deprecated in favor of
+    [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+    OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 
     - `id: string`
 
@@ -43689,7 +43695,10 @@ Schema name: `BetaResponseInProgressEvent`
   - `prompt: optional BetaResponsePrompt or null`
 
     Reference to a prompt template and its variables.
-    [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+
+    This field is deprecated in favor of
+    [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+    OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 
     - `id: string`
 
@@ -55921,7 +55930,10 @@ Schema name: `BetaResponseCompletedEvent`
   - `prompt: optional BetaResponsePrompt or null`
 
     Reference to a prompt template and its variables.
-    [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+
+    This field is deprecated in favor of
+    [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+    OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 
     - `id: string`
 
@@ -68177,7 +68189,10 @@ Schema name: `BetaResponseFailedEvent`
   - `prompt: optional BetaResponsePrompt or null`
 
     Reference to a prompt template and its variables.
-    [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+
+    This field is deprecated in favor of
+    [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+    OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 
     - `id: string`
 
@@ -80413,7 +80428,10 @@ Schema name: `BetaResponseIncompleteEvent`
   - `prompt: optional BetaResponsePrompt or null`
 
     Reference to a prompt template and its variables.
-    [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+
+    This field is deprecated in favor of
+    [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+    OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 
     - `id: string`
 
@@ -105607,7 +105625,10 @@ Schema name: `BetaResponseQueuedEvent`
   - `prompt: optional BetaResponsePrompt or null`
 
     Reference to a prompt template and its variables.
-    [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+
+    This field is deprecated in favor of
+    [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+    OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
 
     - `id: string`
 

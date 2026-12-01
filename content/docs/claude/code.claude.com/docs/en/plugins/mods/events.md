@@ -8,7 +8,7 @@
 
 A hook is an event handler: a function that Claude Code runs when a named event happens. Claude Code fires an event at each point where it's about to act, such as when it runs a tool, submits a prompt, sends a request to the model, or starts or ends a session. Your hook runs before Claude Code acts, so it can observe the event, rewrite it, or answer it in Claude Code's place. You register a hook with [`on(eventName, handler)`](https://code.claude.com/docs/en/plugins/mods/reference#the-hook-function).
 
-Build your [first mod](./create.md) before you start here. For every event and its exact fields, see the [reference](./reference.md#events) or read [the types for your build](./create.md#get-the-types-for-your-build).
+Build your [first mod](./create.md) before you start here. For every event and its exact fields, see the [type declarations](./reference.md#look-up).
 
 ## How a hook handles an event
 
@@ -70,7 +70,7 @@ on('tool.call', { tool: 'Bash' }, async () => {
 })
 ```
 
-When Claude tries a Bash command, the command doesn't run, and Claude reads the `deny` text as the tool's result. Each event has its own result shape, which the [events reference](./reference.md#events) lists.
+When Claude tries a Bash command, the command doesn't run, and Claude reads the `deny` text as the tool's result. Each event has its own result shape, which the [type declarations](./reference.md#look-up) list.
 
 ### Filter which events a hook handles
 
@@ -105,7 +105,7 @@ A hook on a wildcard with no matcher, such as `on('*', hook)` or `on('ui.*', hoo
 
 ## Hook what Claude is doing
 
-Handle these events to see or change a tool call, a prompt, a turn, or a settings read as it happens. For every event and what a hook can return, see the [events reference](./reference.md#events).
+Handle these events to see or change a tool call, a prompt, a turn, or a settings read as it happens. For every event and what a hook can return, see the [type declarations](./reference.md#look-up).
 
 ### Guard or change a tool call
 
@@ -197,7 +197,7 @@ Claude Code skips a hook that times out, so the held command would run. To refus
 
 #### Approve or refuse a tool call before the user is asked
 
-To decide whether a tool call may run, handle [`tool.check`](https://code.claude.com/docs/en/plugins/mods/reference#tools), the event where Claude Code makes that decision.
+To decide whether a tool call may run, handle `tool.check`, the event where Claude Code makes that decision.
 
 For a fixed command or path, use a [permission rule](../../permissions.md#permission-rule-syntax) such as `Bash(npm test)`, which takes no code. Handle `tool.check` when the decision depends on what's true at that moment, such as the current Git branch or a value another hook recorded.
 
@@ -286,13 +286,27 @@ on('prompt.submit', async ($, e, next) => {
 
 When you send a prompt such as `open a PR for this change`, your message looks the same in the transcript, and Claude also reads a line such as `Current branch: feature/auth` after it. A prompt that doesn't mention a pull request goes through unchanged, and `git` doesn't run.
 
-To stop a prompt, return `{ drop: 'the reason' }` without calling `next`. The text goes back into the user's prompt input, and they see `Prompt dropped by a hook:` followed by your reason, so address the reason to them. Don't rely on `drop` to stop every prompt. For example, a prompt goes through in these cases:
+#### Stop a prompt
 
-* **Your hook returns a `drop` after its `next(e)` call let the prompt through**: the turn still runs, and the hook [fails](#handle-a-hook-that-fails) with a message that includes `a drop after its next() was answered`
-* **Your hook throws or times out**: Claude Code skips it and sends the prompt. [Add a `.catch` handler](#handle-a-hook-that-fails) so that a failure doesn't send a prompt the hook would have stopped.
-* **The prompt is the `/command` for a [skill with `context: fork`](https://code.claude.com/docs/en/skills#run-skills-in-a-subagent)**: your hook doesn't run. To stop the command, return `{ text: 'the reason' }` from a [`command.run`](https://code.claude.com/docs/en/plugins/mods/api#add-a-command) hook without calling `next`.
+To stop a prompt, return `{ drop: 'the reason' }` from your `prompt.submit` hook without calling `next`. The user gets the text back in the prompt input and sees `Prompt dropped by a hook:` followed by your reason.
 
-[Other events](./reference.md#prompts-and-what-claude-reads) cover the rest of what Claude reads: `prompt.section` for each section of the system prompt, `prompt.context` for the context sent with the first message, and `skill.prompt` for a skill's text. To change a section after a conversation has started, see [Send a changed system prompt section or tool description](./reference.md#break-prompt-cache). In a `skill.prompt` hook, you can also read [which plugin or file the skill came from](./reference.md#skill-prompt-fields).
+Some prompts still go through, for example:
+
+* **Late drop**: if you return `drop` after `next(e)` has let the prompt through, the hook [fails](#handle-a-hook-that-fails) with a message that includes `a drop after its next() was answered`. Decide whether to drop before you call `next`.
+* **Failed hook**: if your hook throws or times out before it calls `next`, Claude Code skips the hook. To stop the prompt instead, [add a `.catch` handler](#handle-a-hook-that-fails).
+* **Forked skill**: your hook doesn't run for the `/command` of a [skill with `context: fork`](https://code.claude.com/docs/en/skills#run-skills-in-a-subagent). To stop the command, return `{ text: 'the reason' }` from a [`command.run`](https://code.claude.com/docs/en/plugins/mods/api#add-a-command) hook without calling `next`.
+
+#### Change command arguments
+
+To change a `/command`'s arguments, return `next({ ...e, args: newArgs })` from a [`command.run`](https://code.claude.com/docs/en/plugins/mods/api#add-a-command) hook.
+
+Then, in any `prompt.submit` hook that rewrites `text`, skip the rewrite for commands, when `e.command` is set. `e.command` requires Claude Code v2.1.299 or later.
+
+#### Change system prompt, context, or skill text
+
+[Other events](./reference.md#prompts-and-what-claude-reads) cover the rest of what Claude reads: `prompt.section` for each section of the system prompt, `prompt.context` for the context sent with the first message, and `skill.prompt` for a skill's text. To change a section after a conversation has started, see [Send a changed system prompt section or tool description](./reference.md#break-prompt-cache).
+
+In a `skill.prompt` hook, you can also read which plugin or file the skill came from, in `e.pluginName` and `e.path`. Those fields require Claude Code v2.1.299 or later.
 
 ### Follow a turn
 
@@ -470,7 +484,7 @@ When `guard` throws or times out on a Bash call, Claude Code calls the handler w
 
 The handler has a shorter [time limit](./reference.md#limits) of its own. If the handler itself throws or times out, Claude Code skips the hook as if it had no handler. When `guard` hadn't called `next`, the command then goes on as it would without the mod.
 
-The same handler shape fits a guard on `prompt.submit` or `config.set`. When `next.called` is false, return the refusal that the [events reference](./reference.md#events) lists for that event: `{ drop: 'the reason' }` for `prompt.submit`, `{ deny: 'the reason' }` for `config.set`.
+The same handler shape fits a guard on `prompt.submit` or `config.set`. When `next.called` is false, return the refusal for that event: `{ drop: 'the reason' }` for `prompt.submit`, `{ deny: 'the reason' }` for `config.set`.
 
 At `tool.check` and `plugin.register`, a refusal returned after `next` resolved still holds, so return it without testing `next.called`:
 
@@ -484,4 +498,4 @@ At `tool.call`, a `deny` returned after `next` resolved [withholds the result fr
 * [Use the mods API](./api.md): add commands and tools, call a model, and run work on a timer
 * [Draw in the interface](./interface.md): show what your hooks collect in a pane or above the prompt
 * [Test a mod](./test.md): fire any of these events from a test
-* [Mods reference](./reference.md): every event, every mods API method, and the limits
+* [Mods reference](./reference.md): where to look up an event, and the limits

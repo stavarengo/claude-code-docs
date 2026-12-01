@@ -2,66 +2,19 @@
 
 > For the complete documentation index, see [llms.txt](/llms.txt). Markdown versions of documentation pages are available by appending `.md` to the page URL.
 
-> Our previous image generation model
+> Retired image generation model
 
 Model ID: `gpt-image-1.5`
 
-Status: Deprecated
+Status: Shut down
 
-GPT Image 1.5 is our previous image generation model, with better instruction following and adherence to prompts. Learn more in our [GPT Image 1.5 usage guide](/api/docs/guides/image-generation).
+OpenAI shut down `gpt-image-1.5` and its `gpt-image-1.5-2025-12-16` snapshot on December 1, 2026. For the Image API, use [GPT-Image-2.6 Sunburst](/api/docs/models/gpt-image-2.6-sunburst) or [GPT-Image-2.6 Flare](/api/docs/models/gpt-image-2.6-flare). For the Responses API, see the [image generation tool guide](/api/docs/guides/tools-image-generation). See the [deprecation notice](/api/docs/deprecations#2026-06-02-gpt-image-model-deprecations).
 
 ## Model details
 
 - Default snapshot: `gpt-image-1.5-2025-12-16`
 - Input modalities: text, image
 - Output modalities: image, text
-
-## Pricing
-
-Pricing is based on the number of tokens used, or other metrics based on the model type. For tool-specific models, like search and computer use, there’s a fee per tool call. See details in the [pricing page](/api/docs/pricing).
-
-### Text tokens
-
-| Metric | Price | Unit |
-| --- | ---: | --- |
-| Input | $5 | 1M tokens |
-| Cached input | $1.25 | 1M tokens |
-| Output | $10 | 1M tokens |
-
-### Image tokens
-
-| Metric | Price | Unit |
-| --- | ---: | --- |
-| Input | $8 | 1M tokens |
-| Cached input | $2 | 1M tokens |
-| Output | $32 | 1M tokens |
-
-### Image generation
-
-| Metric | Price | Unit |
-| --- | ---: | --- |
-| Quality | Low | image |
-| 1024x1024 | $0.009 | image |
-| 1024x1536 | $0.013 | image |
-| 1536x1024 | $0.013 | image |
-
-### Image generation
-
-| Metric | Price | Unit |
-| --- | ---: | --- |
-| Quality | Medium | image |
-| 1024x1024 | $0.034 | image |
-| 1024x1536 | $0.05 | image |
-| 1536x1024 | $0.05 | image |
-
-### Image generation
-
-| Metric | Price | Unit |
-| --- | ---: | --- |
-| Quality | High | image |
-| 1024x1024 | $0.133 | image |
-| 1024x1536 | $0.2 | image |
-| 1536x1024 | $0.2 | image |
 
 ## Endpoints
 
@@ -94,7 +47,7 @@ Pricing is based on the number of tokens used, or other metrics based on the mod
 
 Snapshots let you lock in a specific version of the model so that performance and behavior remain consistent. Below is a list of all available snapshots and aliases for GPT Image 1.5.
 
-- `gpt-image-1.5-2025-12-16` — Deprecated
+- `gpt-image-1.5-2025-12-16` — Shut down
 
 ## Rate limits
 

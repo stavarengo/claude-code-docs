@@ -68,7 +68,7 @@ Make sure that you have the following:
 
 <Tabs>
   <Tab title="CLI">
-    Use one credential for every request on this page. Use an [OAuth bearer token](https://platform.claude.com/docs/en/manage-claude/admin-api?sdk_languages=cli#oauth-bearer-token) with the `org:admin` scope. Or use a personal key or service account key that isn’t scoped to a workspace (see [Key types](https://platform.claude.com/docs/en/manage-claude/authentication?sdk_languages=cli#key-types)). Either way, the account must have the admin role. Don’t use an Admin API key: it can’t attach or detach storage.
+    Use one credential for every request on this page. Use an [OAuth bearer token](https://platform.claude.com/docs/en/manage-claude/admin-api?sdk_languages=cli#oauth-bearer-token) with the `org:admin` scope. Or use a personal key or service account key that isn’t scoped to a workspace (see [Key types](https://platform.claude.com/docs/en/manage-claude/api-keys?sdk_languages=cli#key-types)). Either way, the account must have the admin role. Don’t use an Admin API key: it can’t attach or detach storage.
 
     Set `ANTHROPIC_AUTH_TOKEN` to the token or `ANTHROPIC_API_KEY` to the key. Set only one: with both set, the `ant` CLI sends the key. The token is short-lived: if a request returns a 401 error, get a new one. Leave `ANTHROPIC_WORKSPACE_ID` unset: with it set, a key gets a 400 error on these requests.
 

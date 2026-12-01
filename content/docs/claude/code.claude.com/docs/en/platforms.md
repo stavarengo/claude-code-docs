@@ -14,7 +14,7 @@ Choose a platform based on how you like to work and where your project lives.
 
 | Platform | Best for | What you get |
 | :- | :- | :- |
-| [CLI](./quickstart.md) | Terminal workflows, scripting, remote servers | Full feature set, [Agent SDK](./headless.md), [computer use](./computer-use.md) on macOS (Pro, Max, and Ultra), third-party providers |
+| [CLI](./quickstart.md) | Terminal workflows, scripting, remote servers | Full feature set, [Agent SDK](./headless.md), [computer use](./computer-use.md) on macOS with a [supported plan](./feature-availability.md#availability-by-subscription-plan), third-party providers |
 | [Desktop](./desktop.md) | Visual review, parallel sessions, managed setup | Diff viewer, app preview, [computer use](./desktop.md#let-claude-use-your-computer) on Pro, Max, and Ultra |
 | [VS Code](./vs-code.md) | Working inside VS Code without switching to a terminal | Inline diffs, integrated terminal, file context |
 | [JetBrains](./jetbrains.md) | Working inside IntelliJ, PyCharm, WebStorm, or other JetBrains IDEs | Diff viewer, selection sharing, terminal session |
@@ -41,11 +41,10 @@ For integrations not listed here, [MCP servers](./mcp.md) and [connectors](./des
 
 ## Work when you are away from your terminal
 
-Claude Code offers several ways to work when you're not at your terminal. They differ in what triggers the work, where Claude runs, and how much you need to set up. [Dispatch](./desktop.md#sessions-from-dispatch) isn't available to new users.
+Claude Code offers several ways to work when you're not at your terminal. They differ in what triggers the work, where Claude runs, and how much you need to set up. [Dispatch](./desktop.md#sessions-from-dispatch) is being retired and isn't available to new users.
 
 | | Trigger | Claude runs on | Setup | Best for |
 | :- | :- | :- | :- | :- |
-| [Dispatch](./desktop.md#sessions-from-dispatch) | Message a task from the Claude mobile app | Your machine (Desktop) | [Pair the mobile app with Desktop](https://support.claude.com/en/articles/13947068) | Delegating work while you're away, minimal setup |
 | [Remote Control](./remote-control.md) | Drive a running session from [claude.ai/code](https://claude.ai/code) or the Claude mobile app | Your machine (CLI, Desktop, or VS Code) | Run [`claude remote-control` or `/remote-control`](https://code.claude.com/docs/en/remote-control#start-a-remote-control-session) | Steering in-progress work from another device |
 | [Channels](./channels.md) | Push events from a chat app like Telegram or Discord, or your own server | Your machine (CLI) | [Install a channel plugin](./channels.md#quickstart) or [build your own](./channels-reference.md) | Reacting to external events like CI failures or chat messages |
 | [Self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments) | Start a [cloud session](./claude-code-on-the-web.md) and pick your organization's environment | Your organization's infrastructure | [Deploy runners](./self-hosted-environments-quickstart.md), on Team and Enterprise plans | Cloud sessions that must run inside your network |
@@ -76,7 +75,6 @@ If you're not sure where to start, [install the CLI](./quickstart.md) and run it
 
 ### Remote access
 
-* [Dispatch](./desktop.md#sessions-from-dispatch): message a task from your phone and it can spawn a Desktop session
 * [Remote Control](./remote-control.md): drive a running session from your phone or browser
 * [Channels](./channels.md): push events from chat apps or your own servers into a session
 * [Scheduling options](./scheduled-tasks.md#compare-scheduling-options): run prompts on a recurring schedule

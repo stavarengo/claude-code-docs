@@ -102,11 +102,21 @@ Set the [`CLAUDE_CODE_EXPERIMENTAL_CODE_MODE`](https://code.claude.com/docs/en/e
 
 **3. Confirm that you want Code Mode**
 
-Claude Code asks you to confirm before your first Code Mode session. Select **Yes, turn on Code Mode**. Claude Code restarts and shows this line near the top of the session:
+Claude Code asks you to confirm before your first Code Mode session. Select **Yes, turn on Code Mode**.
+
+This line near the top of the session means that Code Mode is on:
 
 ```text theme={null}
 Code Mode (experimental) is on · this session can be resumed only with Code Mode on
 ```
+
+If you see this line instead, Code Mode is off in this session:
+
+```text theme={null}
+Code Mode (experimental) will be on after you quit and start Claude Code again the same way. This session uses the ordinary tools.
+```
+
+To turn on Code Mode, exit Claude Code and start it again as you did in the previous step. Then look for the `is on` line.
 
 If you see a different line or none, see [Code Mode doesn't start](#code-mode-doesnt-start).
 
@@ -270,7 +280,7 @@ To hide part of the output, return a changed copy of `tool_response` as [`update
 
 * **Change the text**: redact `result`, `stdout`, `stderr`, and `error`. Handle a `result` that's missing or `null`, and expect `error` only when the code failed or was stopped
 * **Keep the shape**: return `code`, `stdout`, and `stderr` as strings, and return `error` as a string or leave it out. If you break this shape, Claude gets the original output
-* **Remove images, PDFs, and page errors**: if the copy has `images`, `documents`, or `imagePagesFailed` to hide, set that field to `[]`. The `imagePagesFailed` field lists the file path and error for each PDF page that couldn't be shown
+* **Remove images, PDFs, and page errors**: to hide `images`, `documents`, or `imagePagesFailed`, set that field to `[]` and return the copy each time the hook runs. The `imagePagesFailed` field lists the file path and error for each PDF page that couldn't be shown
 * **Remove the path to long output**: on v2.1.331 or later, omit `uncutOutputNote` from the copy. The field gives Claude a path to the uncut text
 
 To hide the deploy token in the `notes.txt` result, print this JSON:

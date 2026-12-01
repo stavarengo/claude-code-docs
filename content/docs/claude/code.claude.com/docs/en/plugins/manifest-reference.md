@@ -23,7 +23,7 @@ Start at the section that matches what you're looking up:
 * A `userConfig` option or a `channels` entry: the [User configuration](#user-configuration) and [Channels](#channels) schemas
 * `${CLAUDE_PLUGIN_ROOT}` or another variable a plugin can reference: [Environment variables](#environment-variables)
 * Where each component's files go: [Standard layout](#standard-layout)
-* A message from `claude plugin validate`: the [troubleshooting page](./troubleshooting.md) lists each message with its fix and links to the relevant sections on this page
+* A message from the `claude plugin validate` command: [Troubleshoot plugins](./troubleshooting.md)
 
 ## Manifest file
 
@@ -690,4 +690,4 @@ For the full precedence table, see [Strict mode](./marketplace-reference.md).
 * [Add components to a plugin](./components.md): what each component does at runtime, with an example that validates
 * [Marketplace reference](./marketplace-reference.md): the entry fields a marketplace can set for your plugin
 * [Plugin commands reference](./cli-reference.md#plugin-validate): `claude plugin validate` flags and output
-* [Troubleshoot plugins](./troubleshooting.md#claude-plugin-validate-reports-errors): each validation message with its fix
+* [Troubleshoot plugins](./troubleshooting.md#claude-plugin-validate-reports-errors): validation messages with their fixes

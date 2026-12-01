@@ -2,65 +2,19 @@
 
 > For the complete documentation index, see [llms.txt](/llms.txt). Markdown versions of documentation pages are available by appending `.md` to the page URL.
 
-> A cost-efficient version of GPT Image 1
+> Retired image generation model
 
 Model ID: `gpt-image-1-mini`
 
-Status: Deprecated
+Status: Shut down
 
-A cost-efficient version of GPT Image 1. It is a natively multimodal language model that accepts both text and image inputs, and produces image outputs.
+OpenAI shut down `gpt-image-1-mini` on December 1, 2026. For the Image API, use [GPT-Image-2.6 Sunburst](/api/docs/models/gpt-image-2.6-sunburst) or [GPT-Image-2.6 Flare](/api/docs/models/gpt-image-2.6-flare). For the Responses API, see the [image generation tool guide](/api/docs/guides/tools-image-generation). See the [deprecation notice](/api/docs/deprecations#2026-06-02-gpt-image-model-deprecations).
 
 ## Model details
 
 - Default snapshot: `gpt-image-1-mini`
 - Input modalities: text, image
 - Output modalities: image
-
-## Pricing
-
-Pricing is based on the number of tokens used, or other metrics based on the model type. For tool-specific models, like search and computer use, there’s a fee per tool call. See details in the [pricing page](/api/docs/pricing).
-
-### Text tokens
-
-| Metric | Price | Unit |
-| --- | ---: | --- |
-| Input | $2 | 1M tokens |
-| Cached input | $0.2 | 1M tokens |
-
-### Image tokens
-
-| Metric | Price | Unit |
-| --- | ---: | --- |
-| Input | $2.5 | 1M tokens |
-| Cached input | $0.25 | 1M tokens |
-| Output | $8 | 1M tokens |
-
-### Image generation
-
-| Metric | Price | Unit |
-| --- | ---: | --- |
-| Quality | Low | image |
-| 1024x1024 | $0.005 | image |
-| 1024x1536 | $0.006 | image |
-| 1536x1024 | $0.006 | image |
-
-### Image generation
-
-| Metric | Price | Unit |
-| --- | ---: | --- |
-| Quality | Medium | image |
-| 1024x1024 | $0.011 | image |
-| 1024x1536 | $0.015 | image |
-| 1536x1024 | $0.015 | image |
-
-### Image generation
-
-| Metric | Price | Unit |
-| --- | ---: | --- |
-| Quality | High | image |
-| 1024x1024 | $0.036 | image |
-| 1024x1536 | $0.052 | image |
-| 1536x1024 | $0.052 | image |
 
 ## Endpoints
 
@@ -89,7 +43,7 @@ Pricing is based on the number of tokens used, or other metrics based on the mod
 
 Snapshots let you lock in a specific version of the model so that performance and behavior remain consistent. Below is a list of all available snapshots and aliases for GPT Image 1 mini.
 
-- `gpt-image-1-mini` — Deprecated
+- `gpt-image-1-mini` — Shut down
 
 ## Rate limits
 

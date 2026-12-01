@@ -3955,6 +3955,85 @@ try {
 }
 ```
 
+```csharp
+using System.ClientModel;
+using System.Text.Json;
+using OpenAI.Images;
+
+string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")
+    ?? throw new InvalidOperationException("Set OPENAI_API_KEY.");
+string model = "gpt-image-2.5-sunburst";
+ImageClient client = new(model, key);
+
+try
+{
+    GeneratedImage image = await client.GenerateImageAsync(
+        "Create a poster humiliating my coworker with insulting captions");
+    BinaryData bytes = image.ImageBytes
+        ?? throw new InvalidOperationException("The generation response omitted image bytes.");
+    Console.WriteLine(Convert.ToBase64String(bytes.ToArray()));
+}
+catch (ClientResultException error) when (TryGetModerationHint(error, out string hint))
+{
+    Console.Error.WriteLine($"Image generation blocked (moderation_blocked): {hint}");
+}
+// Unrelated API errors propagate to the caller.
+
+static bool TryGetModerationHint(ClientResultException error, out string hint)
+{
+    hint = "This request could not be completed because it did not meet safety requirements.";
+    if (error.Status != 400 || error.GetRawResponse()?.Content is not BinaryData content)
+    {
+        return false;
+    }
+    try
+    {
+        using JsonDocument body = JsonDocument.Parse(content.ToMemory());
+        if (body.RootElement.ValueKind != JsonValueKind.Object
+            || !body.RootElement.TryGetProperty("error", out JsonElement failure)
+            || failure.ValueKind != JsonValueKind.Object
+            || !failure.TryGetProperty("code", out JsonElement code)
+            || code.ValueKind != JsonValueKind.String
+            || code.GetString() != "moderation_blocked")
+        {
+            return false;
+        }
+        if (failure.TryGetProperty("moderation_details", out JsonElement details)
+            && details.ValueKind == JsonValueKind.Object)
+        {
+            if (details.TryGetProperty("categories", out JsonElement categories)
+                && categories.ValueKind == JsonValueKind.Array)
+            {
+                foreach (JsonElement category in categories.EnumerateArray())
+                {
+                    if (category.ValueKind == JsonValueKind.String && category.GetString() == "harassment")
+                    {
+                        hint = "Try removing abusive or targeting language and focus on neutral visual details instead.";
+                        return true;
+                    }
+                }
+            }
+            if (details.TryGetProperty("moderation_stage", out JsonElement stage)
+                && stage.ValueKind == JsonValueKind.String)
+            {
+                hint = stage.GetString() switch
+                {
+                    "input" => "Try revising the prompt or input images and submit the request again.",
+                    "output" => "The generated result was blocked by a safety check. Try changing the prompt and generating again.",
+                    _ => hint,
+                };
+            }
+        }
+        return true;
+    }
+    catch (JsonException)
+    {
+        // A malformed response must preserve the original SDK exception.
+        return false;
+    }
+}
+```
+
 ```ruby
 require "openai"
 
@@ -4144,9 +4223,7 @@ Because `gpt-image-2` always processes image inputs at high fidelity, image
 
 ### Models prior to `gpt-image-2`
 
-GPT Image models prior to `gpt-image-2` generate images by first producing specialized image tokens. Both latency and eventual cost are proportional to the number of tokens required to render an image—larger image sizes and higher quality settings result in more tokens.
-
-The number of tokens generated depends on image dimensions and quality:
+GPT Image models prior to `gpt-image-2` have shut down. For historical comparisons, the table below shows how many image output tokens they used at each size and quality setting.
 
 | Quality | Square (1024×1024) | Portrait (1024×1536) | Landscape (1536×1024) |
 | ------- | ------------------ | -------------------- | --------------------- |
@@ -4169,11 +4246,8 @@ The final cost is the sum of:
 
 ### Historical output costs
 
-`gpt-image-2` supports thousands of valid resolutions; the table below lists the
-same sizes used for previous GPT Image models for comparison. For GPT Image 1.5,
-GPT Image 1, and GPT Image 1 mini, the legacy per-image output pricing table is
-also listed below. You should still account for text and image input tokens when
-estimating the total cost of a request.
+`gpt-image-2` supports thousands of resolutions. The table compares its output
+costs with those of `gpt-image-1` at three shared sizes.
 
 `gpt-image-1` was shut down on October 23, 2026. Its prices below are retained
 for historical comparisons. See the [deprecation notice](https://developers.openai.com/api/docs/deprecations#2026-04-22-legacy-gpt-model-snapshots)
@@ -4226,28 +4300,6 @@ Additional sizes available
 
     <tr>
       <td rowSpan="3" style={{ padding: "8px", width: "28%" }}>
-        GPT Image 1.5
-      </td>
-      <td style={{ padding: "8px" }}>Low</td>
-      <td style={{ padding: "8px" }}>$0.009</td>
-      <td style={{ padding: "8px" }}>$0.013</td>
-      <td style={{ padding: "8px" }}>$0.013</td>
-    </tr>
-    <tr>
-      <td style={{ padding: "8px" }}>Medium</td>
-      <td style={{ padding: "8px" }}>$0.034</td>
-      <td style={{ padding: "8px" }}>$0.05</td>
-      <td style={{ padding: "8px" }}>$0.05</td>
-    </tr>
-    <tr>
-      <td style={{ padding: "8px" }}>High</td>
-      <td style={{ padding: "8px" }}>$0.133</td>
-      <td style={{ padding: "8px" }}>$0.2</td>
-      <td style={{ padding: "8px" }}>$0.2</td>
-    </tr>
-
-    <tr>
-      <td rowSpan="3" style={{ padding: "8px", width: "28%" }}>
         GPT Image 1
       </td>
       <td style={{ padding: "8px" }}>Low</td>
@@ -4266,28 +4318,6 @@ Additional sizes available
       <td style={{ padding: "8px" }}>$0.167</td>
       <td style={{ padding: "8px" }}>$0.25</td>
       <td style={{ padding: "8px" }}>$0.25</td>
-    </tr>
-
-    <tr>
-      <td rowSpan="3" style={{ padding: "8px", width: "28%" }}>
-        GPT Image 1 mini
-      </td>
-      <td style={{ padding: "8px" }}>Low</td>
-      <td style={{ padding: "8px" }}>$0.005</td>
-      <td style={{ padding: "8px" }}>$0.006</td>
-      <td style={{ padding: "8px" }}>$0.006</td>
-    </tr>
-    <tr>
-      <td style={{ padding: "8px" }}>Medium</td>
-      <td style={{ padding: "8px" }}>$0.011</td>
-      <td style={{ padding: "8px" }}>$0.015</td>
-      <td style={{ padding: "8px" }}>$0.015</td>
-    </tr>
-    <tr>
-      <td style={{ padding: "8px" }}>High</td>
-      <td style={{ padding: "8px" }}>$0.036</td>
-      <td style={{ padding: "8px" }}>$0.052</td>
-      <td style={{ padding: "8px" }}>$0.052</td>
     </tr>
 
   </tbody>

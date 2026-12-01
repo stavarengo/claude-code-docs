@@ -772,7 +772,15 @@ The tabs below show a few more matchers on different event types.
 
 The `if` field uses [permission rule syntax](./permissions.md) to filter hooks by tool name and arguments together.
 
-For example, this configuration runs a hook only when Claude uses `git` commands rather than all Bash commands:
+Add a pattern in parentheses, such as `Bash(git *)`, after these tool names:
+
+* **`Bash`, `PowerShell`, [`Monitor`](https://code.claude.com/docs/en/hooks#match-monitor-commands)**: matches the command
+* **`Read`, `Edit`, `Write`, `NotebookEdit`**: matches the file path. To cover `Edit` and `Write`, use two handlers: `"Edit(*.ts)"` and `"Write(*.ts)"`
+* **`Grep`, `Glob`**: matches the call's `pattern` argument
+
+For other tools, use the tool's full name alone and check the input in your script.
+
+The following configuration runs a hook when Claude uses `git` commands:
 
 ```json theme={null}
 {
@@ -805,7 +813,7 @@ Whether your hook command runs depends on the shape of your `if` pattern and the
 
 When Claude Code can't split the Bash input into subcommands, it runs your hook regardless of the pattern. The [Bash matching table](./hooks.md#bash-if-matching) covers the command shapes Claude Code can and can't narrow by subcommand. Because the filter is best-effort, use the [permission system](./permissions.md) rather than a hook to enforce a hard allow or deny.
 
-The `if` field accepts the same patterns as permission rules: `"Bash(git *)"`, `"Edit(*.ts)"`, and so on. To match multiple tool names, use separate handlers each with its own `if` value, or match at the `matcher` level where pipe alternation is supported.
+To match multiple tool names, use separate handlers each with its own `if` value, or match at the `matcher` level where pipe alternation is supported.
 
 > [!NOTE]
 >
@@ -837,7 +845,7 @@ For decisions that require judgment rather than deterministic rules, use `type: 
 
 The model's only job is to return its decision as JSON:
 
-* `"ok": true`: the action proceeds
+* `"ok": true`: the action passes this hook
 * `"ok": false`: what happens depends on the event:
   * `Stop` and `SubagentStop`: the `reason` is fed back to Claude so it keeps working, unless the response also sets `"impossible": true` to mark the condition as one that can never be satisfied, in which case Claude Code allows the stop and the turn ends
   * `PreToolUse`: the tool call is denied; by default the turn ends and the deny `reason` appears in the chat as a warning line. Set `continueOnBlock: true` on the hook to instead return the `reason` to Claude as the tool error, so it can adjust and continue
@@ -903,7 +911,9 @@ For full configuration options, see [Agent-based hooks](./hooks.md#agent-based-h
 
 Use `type: "http"` hooks to POST event data to an HTTP endpoint instead of running a shell command. The endpoint receives the same JSON that a command hook would receive on stdin, and returns results through the HTTP response body using the same JSON format.
 
-HTTP hooks are useful when you want a web server, cloud function, or external service to handle hook logic, such as a team's shared audit service. The configuration below posts every successful tool call to a local logging service:
+HTTP hooks are useful when you want a web server, cloud function, or external service to handle hook logic, such as a team's shared audit service.
+
+The configuration below sends [`PostToolUse`](https://code.claude.com/docs/en/hooks#posttooluse) events to an audit service, authenticating with a token from the `MY_TOKEN` environment variable:
 
 ```json theme={null}
 {
@@ -913,7 +923,7 @@ HTTP hooks are useful when you want a web server, cloud function, or external se
         "hooks": [
           {
             "type": "http",
-            "url": "http://localhost:8080/hooks/tool-use",
+            "url": "https://hooks.example.com/tool-use",
             "headers": {
               "Authorization": "Bearer $MY_TOKEN"
             },

@@ -885,7 +885,7 @@ using System.ClientModel.Primitives;
 using OpenAI.Responses;
 #pragma warning disable OPENAI001
 
-ResponseTool gitTool = ResponseTool.CreateFunctionTool("git", functionDescription:
+        ResponseTool gitTool = ResponseTool.CreateFunctionTool("git", functionDescription:
             """
 Execute a git command in the repository root. Behaves like running git in the terminal; supports any subcommand and flags. The command can be provided as a full git invocation (e.g., `git status -sb`) or just the arguments after git (e.g., `status -sb`).
 """,

@@ -105,7 +105,7 @@ url: https://platform.claude.com/docs/en/api/$shared
 
 ### Error Details
 
-- `ErrorDetails = AvailableToolsLimitExceededErrorDetails or ClaudeCodeKeyCreatorNotMemberErrorDetails or ClaudeCodeVersionTooOldErrorDetails or 122 more`
+- `ErrorDetails = AvailableToolsLimitExceededErrorDetails or ClaudeCodeKeyCreatorNotMemberErrorDetails or ClaudeCodeVersionTooOldErrorDetails or 134 more`
 
   - `AvailableToolsLimitExceededErrorDetails object`
 
@@ -391,6 +391,12 @@ url: https://platform.claude.com/docs/en/api/$shared
 
     - `error_code: "workspace_api_key_limit_exceeded"`
 
+  - `APIKeyRequesterUnconfirmedErrorDetails object`
+
+    The API could not confirm that this request came from your organization, so it refused a change to an API key. If you were updating an API key, the key did not change. If you were archiving a service account, it is archived, but some of its API keys are not. If you were removing a user, they are still a member, but they may be signed out and some of their API keys may be turned off. It is safe to send the same request again. If the error continues, contact Anthropic support and give them the `request_id` from this response.
+
+    - `error_code: "api_key_requester_unconfirmed"`
+
   - `SandboxEgressRestrictedErrorDetails object`
 
     The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
@@ -516,6 +522,12 @@ url: https://platform.claude.com/docs/en/api/$shared
     - `field: string`
 
       The storage setting that doesn't match the Workspace's user profile.
+
+  - `UserProfileClearedErrorDetails object`
+
+    Deleting a user profile removed it from the Workspace, and a user profile can't be attached to that Workspace again. Create a new Workspace for the user profile.
+
+    - `error_code: "user_profile_cleared"`
 
   - `ChangeOutcomeUnknownErrorDetails object`
 
@@ -785,6 +797,54 @@ url: https://platform.claude.com/docs/en/api/$shared
 
       The request field at fault. Sent when the refused request is a Workspace's create or update.
 
+  - `BetaCMEKNotApprovedErrorDetails object`
+
+    Anthropic has not approved customer-managed encryption keys for the organization, project or user profile this request applies to, or has paused or withdrawn its approval. If you did not expect this, contact Anthropic.
+
+    - `error_code: "cmek_not_approved"`
+
+  - `BetaExternalKeyNotFoundErrorDetails object`
+
+    The organization has no active External Key with this ID. The message names the field.
+
+    - `error_code: "external_key_not_found"`
+
+  - `BetaExternalKeyProviderMismatchErrorDetails object`
+
+    The External Key is held by a key management service that this endpoint does not take. The message names the field and the service it takes.
+
+    - `error_code: "external_key_provider_mismatch"`
+
+  - `BetaGCPProjectNotVerifiedErrorDetails object`
+
+    The organization has not proved that it owns the Google Cloud project that holds the key or bucket. The message names the field.
+
+    - `error_code: "gcp_project_not_verified"`
+
+  - `BetaRegionNotSupportedErrorDetails object`
+
+    The request names a region code that the control does not take from this organization. The message names the field.
+
+    - `error_code: "region_not_supported"`
+
+  - `BetaStorageNotApprovedErrorDetails object`
+
+    Anthropic has not approved keeping data in a customer-owned storage bucket for the organization, project or user profile this request applies to, or has paused or withdrawn its approval. If you did not expect this, contact Anthropic.
+
+    - `error_code: "storage_not_approved"`
+
+  - `BetaGCPProjectControlledByAnotherOrganizationErrorDetails object`
+
+    Another organization has data controls turned on for this Google Cloud project, or turned them off recently. The message says how long to wait.
+
+    - `error_code: "gcp_project_controlled_by_another_organization"`
+
+  - `BetaStorageInUseErrorDetails object`
+
+    The bucket is already in use, or was in use recently. Name a different bucket.
+
+    - `error_code: "storage_in_use"`
+
   - `BetaCannotSignOutPrimaryOwnerErrorDetails object`
 
     The member is the organization's primary owner, whom no API key or token can sign out.
@@ -902,6 +962,18 @@ url: https://platform.claude.com/docs/en/api/$shared
     - `field: BetaWorkspaceChangedConcurrentlyField`
 
       The request field whose change was refused. Other values may be returned. The value is a name with no data of its own.
+
+  - `BetaReportPageTooLargeErrorDetails object`
+
+    The requested page of the report has more usage than one page can hold. Send a lower `limit` and page through the rest.
+
+    - `error_code: "report_page_too_large"`
+
+  - `BetaTooManyReportGroupsErrorDetails object`
+
+    A day in the report has usage in more groups than the report can return. The error message names the endpoint to use instead.
+
+    - `error_code: "too_many_report_groups"`
 
   - `BetaSpendLimitsAdminAPIWritesNotEnabledErrorDetails object`
 

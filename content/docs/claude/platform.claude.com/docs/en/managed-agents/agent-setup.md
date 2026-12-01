@@ -30,7 +30,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
     Claude Platform on AWS: beta
@@ -122,7 +121,7 @@ The response echoes your configuration and adds `id`, `type`, `version`, `create
 The `default_config` on the toolset shows its default [permission policy](https://platform.claude.com/docs/en/managed-agents/permission-policies?sdk_languages=cli), `always_allow`, which applies unless you configure one.
 
 <Tip>
-  To use [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode?sdk_languages=cli), pass `model` as an object, for example: `{"id": "claude-opus-5-5", "speed": "fast"}`. Fast mode on Claude Opus 4.8 is deprecated. See the fast mode page’s [supported models](https://platform.claude.com/docs/en/build-with-claude/fast-mode?sdk_languages=cli#supported-models) for the models that support it on Claude Managed Agents.
+  To use [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode?sdk_languages=cli), pass `model` as an object, such as `{"id": "claude-opus-5-5", "speed": "fast"}`. See [Availability of fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode?sdk_languages=cli#feature-availability) for the models that support it on Claude Managed Agents.
 </Tip>
 
 <Tip>

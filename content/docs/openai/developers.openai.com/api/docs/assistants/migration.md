@@ -113,23 +113,11 @@ puts(response.output_text)
 
 ## From assistants to prompts
 
-Assistants were persistent API objects that bundled model choice, instructions, and tool declarations. Earlier migrations moved that configuration into reusable prompts created in the dashboard.
+Assistants bundled model choice, instructions, and tool definitions. Move that configuration into a versioned module in your application and pass it with each Responses API request.
 
-### Why this is helpful
-
-- **Portability and versioning**: You can snapshot, review, diff, and roll back prompt specs. You can also version a prompt, so your code can just point the latest version.
-- **Separation of concerns**: Your application code now handles orchestration (history pruning, tool loop, retries) while your prompt focuses on high‑level behavior and constraints (system guidance, tool availability, structured output schema, temperature defaults).
-- **Realtime compatibility**: The same prompt configuration can be reused when you connect through the Realtime API, giving you a single definition of behavior across chat, streaming, and low‑latency interactive sessions.
-- **Tool and output consistency**: Using prompts, every Responses or Realtime session you start inherits a consistent contract because prompts encapsulate tool schemas and structured output expectations.
-
-### Practical migration steps
-
-1. Identify each existing Assistant’s _instruction + tool_ bundle.
-2. In the dashboard, recreate that bundle as a named prompt.
-3. Store the prompt ID (or its exported spec) in source control so application code can refer to a stable identifier.
-4. During rollout, run A/B tests by swapping prompt IDs—no need to create or delete assistant objects programmatically.
-
-Think of a prompt as a **versioned behavioral profile** to plug into either Responses or Realtime API.
+1. Identify the model, instructions, tools, and output schema from your application's Assistant configuration.
+1. Pass the model as `model`, instructions as `instructions`, and tool definitions as `tools`. Use `text.format` for a structured output schema.
+1. Test the new configuration against representative inputs before rolling it out. If your integration already moved to saved prompt IDs, follow [Migrate from prompt objects](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
 
 ---
 
@@ -273,7 +261,7 @@ console.log(conversation.id);
 
 Runs were asynchronous processes that executed against threads. See the example below. Responses are simpler: provide a set of input items to execute, and get a list of output items back.
 
-Responses are designed to be used alone, but you can also use them with prompt and conversation objects for storing context and configuration.
+Use a conversation to store context across Responses API requests. Pass configuration such as instructions and tool definitions with each request.
 
 ### Request example
 
@@ -536,22 +524,14 @@ console.log(response.output_text);
 
 ## Migrating your integration
 
-Follow the migration steps below to move from the Assistants API to the Responses API, without losing any feature support.
+Follow the migration steps below to move from the Assistants API to the Responses API.
 
 For Ruby, follow [Migrate Ruby applications](#migrate-ruby-applications) to
 pass your application configuration directly in the request.
 
-### 1. Create prompts from your assistants
+### 1. Move assistant configuration into code
 
-1. Identify the most important assistant objects in your application.
-1. Find these in the dashboard and click `Create prompt`.
-
-This will create a prompt object out of each existing assistant object.
-
-Reusable prompt objects are also being deprecated. If you use this migration
-  path, review the [prompts deprecation
-  timeline](https://developers.openai.com/api/docs/deprecations#2026-06-03-reusable-prompts) before adopting
-  prompt objects in a long-lived integration.
+Use the [assistant configuration steps](#from-assistants-to-prompts) to build Responses API requests with your existing instructions and tools.
 
 ### 2. Move new user chats over to conversations and responses
 
@@ -604,9 +584,12 @@ conversation = openai.conversations.create(items=items)
 
 ## Comparing full examples
 
-Here are a few examples of integrations using both the Assistants API and the Responses API so you can see how they compare.
+These historical examples show two dependencies to remove from older chat apps. The Assistants API example uses retired endpoints. The Responses API example uses a saved prompt ID. For a new integration, [configure the request in code](#from-assistants-to-prompts).
 
 ### User chat app
+
+<details>
+<summary>Historical chat app examples</summary>
 
 
 
@@ -790,6 +773,147 @@ func newChatHandler(client openai.Client) http.Handler {
 }
 ```
 
+```java
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.openai.client.OpenAIClient;
+import com.openai.core.ObjectMappers;
+import com.openai.models.conversations.ConversationCreateParams;
+import com.openai.models.responses.ResponseCreateParams;
+import com.openai.models.responses.ResponsePrompt;
+import com.openai.models.responses.ResponseStatus;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.stream.Collectors;
+
+public final class AssistantsMigrationResponsesChatAppExample {
+  private AssistantsMigrationResponsesChatAppExample() {}
+
+  // Replace this illustrative ID with a stored prompt configured in your project.
+  private static final String PROMPT_ID = "pmpt_123";
+  private static final int MAX_REQUEST_BYTES = 65_536;
+
+  private static final class Session {
+    private String conversationId;
+  }
+
+  public static void serve(OpenAIClient client) throws IOException {
+    // This process-local map preserves a separate conversation for each session.
+    var sessions = new ConcurrentHashMap<String, Session>();
+    // Authenticate users and authorize session ownership before public deployment.
+    var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 8000), 0);
+    var executor = Executors.newFixedThreadPool(8);
+    server.setExecutor(executor);
+    server.createContext("/messages", exchange -> handleMessage(exchange, client, sessions));
+    Runtime.getRuntime()
+        .addShutdownHook(
+            new Thread(
+                () -> {
+                  server.stop(1);
+                  executor.shutdownNow();
+                  client.close();
+                }));
+    server.start();
+  }
+
+  private static void handleMessage(
+      HttpExchange exchange, OpenAIClient client, ConcurrentHashMap<String, Session> sessions)
+      throws IOException {
+    try (exchange) {
+      if (!exchange.getRequestURI().getPath().equals("/messages")) {
+        sendJson(exchange, 404, Map.of("error", "Not found."));
+        return;
+      }
+      if (!exchange.getRequestMethod().equals("POST")) {
+        exchange.getResponseHeaders().set("Allow", "POST");
+        sendJson(exchange, 405, Map.of("error", "Method not allowed."));
+        return;
+      }
+      byte[] body = exchange.getRequestBody().readNBytes(MAX_REQUEST_BYTES + 1);
+      if (body.length > MAX_REQUEST_BYTES) {
+        sendJson(exchange, 413, Map.of("error", "Request body too large."));
+        return;
+      }
+      JsonNode request;
+      try {
+        request = ObjectMappers.jsonMapper().readTree(body);
+      } catch (JsonProcessingException error) {
+        sendJson(exchange, 400, Map.of("error", "Request body must be valid JSON."));
+        return;
+      }
+      if (request == null
+          || !request.isObject()
+          || !nonBlankText(request.get("content"))
+          || !nonBlankText(request.get("session_id"))) {
+        sendJson(
+            exchange, 400, Map.of("error", "content and session_id must be non-empty strings."));
+        return;
+      }
+      String content = request.get("content").textValue();
+      String sessionId = request.get("session_id").textValue();
+      String answer;
+      try {
+        Session session = sessions.computeIfAbsent(sessionId, ignored -> new Session());
+        // Serialize turns within each session, including its initial conversation creation.
+        synchronized (session) {
+          if (session.conversationId == null) {
+            session.conversationId =
+                client.conversations().create(ConversationCreateParams.builder().build()).id();
+          }
+          var result =
+              client
+                  .responses()
+                  .create(
+                      ResponseCreateParams.builder()
+                          .prompt(ResponsePrompt.builder().id(PROMPT_ID).build())
+                          // A string input is a user message in the Responses API.
+                          .input(content)
+                          .conversation(session.conversationId)
+                          .build());
+          if (!result.status().filter(ResponseStatus.COMPLETED::equals).isPresent()) {
+            throw new IllegalStateException("The response did not complete.");
+          }
+          answer =
+              result.output().stream()
+                  .flatMap(item -> item.message().stream())
+                  .flatMap(message -> message.content().stream())
+                  .flatMap(part -> part.outputText().stream())
+                  .map(text -> text.text())
+                  .collect(Collectors.joining());
+          if (answer.isBlank()) {
+            throw new IllegalStateException("The response contained no answer text.");
+          }
+        }
+      } catch (RuntimeException error) {
+        System.err.println(
+            "Could not generate a chat response: " + error.getClass().getSimpleName());
+        sendJson(exchange, 502, Map.of("error", "Could not generate a chat response."));
+        return;
+      }
+      sendJson(exchange, 200, Map.of("content", answer));
+    }
+  }
+
+  private static boolean nonBlankText(JsonNode value) {
+    return value != null && value.isTextual() && !value.textValue().isBlank();
+  }
+
+  private static void sendJson(HttpExchange exchange, int status, Map<String, String> value)
+      throws IOException {
+    byte[] body = ObjectMappers.jsonMapper().writeValueAsBytes(value);
+    exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
+    exchange.getResponseHeaders().set("Cache-Control", "no-store");
+    exchange.sendResponseHeaders(status, body.length);
+    exchange.getResponseBody().write(body);
+  }
+}
+```
+
 ```typescript
 // Replace the illustrative IDs and URLs below with your own resource values.
 import express from "express";
@@ -844,6 +968,8 @@ app.listen(Number(process.env.OPENAI_EXAMPLE_PORT ?? 8000), "127.0.0.1");
 ```
 
 
+
+</details>
 
 <details>
   <summary>Earlier Ruby example using a reusable prompt</summary>

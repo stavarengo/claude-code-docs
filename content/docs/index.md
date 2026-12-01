@@ -17,9 +17,14 @@ claude/platform.claude.com/docs/en/agents-and-tools/agent-skills:{best-practices
 claude/platform.claude.com/docs/en/agents-and-tools/mcp-tunnels:{concepts.md,console.md,deploy-compose.md,deploy-helm.md,overview.md,quickstart.md,reference.md,security.md,troubleshooting.md}
 claude/platform.claude.com/docs/en/agents-and-tools/tool-use:{advisor-tool.md,bash-tool.md,browser-use-sdk.md,browser-use-tool.md,build-a-tool-using-agent.md,code-execution-tool.md,computer-use-tool.md,define-tools.md,fine-grained-tool-streaming.md,handle-tool-calls.md,how-tool-use-works.md,manage-tool-context.md,memory-tool.md,overview.md,parallel-tool-use.md,programmatic-tool-calling.md,server-tools.md,strict-tool-use.md,text-editor-tool.md,tool-combinations.md,tool-reference.md,tool-runner.md,tool-search-tool.md,tool-use-with-prompt-caching.md,troubleshooting-tool-use.md,web-fetch-tool.md,web-search-tool.md}
 claude/platform.claude.com/docs/en/api:{$shared.md,beta-headers.md,beta.md,claude-models-on-google-cloud-anthropic-managed-iam-permissions.md,claude-platform-on-aws-iam-actions.md,compliance.md,errors.md,files.md,handle-errors.md,ip-addresses.md,messages.md,migration-2026-10-21.md,models.md,organization.md,overview.md,rate-limits.md,service-tiers.md,skills.md,supported-regions.md,user_profiles.md,versioning.md}
-claude/platform.claude.com/docs/en/api/beta:{agents.md,deployment_runs.md,deployments.md,dreams.md,environments.md,files.md,memory_stores.md,messages.md,models.md,organization.md,sessions.md,skills.md,tunnels.md,user_profiles.md,vaults.md,webhooks.md}
+claude/platform.claude.com/docs/en/api/beta:{agents.md,compliance.md,deployment_runs.md,deployments.md,dreams.md,environments.md,files.md,memory_stores.md,messages.md,models.md,organization.md,sessions.md,skills.md,tunnels.md,user_profiles.md,vaults.md,webhooks.md}
 claude/platform.claude.com/docs/en/api/beta/agents:{archive.md,create.md,list.md,retrieve.md,update.md,versions.md}
 claude/platform.claude.com/docs/en/api/beta/agents/versions:{list.md}
+claude/platform.claude.com/docs/en/api/beta/compliance:{review.md}
+claude/platform.claude.com/docs/en/api/beta/compliance/review:{cases.md,items.md,notices.md}
+claude/platform.claude.com/docs/en/api/beta/compliance/review/cases:{list.md,respond.md,retrieve.md}
+claude/platform.claude.com/docs/en/api/beta/compliance/review/items:{retrieve.md}
+claude/platform.claude.com/docs/en/api/beta/compliance/review/notices:{list.md}
 claude/platform.claude.com/docs/en/api/beta/deployment_runs:{list.md,retrieve.md}
 claude/platform.claude.com/docs/en/api/beta/deployments:{archive.md,create.md,list.md,pause.md,retrieve.md,run.md,unpause.md,update.md}
 claude/platform.claude.com/docs/en/api/beta/dreams:{archive.md,cancel.md,create.md,list.md,retrieve.md}
@@ -32,7 +37,7 @@ claude/platform.claude.com/docs/en/api/beta/memory_stores/memory_versions:{list.
 claude/platform.claude.com/docs/en/api/beta/messages:{batches.md,count_tokens.md,create.md}
 claude/platform.claude.com/docs/en/api/beta/messages/batches:{cancel.md,create.md,delete.md,list.md,results.md,retrieve.md}
 claude/platform.claude.com/docs/en/api/beta/models:{list.md,retrieve.md}
-claude/platform.claude.com/docs/en/api/beta/organization:{analytics.md,api_keys.md,claude_code.md,claude_tag.md,compliance_settings.md,cost_report.md,external_keys.md,external_storage.md,federation.md,invites.md,mcp_tunnels.md,plugin_marketplaces.md,plugins.md,rate_limits.md,rbac_groups.md,rbac_roles.md,retrieve.md,service_accounts.md,spend_limits.md,telemetry_destinations.md,usage_report.md,users.md,webhooks.md,workspaces.md}
+claude/platform.claude.com/docs/en/api/beta/organization:{analytics.md,api_keys.md,claude_code.md,claude_tag.md,compliance_settings.md,cost_report.md,external_keys.md,external_storage.md,federation.md,invites.md,mcp_tunnels.md,plugin_marketplaces.md,plugins.md,providers.md,rate_limits.md,rbac_groups.md,rbac_roles.md,retrieve.md,service_accounts.md,spend_limits.md,telemetry_destinations.md,usage_report.md,users.md,webhooks.md,workspaces.md}
 claude/platform.claude.com/docs/en/api/beta/organization/analytics:{apps.md,artifacts.md,connectors.md,cost.md,cost_report.md,plugins.md,skills.md,summaries.md,usage.md,usage_report.md,user_cost_report.md,user_usage_report.md,users.md}
 claude/platform.claude.com/docs/en/api/beta/organization/analytics/apps:{chat.md}
 claude/platform.claude.com/docs/en/api/beta/organization/analytics/apps/chat:{projects.md}
@@ -76,6 +81,10 @@ claude/platform.claude.com/docs/en/api/beta/organization/plugins:{create.md,dele
 claude/platform.claude.com/docs/en/api/beta/organization/plugins/installation_settings:{list.md,remove.md,set.md}
 claude/platform.claude.com/docs/en/api/beta/organization/plugins/shares:{list.md}
 claude/platform.claude.com/docs/en/api/beta/organization/plugins/versions:{create.md,download.md,list.md,retrieve.md}
+claude/platform.claude.com/docs/en/api/beta/organization/providers:{google.md}
+claude/platform.claude.com/docs/en/api/beta/organization/providers/google:{projects.md}
+claude/platform.claude.com/docs/en/api/beta/organization/providers/google/projects:{data_controls.md}
+claude/platform.claude.com/docs/en/api/beta/organization/providers/google/projects/data_controls:{retrieve.md,update.md}
 claude/platform.claude.com/docs/en/api/beta/organization/rate_limits:{list.md}
 claude/platform.claude.com/docs/en/api/beta/organization/rbac_groups:{create.md,delete.md,list.md,members.md,retrieve.md,update.md}
 claude/platform.claude.com/docs/en/api/beta/organization/rbac_groups/members:{add.md,list.md,remove.md}
@@ -104,8 +113,11 @@ claude/platform.claude.com/docs/en/api/beta/skills:{create.md,delete.md,list.md,
 claude/platform.claude.com/docs/en/api/beta/skills/versions:{create.md,delete.md,download.md,list.md,retrieve.md}
 claude/platform.claude.com/docs/en/api/beta/tunnels:{archive.md,certificates.md,create.md,list.md,retrieve.md,reveal_token.md,rotate_token.md}
 claude/platform.claude.com/docs/en/api/beta/tunnels/certificates:{archive.md,create.md,list.md,retrieve.md}
-claude/platform.claude.com/docs/en/api/beta/user_profiles:{action_urls.md,create.md,create_enrollment_url.md,delete.md,list.md,retrieve.md,update.md}
+claude/platform.claude.com/docs/en/api/beta/user_profiles:{action_urls.md,create.md,create_enrollment_url.md,delete.md,list.md,providers.md,retrieve.md,update.md}
 claude/platform.claude.com/docs/en/api/beta/user_profiles/action_urls:{create.md}
+claude/platform.claude.com/docs/en/api/beta/user_profiles/providers:{google.md}
+claude/platform.claude.com/docs/en/api/beta/user_profiles/providers/google:{data_controls.md}
+claude/platform.claude.com/docs/en/api/beta/user_profiles/providers/google/data_controls:{retrieve.md,update.md}
 claude/platform.claude.com/docs/en/api/beta/vaults:{archive.md,create.md,credentials.md,delete.md,list.md,retrieve.md,update.md}
 claude/platform.claude.com/docs/en/api/beta/vaults/credentials:{archive.md,create.md,delete.md,list.md,mcp_oauth_validate.md,retrieve.md,update.md}
 claude/platform.claude.com/docs/en/api/claude-code:{routines-fire.md}
@@ -133,6 +145,7 @@ claude/platform.claude.com/docs/en/api/cli/beta/organization/analytics/user_cost
 claude/platform.claude.com/docs/en/api/cli/beta/organization/analytics/user_usage_report:{list.md}
 claude/platform.claude.com/docs/en/api/cli/beta/organization/analytics/users:{list.md}
 claude/platform.claude.com/docs/en/api/cli/beta/organization/api_keys:{list.md}
+claude/platform.claude.com/docs/en/api/cli/beta/organization/claude_code:{managed_settings.md}
 claude/platform.claude.com/docs/en/api/cli/beta/organization/cost_report:{retrieve.md}
 claude/platform.claude.com/docs/en/api/cli/beta/organization/rbac_groups:{create.md,delete.md,list.md,retrieve.md,update.md}
 claude/platform.claude.com/docs/en/api/cli/beta/organization/rbac_groups/members:{add.md,list.md,remove.md}
@@ -239,6 +252,7 @@ claude/platform.claude.com/docs/en/api/http/beta/organization/analytics/user_cos
 claude/platform.claude.com/docs/en/api/http/beta/organization/analytics/user_usage_report:{list.md}
 claude/platform.claude.com/docs/en/api/http/beta/organization/analytics/users:{list.md}
 claude/platform.claude.com/docs/en/api/http/beta/organization/api_keys:{list.md}
+claude/platform.claude.com/docs/en/api/http/beta/organization/claude_code:{managed_settings.md}
 claude/platform.claude.com/docs/en/api/http/beta/organization/cost_report:{retrieve.md}
 claude/platform.claude.com/docs/en/api/http/beta/organization/rbac_groups:{create.md,delete.md,list.md,retrieve.md,update.md}
 claude/platform.claude.com/docs/en/api/http/beta/organization/rbac_groups/members:{add.md,list.md,remove.md}
@@ -344,12 +358,13 @@ claude/platform.claude.com/docs/en/cli-sdks-libraries:{middleware.md,overview.md
 claude/platform.claude.com/docs/en/cli-sdks-libraries/cli:{apply.md,authentication.md,quickstart.md,scripting.md,sessions-connect.md,using.md}
 claude/platform.claude.com/docs/en/cli-sdks-libraries/libraries:{apple-foundation-models.md,openai-sdk.md}
 claude/platform.claude.com/docs/en/cli-sdks-libraries/sdks:{csharp.md,go.md,java.md,php.md,python.md,ruby.md,typescript.md}
-claude/platform.claude.com/docs/en/manage-claude:{access-transparency-log.md,access-transparency.md,admin-api-keys.md,admin-api.md,analytics-api.md,api-and-data-retention.md,app-attest.md,authentication.md,claude-code-analytics-api.md,claude-tag-api.md,cmek-admin-api.md,cmek-aws-kms-workspaces.md,cmek-aws-kms.md,cmek-azure-key-vault.md,cmek-claude-platform-on-aws.md,cmek-coverage-claude-enterprise.md,cmek-coverage-claude-platform.md,cmek-data-retention.md,cmek-google-cloud-kms.md,cmek-how-it-works.md,cmek-key-lifecycle.md,cmek-troubleshooting.md,cmek.md,compliance-activity-feed.md,compliance-api-access.md,compliance-api.md,compliance-content-data.md,compliance-errors.md,compliance-faq.md,compliance-integration-patterns.md,compliance-org-data.md,compliance-sessions.md,data-residency.md,inference-hooks-configuration.md,inference-hooks-endpoint.md,inference-hooks.md,ip-allowlist.md,opentelemetry.md,organization-webhooks.md,plugins-api.md,rate-limits-api.md,spend-limits-api.md,usage-cost-analytics-api.md,usage-cost-api.md,user-management.md,user-profiles-verification-portal.md,user-profiles.md,wif-admin-api.md,wif-reference.md,workload-identity-federation.md,workspaces.md}
+claude/platform.claude.com/docs/en/manage-claude:{access-transparency-log.md,access-transparency.md,admin-api-keys.md,admin-api.md,administering-claude.md,analytics-api.md,api-and-data-retention.md,api-keys.md,app-attest.md,authentication.md,claude-code-analytics-api.md,claude-tag-api.md,cmek-admin-api.md,cmek-aws-kms-workspaces.md,cmek-aws-kms.md,cmek-azure-key-vault.md,cmek-claude-platform-on-aws.md,cmek-coverage-claude-enterprise.md,cmek-coverage-claude-platform.md,cmek-data-retention.md,cmek-google-cloud-kms.md,cmek-how-it-works.md,cmek-key-lifecycle.md,cmek-troubleshooting.md,cmek.md,compliance-activity-feed.md,compliance-api-access.md,compliance-api.md,compliance-content-data.md,compliance-errors.md,compliance-faq.md,compliance-integration-patterns.md,compliance-org-data.md,compliance-sessions.md,data-residency.md,enterprise-admin-api-key-scopes.md,inference-hooks-configuration.md,inference-hooks-endpoint.md,inference-hooks.md,ip-allowlist.md,opentelemetry.md,organization-webhooks.md,plugins-api.md,rate-limits-api.md,spend-limits-api.md,usage-cost-analytics-api.md,usage-cost-api.md,user-management.md,user-profiles-verification-portal.md,user-profiles.md,wif-admin-api.md,wif-reference.md,workload-identity-federation.md,workspaces.md}
 claude/platform.claude.com/docs/en/manage-claude/compliance-security-posture:{check-events-against-results.md,detect-changes.md,events-reference.md,ocsf-mapping.md,overview.md,results-reference.md,send-events.md}
 claude/platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards:{customer-managed-keys.md,customer-owned-storage.md,external-storage-manage.md,external-storage.md,faq.md,flagged-cases.md,human-review-and-access-transparency.md,overview.md,safety-case-files.md,safety-cases-api.md,setup-amazon-bedrock.md,setup-claude-models-on-google-cloud-anthropic-managed.md,setup-claude-platform-on-aws.md,setup-console.md,setup-google-cloud-agent-platform.md}
 claude/platform.claude.com/docs/en/manage-claude/oauth-apps:{endpoints-and-parameters.md,linked-billing.md,overview.md}
 claude/platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing:{credential-for-each-customer.md,errors.md,link-and-bill-a-customer.md,link-button.md,manage-customers.md,set-up-your-app.md,test-and-publish.md,what-your-customers-see.md}
 claude/platform.claude.com/docs/en/manage-claude/opentelemetry:{api.md,sdk.md}
+claude/platform.claude.com/docs/en/manage-claude/user-profiles:{attribute-requests.md,how-user-profiles-work.md,manage-profiles.md,platforms.md}
 claude/platform.claude.com/docs/en/manage-claude/wif-providers:{aws.md,azure.md,gcp.md,github-actions.md,kubernetes.md,okta.md,spiffe.md}
 claude/platform.claude.com/docs/en/managed-agents:{agent-setup.md,budgets.md,choosing-an-environment.md,cloud-sandboxes-reference.md,define-outcomes.md,dreams.md,environments.md,event-deltas.md,events-and-streaming.md,files.md,github.md,mcp-connector.md,memory.md,migration.md,multiagent-orchestration.md,onboarding.md,overview.md,permission-policies.md,quickstart.md,reference.md,scheduled-deployments.md,secure-deployment-monitoring.md,secure-deployment-risks.md,secure-deployment.md,self-hosted-data-and-access.md,self-hosted-sandboxes-custom-tools.md,self-hosted-sandboxes-memory.md,self-hosted-sandboxes-operations.md,self-hosted-sandboxes-per-session.md,self-hosted-sandboxes-reference.md,self-hosted-sandboxes-security.md,self-hosted-sandboxes-workers.md,self-hosted-sandboxes.md,self-hosted.md,session-observability.md,session-operations.md,session-threads.md,sessions.md,skills.md,tools-web-restrictions.md,tools.md,vaults.md,webhooks.md,workflow-runs.md}
 claude/platform.claude.com/docs/en/managed-agents/self-hosted:{agent-identity.md,call-the-api.md,configuration-reference.md,configure.md,console.md,differences.md,inference-provider.md,kubernetes.md,quickstart.md,upgrade.md}
@@ -368,7 +383,6 @@ claude/platform.claude.com/docs/en/models/opus-4-7:{overview.md}
 claude/platform.claude.com/docs/en/models/opus-4-8:{overview.md}
 claude/platform.claude.com/docs/en/models/opus-5:{overview.md}
 claude/platform.claude.com/docs/en/models/opus-5-5:{migration-guide.md,overview.md,whats-new-opus-5-5.md}
-claude/platform.claude.com/docs/en/models/sonnet-4-5:{overview.md}
 claude/platform.claude.com/docs/en/models/sonnet-4-6:{overview.md}
 claude/platform.claude.com/docs/en/models/sonnet-5:{overview.md}
 claude/platform.claude.com/docs/en/models/sonnet-5-5:{migration-guide.md,overview.md,whats-new-sonnet-5-5.md}

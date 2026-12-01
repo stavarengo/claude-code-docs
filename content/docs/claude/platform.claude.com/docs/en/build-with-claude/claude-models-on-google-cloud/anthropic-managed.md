@@ -51,7 +51,7 @@ If you have an existing discount, contact your Anthropic or Google Cloud account
     4. Fill in the organization’s name, entity type, country, and intended use.
     5. Accept Anthropic’s Commercial Terms of Service and Usage Policy.
 
-    The contact address is used only for setup and service notices. For how people open the Claude Console after setup, see [Using the Claude Console](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli#using-the-claude-console).
+    Anthropic uses the contact address for setup and service notices. If you [enable HIPAA readiness](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli#hipaa-readiness), Anthropic also records this address with your acceptance of the Business Associate Agreement (BAA). For how people open the Claude Console after setup, see [Using the Claude Console](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli#using-the-claude-console).
   </Step>
 
   <Step title="Open the Claude Console">
@@ -177,8 +177,8 @@ Install the package that provides the client:
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.14.0")
-        implementation("com.anthropic:anthropic-java-google-cloud:3.14.0")
+        implementation("com.anthropic:anthropic-java:3.15.0")
+        implementation("com.anthropic:anthropic-java-google-cloud:3.15.0")
         ```
       </Tab>
 
@@ -187,12 +187,12 @@ Install the package that provides the client:
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.14.0</version>
+            <version>3.15.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-google-cloud</artifactId>
-            <version>3.14.0</version>
+            <version>3.15.0</version>
         </dependency>
         ```
       </Tab>
@@ -284,7 +284,6 @@ Claude Models on Google Cloud (Anthropic managed) uses the same model IDs as the
 | Claude Sonnet 5.5 | `claude-sonnet-5-5` |
 | Claude Sonnet 5 | `claude-sonnet-5` |
 | Claude Sonnet 4.6 | `claude-sonnet-4-6` |
-| Claude Sonnet 4.5 ([deprecated](https://platform.claude.com/docs/en/about-claude/model-deprecations?sdk_languages=cli)) | `claude-sonnet-4-5-20250929` |
 | Claude Haiku 5.5 | `claude-haiku-5-5` |
 | Claude Haiku 4.5 | `claude-haiku-4-5-20251001` |
 
@@ -393,7 +392,7 @@ The following sections list features that are available on Claude Models on Goog
 * **[Messages API features](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli#messages-api-features):** Model capabilities, tools, context management, files, and skills
 * **[Claude Managed Agents features](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli#claude-managed-agents):** Agents, sessions, sandboxes, and scheduled deployments
 * **[Claude Code](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli#claude-code):** Setup and feature availability
-* **[Administration and compliance](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli#administration-and-compliance):** Workspaces, user profiles, usage and cost reports, rate limits, the Compliance API setting and Activity Feed, encryption keys, and zero data retention
+* **[Administration and compliance](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli#administration-and-compliance):** Workspaces, user profiles, usage and cost reports, rate limits, the Compliance API setting and Activity Feed, encryption keys, zero data retention, and HIPAA readiness
 
 For features that aren’t supported, see the [Features not supported](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli#features-not-supported) section. If none of these sections lists a feature that you need, ask your Anthropic account representative whether it’s available.
 
@@ -525,6 +524,7 @@ The following are also available on Claude Models on Google Cloud (Anthropic man
 * [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed?sdk_languages=cli) through the API (see [Set up the Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api-access?sdk_languages=cli))
 * [Customer-managed encryption keys](https://platform.claude.com/docs/en/manage-claude/cmek?sdk_languages=cli) (CMEK), with Google Cloud KMS keys
 * [Zero data retention](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli#data-retention) (ZDR), on request
+* [HIPAA readiness](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli#hipaa-readiness)
 
 The workspace, usage, cost, and rate limit endpoints and the Activity Feed use the [base URL without the workspace](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli#making-requests). Of the three predefined [IAM roles](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli#iam-roles), only `roles/claude.admin` allows the usage and cost calls.
 
@@ -545,6 +545,29 @@ To use your own Google Cloud KMS key with the Anthropic organization that setup 
 1. Contact your Anthropic account representative to turn on CMEK for the organization. For details, see [Who can use CMEK](https://platform.claude.com/docs/en/manage-claude/cmek?sdk_languages=cli#availability).
 2. [Open the Claude Console](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli#using-the-claude-console).
 3. Follow [Set up CMEK with Google Cloud KMS](https://platform.claude.com/docs/en/manage-claude/cmek-google-cloud-kms?sdk_languages=cli) to create, add, verify, and attach the key. For the steps in the Claude Console, use that page’s **Claude Platform** tab.
+
+#### HIPAA readiness
+
+HIPAA readiness is available on Claude Models on Google Cloud (Anthropic managed). To enable it in the Claude Console, you need the following:
+
+* **Negotiated pricing:** Your organization needs active negotiated pricing with Anthropic. After your pricing takes effect, the **HIPAA compliance** card in the Claude Console can take a day or more to appear.
+* **An organization without ZDR:** If your organization has a zero data retention (ZDR) arrangement, set up a separate organization in another Google Cloud project. The separate organization also needs active negotiated pricing with Anthropic.
+* **The `roles/claude.admin` role:** [Open the Claude Console](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli#using-the-claude-console) with this role.
+
+If your organization doesn’t meet these requirements or the **HIPAA compliance** card still doesn’t appear, contact your Anthropic account representative or the [Anthropic sales team](https://claude.com/contact-sales).
+
+HIPAA readiness applies to your whole organization, and it doesn’t carry over from another Anthropic organization. Before you enable it, check the [feature eligibility table](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention?sdk_languages=cli#feature-eligibility) and [What HIPAA readiness does not cover](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention?sdk_languages=cli#what-hipaa-readiness-does-not-cover). For requirements, covered features, and what to confirm with your Anthropic account representative, see the [HIPAA Implementation Guide](https://trust.anthropic.com/resources).
+
+<Warning>
+  After you enable HIPAA readiness for your organization, the configuration is permanent. An administrator can’t disable it.
+</Warning>
+
+To accept Anthropic’s Business Associate Agreement (BAA), follow the steps in [Enable in the Console (standard BAA)](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention?sdk_languages=cli#enable-in-the-console-standard-baa).
+
+When you accept, Anthropic emails a record of your acceptance to the email address entered during [account setup](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli#set-up-your-account). Keep the following in mind:
+
+* **A copy for a second address:** Before you accept, you can enter one more address in the same domain as the account setup address. If the account setup address uses a public email provider, you can’t add a second address.
+* **Customer-managed encryption keys:** If any workspace has a [customer-managed encryption key](https://platform.claude.com/docs/en/manage-claude/cmek?sdk_languages=cli), Anthropic might not email the record. After you accept, download the BAA from the card instead.
 
 ### Access to beta features
 
@@ -569,6 +592,8 @@ Context window sizes on Claude Models on Google Cloud (Anthropic managed) are th
 ### Rate limits
 
 Anthropic manages rate limits for Claude Models on Google Cloud (Anthropic managed). For how rate limits are measured and reported, see [Rate limits](https://platform.claude.com/docs/en/api/rate-limits?sdk_languages=cli).
+
+Claude Models on Google Cloud (Anthropic managed) is also subject to [ramp limits](https://platform.claude.com/docs/en/api/rate-limits?sdk_languages=cli#ramp-limits), which cap how fast your Anthropic organization’s token usage on a model can grow.
 
 To see your organization’s rate limits, [open the Claude Console](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli#using-the-claude-console) and go to [Rate limits in the Claude Console](https://platform.claude.com/usage/limits) (`platform.claude.com/usage/limits`). The badge on that page shows **Custom tier** for every organization on Claude Models on Google Cloud (Anthropic managed), whatever its [usage tier](https://platform.claude.com/docs/en/api/rate-limits?sdk_languages=cli#about-rate-limits).
 
@@ -598,7 +623,7 @@ To request higher limits, use the form in the Claude Console:
 
 Anthropic Support reviews your request and replies to the contact email address. Your organization can send one request every 24 hours.
 
-If your organization has a Zero Data Retention (ZDR) arrangement or has [customer-managed encryption keys (CMEK) turned on](https://platform.claude.com/docs/en/manage-claude/cmek?sdk_languages=cli#availability), it can’t use the form. The page shows **Contact sales**, or the form shows an error when you send the request. Contact your Anthropic account representative or [contact sales](https://claude.com/contact-sales) instead.
+Your organization can’t use the form if it has HIPAA readiness enabled, a zero data retention (ZDR) arrangement, or [customer-managed encryption keys (CMEK) turned on](https://platform.claude.com/docs/en/manage-claude/cmek?sdk_languages=cli#availability). The page shows **Contact sales**, or the form shows an error when you send the request. Contact your Anthropic account representative or [contact sales](https://claude.com/contact-sales) instead.
 
 Any other organization can also contact its account representative or sales.
 

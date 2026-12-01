@@ -523,7 +523,7 @@ using System.ClientModel.Primitives;
 using OpenAI.Responses;
 #pragma warning disable OPENAI001
 
-string instructions = """
+        string instructions = """
 
 You will be tasked to fix an issue from an open-source repository.
 
@@ -1160,7 +1160,7 @@ using System.ClientModel.Primitives;
 using OpenAI.Responses;
 #pragma warning disable OPENAI001
 
-string instructions = """
+        string instructions = """
 You are a helpful customer service agent working for NewTelco, helping a user efficiently fulfill their request while adhering closely to provided guidelines.
 
 # Instructions
@@ -1639,7 +1639,7 @@ using System.ClientModel.Primitives;
 using OpenAI.Responses;
 #pragma warning disable OPENAI001
 
-string description = """
+        string description = """
 This is a custom utility that makes it more convenient to add, remove, move, or edit code files. `apply_patch` effectively allows you to execute a diff/patch against a file, but the format of the diff specification is unique to this task, so pay careful attention to these instructions. To use the `apply_patch` command, you should pass a message of the following structure as "input":
 
 %%bash
@@ -3254,7 +3254,7 @@ System.out.println(pseudoXml);
 using System.Text.Json;
 #pragma warning disable OPENAI001
 
-string searchReplaceDiff = """
+        string searchReplaceDiff = """
 
     path/to/file.py
 ```

@@ -8,7 +8,7 @@
 
 The security guidance plugin makes Claude review its own code changes for common vulnerabilities while it works and fix what it finds in the same session. The plugin catches issues such as injection, unsafe deserialization, and unsafe DOM APIs before the code reaches a pull request, reducing how much security review falls to human reviewers downstream.
 
-Once installed, the plugin runs automatically. There is nothing to invoke and no separate command to remember.
+Once installed, the plugin runs automatically.
 
 The plugin is the in-session companion to [Code Review](./code-review.md), which runs on pull requests. This plugin reduces what reaches the PR. Code Review catches what does. For how the plugin layers with on-demand review and CI scanning, or to scan code you already have rather than changes Claude is writing, see [How this fits with other security tools](#how-this-fits-with-other-security-tools).
 
@@ -29,7 +29,8 @@ In a terminal Claude Code session, install from the [official Anthropic marketpl
 
 `/plugin` opens an interactive panel in the terminal CLI. Outside the terminal, install another way:
 
-* **Claude desktop app, local or SSH session**: use the **Desktop app** tab under [Install a plugin](./plugins/install.md#install-a-plugin)
+* **Claude desktop app, local session**: use the **Desktop app** tab under [Install a plugin](./plugins/install.md#install-a-plugin)
+* **Claude desktop app, SSH session**: [install the plugin on the remote machine](./desktop.md#install-a-plugin-on-the-remote-machine), where the [prerequisites](#prerequisites) apply. Don't rely on a copy on your computer: the plugin's reviews are hooks, and Desktop [doesn't always send a plugin's hooks](./desktop.md#plugin-hooks-that-dont-run-in-an-ssh-session) to the remote machine. After the install, start a new session. To check that the plugin's reviews run there, see [Troubleshooting](#troubleshooting): the log that it names is on the remote machine.
 * **VS Code extension**: install from the [**Manage plugins** dialog](./vs-code.md#manage-plugins)
 * **Cloud sessions**: a cloud session doesn't load plugins from your user settings, as [What carries over from your setup](./cloud-environments.md#what-carries-over-from-your-setup) explains. For plugins your organization distributes through managed settings, see [Manage plugins for your organization](./plugins/org.md)
 

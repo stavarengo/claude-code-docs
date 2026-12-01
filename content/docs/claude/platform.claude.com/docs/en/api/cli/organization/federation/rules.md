@@ -1452,7 +1452,7 @@ Each code below is the value of `error.details.error_code` in the response body.
 ```bash
 ant organization:federation:rules:workspaces add \
   --federation-rule-id federation_rule_id \
-  --workspace-id wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ
+  --workspace-id wrkspc_01AbCdEfGhJkLmNpQrStUvWx
 ```
 
 ##### Response (200)

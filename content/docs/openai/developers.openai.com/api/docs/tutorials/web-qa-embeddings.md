@@ -1371,7 +1371,9 @@ def crawl(full_url)
       page_name = prefix + suffix
     end
     response.value
-    text = Nokogiri::HTML.parse(response.body).text
+    document = Nokogiri::HTML.parse(response.body)
+    document.css("script, style").remove
+    text = document.text
     File.write(File.join(directory, "#{page_name}.txt"), text)
     get_domain_hyperlinks(local_domain, url).each do |link|
       queue << link if seen.add?(link)
@@ -1487,7 +1489,7 @@ namespace OpenAI.Docs.Examples.TutorialCrawlWebsiteEmbeddings.RemoveNewlines;
 internal static class RemoveNewlinesSample
 {
 
-internal static void ShowExample()
+    internal static void ShowExample()
     {
         Console.WriteLine(RemoveNewlines("first\nsecond"));
     }
@@ -3254,7 +3256,7 @@ namespace OpenAI.Docs.Examples.TutorialCrawlWebsiteEmbeddings.LoadEmbeddings;
 internal static class LoadEmbeddingsSample
 {
 
-internal static double[] LoadEmbeddings()
+    internal static double[] LoadEmbeddings()
     {
         // Run the embedding producer first; this program never invents missing input.
         List<double[]> vectors = ReadColumn("processed/embeddings.csv", "embeddings")

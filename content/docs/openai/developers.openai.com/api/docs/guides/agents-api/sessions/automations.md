@@ -449,7 +449,7 @@ var invocations =
         .list(InvocationListParams.builder().automationId("auto_123").build());
 for (var invocation : invocations.autoPager()) {
   System.out.println(
-      invocation.id() + " " + invocation.status() + " " + invocation.sessionId());
+      invocation.id() + " " + invocation.status() + " " + invocation.sessionId().orElse(""));
 }
 ```
 
@@ -2296,7 +2296,7 @@ var invocations =
         .list(InvocationListParams.builder().automationId("auto_123").build());
 for (var invocation : invocations.autoPager()) {
   System.out.println(
-      invocation.id() + " " + invocation.status() + " " + invocation.sessionId());
+      invocation.id() + " " + invocation.status() + " " + invocation.sessionId().orElse(""));
 }
 ```
 
