@@ -881,6 +881,7 @@ System.out.println(compaction.output());
 ```
 
 ```ruby
+require "json"
 require "openai"
 
 client = OpenAI::Client.new
@@ -904,7 +905,7 @@ compaction = client.responses.compact(
   ]
 )
 
-puts(compaction.output)
+puts(JSON.generate(compaction.output))
 ```
 
 

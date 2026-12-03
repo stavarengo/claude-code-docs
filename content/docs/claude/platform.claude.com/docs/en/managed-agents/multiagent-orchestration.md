@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them.
+    note: Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -32,6 +32,9 @@ featureMetadata:
     - claude-opus-4-5-20251101
   supportedPlatforms:
     Claude API: beta
+    Amazon Bedrock:
+      availability: beta
+      note: On Amazon Bedrock, the agent's `multiagent` block takes only the `coordinator` type. The `multiagent_20261001` type and advisor models are not available.
     Claude Platform on AWS: beta
     Claude Models on Google Cloud (Anthropic managed): beta
 ---
@@ -528,7 +531,10 @@ Multiagent orchestration is in beta on every model.
 
 | Status | Cloud platforms |
 | ----- | ----- |
-| Beta | All supported platforms |
+| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws?sdk_languages=cli), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli) |
+| Beta<sup>1</sup> | [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock?sdk_languages=cli) |
+
+1. On Amazon Bedrock, the agent’s `multiagent` block takes only the `coordinator` type. The `multiagent_20261001` type and advisor models are not available.
 
 ### Required beta headers
 
@@ -545,7 +551,7 @@ Beta headers allow you to access experimental features and new model capabilitie
 | Item | Zero data retention | HIPAA |
 | ----- | ----- | ----- |
 | Status | Not eligible | Not eligible |
-| Details | Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access?sdk_languages=cli#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
+| Details | Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access?sdk_languages=cli#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
 
 Applicable endpoints:
 

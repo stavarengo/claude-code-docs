@@ -74,6 +74,10 @@ openai = OpenAI::Client.new(
 ```
 
 
+## Manage health alerts
+
+Use the [Health alerts guide](https://developers.openai.com/api/docs/guides/health-alerts#use-the-admin-api) to manage custom rules and retrieve details for the notifications identified by health alert webhooks. For endpoint details, see rule management for [organizations](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/health/subresources/alert_rules/methods/create) and [projects](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/projects/subresources/health/subresources/alert_rules/methods/create), and notification retrieval for [organizations](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/health/subresources/alerts/methods/retrieve) and [projects](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/projects/subresources/health/subresources/alerts/methods/retrieve). Organization-owned and project-owned health alert operations both require an organization Admin API key.
+
 ## Restrict model access for projects
 
 Use project model permissions to set an allowlist or deny list for a project. Set `mode` to `allow_list` to allow only the listed models, or set `mode` to `deny_list` to block the listed models while allowing other available models. Model IDs must be visible to the organization, including visible fine-tuned model snapshots.

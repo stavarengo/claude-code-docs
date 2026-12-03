@@ -4,6 +4,8 @@
 
 > Our most capable model for your hardest projects, from start to finish.
 
+**Latest** · State-of-the-art intelligence
+
 Model ID: `gpt-6.2-astra`
 
 GPT-6.2 Astra can build and revise software, use a computer, and work with documents.

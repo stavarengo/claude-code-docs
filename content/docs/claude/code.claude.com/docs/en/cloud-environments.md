@@ -33,7 +33,7 @@ If you don't have an environment yet, onboarding sets up the **Default** environ
 
 * **CLI flows such as `/web-setup`**: create **Default** for you
 * **Web onboarding on Pro, Max, and Ultra**: you get **Default** automatically
-* **Web onboarding on Team and Enterprise**: shows a **Create your first cloud environment** form unless an Owner has turned on [Quick setup](./claude-code-on-the-web.md#quick-setup-for-team-and-enterprise); keep the form's defaults and click **Create & finish** to get the same **Default** environment
+* **Web onboarding on Team and Enterprise**: in some organizations, claude.ai/code creates **Default** for you. If you see a **Create your first cloud environment** form instead, keep the form's defaults and click the **Create & finish** button to create the same **Default** environment
 
 **Default** carries no configuration of its own:
 
@@ -183,7 +183,7 @@ Shared environments appear in each member's [environment selector](#configure-yo
 An Owner makes an environment available to the organization in one of two ways:
 
 * **Create a shared environment**: use the **Cloud environments** page in [admin settings](https://claude.ai/admin-settings), which is also where Owners edit and archive shared environments. Each one has a name, a [network access level](#access-levels), [environment variables](#set-environment-variables) in `.env` format, and a [setup script](#setup-scripts).
-* **Share a personal environment**: open one of your own environments for editing in the environment selector, then share it from the **Who can use it** row. The environment keeps its ID, so sessions and scheduled tasks that already use it aren't affected, and every member can then see it and start sessions in it.
+* **Share a personal environment**: in the environment selector, open one of your own environments other than **Default** for editing, then share it from the **Who can use it** row. The environment keeps its ID, so sessions and scheduled tasks that already use it aren't affected, and every member can then see it and start sessions in it.
 
 Owners choose the organization's [default environment](#the-default-environment) separately, at [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code).
 
@@ -202,11 +202,13 @@ Each environment sets one network access level, which controls the outbound conn
 
 To change an environment's network access, [open it for editing](#configure-your-environment) and use the **Network access** selector in the dialog. A [shared environment](#organization-shared-environments) opens read-only there, so an Owner changes its network access from the **Cloud environments** page in [admin settings](https://claude.ai/admin-settings) instead. The control that opens the selector appears on the app surfaces listed under [The Default environment](#the-default-environment) and in the [cloud scheduled task editor](./routines.md#environments-and-network-access).
 
-When you change an Anthropic-hosted environment's network access, its existing sessions follow the new setting within about a minute, for requests that go through the session's [network allowlist](#access-levels). You don't need to start a new session.
-
 > [!NOTE]
 >
-> MCP connectors you enable on a session or scheduled task work without adding their hosts to **Allowed domains**, because connector traffic travels through Anthropic's servers rather than the session's network. This relies on the same Anthropic-bound channel noted under [Security and isolation](./claude-code-on-the-web.md#security-and-isolation). Turn off any connector you don't need to limit which tools Claude can reach.
+> In your own environments, the MCP connectors you enable work without adding their hosts to the **Allowed domains** field, because connector traffic travels through Anthropic's servers. Turn off any connector you don't need to limit which tools Claude can reach.
+>
+> In a [shared environment](#organization-shared-environments) set to **None**, or ever saved at **Limited** with the **Allow package managers** checkbox cleared, sessions can start without the connectors whose hosts aren't listed. To keep a connector that a member enables on a session or scheduled task, an Owner selects **Limited** and adds its server URL's host to the **Allowed domains** field. Sessions that start afterward get the connector.
+
+When you change an Anthropic-hosted environment's network access, existing sessions follow the new setting within about a minute for requests that commands such as `curl` send through the [agent proxy](#add-network-secrets). If a request is still blocked after that, start a new session.
 
 ### Access levels
 
@@ -221,7 +223,7 @@ The **Network access** field in the [environment dialog](#configure-your-environ
 Whichever level you pick, sessions can still reach these, because each one takes a path that doesn't go through the session's network allowlist:
 
 * GitHub, through its [separate proxy](#github-proxy)
-* [MCP connectors](#network-access) you enable, whose traffic travels through Anthropic's servers
+* [MCP connectors](#network-access) you enable in your own environments, through Anthropic's servers
 * The hosts you listed on the environment's [network secrets](#add-network-secrets), except the [hosts that never get the secret](#requests-that-never-get-the-credential)
 * The Anthropic API, for Claude Code's own requests, even at **None**, as noted under [Security and isolation](./claude-code-on-the-web.md#security-and-isolation)
 
@@ -240,7 +242,7 @@ api.example.com
 registry.example.com
 ```
 
-While **Allow package managers** is checked, sessions in this environment reach the [default allowlist](#default-allowed-domains) as well as the domains you list. Clear the checkbox to leave the default allowlist out. [GitHub traffic](#github-proxy), [MCP connector traffic](#network-access), and requests to the hosts of the environment's [network secrets](#add-network-secrets), other than the [hosts that never get the secret](#requests-that-never-get-the-credential), don't go through this allowlist.
+While the **Allow package managers** checkbox is checked, sessions in this environment reach the [default allowlist](#default-allowed-domains) as well as the domains you list. Clear the checkbox to exclude the default allowlist. In a shared environment, clearing it [can also drop connectors](#network-access). Checking it again may not bring them back. See [Access levels](#access-levels) for the traffic that doesn't go through this allowlist.
 
 If your organization uses [artifacts](./artifacts.md#availability), you don't need `*.frame.claudeusercontent.com` in the list for sessions to read them. When the list leaves that host out, Claude Code reads artifact content through the session's connection to Anthropic instead. Keep the host in an allowlist in two situations:
 
@@ -284,7 +286,7 @@ In Anthropic-hosted environments, each session gets a fresh virtual machine (VM)
 >
 > [PR Steward](./pr-steward-pull-requests.md#save-pr-steward-instructions-for-everyone-in-a-repository) sessions and [Approvals classifier runs](./approvals-classifiers.md#what-a-classifier-run-can-read-and-change) load less of it too.
 
-Cloud sessions start from a fresh clone of your repository. Anything you commit to the repo is available. Anything you've installed or configured only on your own machine isn't available in the session. Your organization's policy arrives separately through [server-managed settings](./server-managed-settings.md).
+Cloud sessions start from a fresh clone of your repository. Your organization's policy arrives separately through [server-managed settings](./server-managed-settings.md).
 
 | | Available in cloud sessions | Why |
 | :- | :- | :- |
@@ -369,7 +371,7 @@ GitHub's [`gh` CLI](https://cli.github.com) is pre-installed. If you need a GitH
 
 Each cloud session has a transcript URL on claude.ai, and the session can read its own ID from the `CLAUDE_CODE_REMOTE_SESSION_ID` environment variable. Use this to put a traceable link in PR bodies, commit messages, Slack posts, or generated reports so a reviewer can open the run that produced them.
 
-Commits that Claude creates in a cloud session include a `Claude-Session: <url>` git trailer, and PR bodies include the session URL on its own line. To omit the trailer and the PR-body link, set [`attribution.sessionUrl`](https://code.claude.com/docs/en/settings-reference#attribution-sessionurl) to `false`.
+Claude Code instructs Claude to add a `Claude-Session: <url>` git trailer to commits in a cloud session. To turn off that trailer instruction, set [`attribution.sessionUrl`](https://code.claude.com/docs/en/settings-reference#attribution-sessionurl) to `false` in a [settings file the session reads](./settings.md#settings-in-cloud-sessions).
 
 To include the session link in something other than a commit or PR, such as a Slack message Claude posts or a report file it writes, have Claude run the following command and use its output. The command converts the `cse_` prefix in the environment variable's value to the `session_` prefix that the transcript URL expects:
 

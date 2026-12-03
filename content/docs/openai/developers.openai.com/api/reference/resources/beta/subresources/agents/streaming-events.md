@@ -947,7 +947,7 @@ Schema name: `SessionEventAgentSessionCreated`
 
       - `async: boolean`
 
-        Whether context is compacted in the background. Defaults to false.
+        Always false. Context compaction is blocking.
 
     - `experimental: optional object { time_awareness }`
 
@@ -1507,7 +1507,7 @@ Schema name: `SessionEventAgentSessionCreated`
 
     - `consumed: integer or null`
 
-      Best-effort recorded spend floored to whole USD cents, or null when unavailable.
+      Best-effort recorded spend for the session, including its subagents, floored to whole USD cents. Null when unavailable.
 
       `minimum: 0`
 
@@ -1543,7 +1543,7 @@ Schema name: `SessionEventAgentSessionCreated`
 
   - `usage: TokenUsage or null`
 
-    Best-effort token usage for the session, or null if unknown. Recorded usage may change.
+    Best-effort token usage for the session, including its subagents, or null if unknown. Recorded usage may change.
 
     - `input_tokens: integer`
 
@@ -1957,7 +1957,7 @@ Schema name: `SessionEventAgentSessionTurnCreated`
 
   - `usage: TokenUsage or null`
 
-    Best-effort token usage for the turn, or null if unknown. Recorded usage may change.
+    Best-effort token usage for the turn, or null if unknown. A root turn includes usage from subagent turns attributed to it. A subagent turn reports its own usage. Recorded usage may change.
 
     - `input_tokens: integer`
 
@@ -2288,7 +2288,7 @@ Schema name: `SessionEventAgentSessionTurnInProgress`
 
   - `usage: TokenUsage or null`
 
-    Best-effort token usage for the turn, or null if unknown. Recorded usage may change.
+    Best-effort token usage for the turn, or null if unknown. A root turn includes usage from subagent turns attributed to it. A subagent turn reports its own usage. Recorded usage may change.
 
     - `input_tokens: integer`
 
@@ -2619,7 +2619,7 @@ Schema name: `SessionEventAgentSessionTurnCompleted`
 
   - `usage: TokenUsage or null`
 
-    Best-effort token usage for the turn, or null if unknown. Recorded usage may change.
+    Best-effort token usage for the turn, or null if unknown. A root turn includes usage from subagent turns attributed to it. A subagent turn reports its own usage. Recorded usage may change.
 
     - `input_tokens: integer`
 
@@ -2965,7 +2965,7 @@ Schema name: `SessionEventAgentSessionTurnFailed`
 
   - `usage: TokenUsage or null`
 
-    Best-effort token usage for the turn, or null if unknown. Recorded usage may change.
+    Best-effort token usage for the turn, or null if unknown. A root turn includes usage from subagent turns attributed to it. A subagent turn reports its own usage. Recorded usage may change.
 
     - `input_tokens: integer`
 
@@ -3311,7 +3311,7 @@ Schema name: `SessionEventAgentSessionTurnCancelled`
 
   - `usage: TokenUsage or null`
 
-    Best-effort token usage for the turn, or null if unknown. Recorded usage may change.
+    Best-effort token usage for the turn, or null if unknown. A root turn includes usage from subagent turns attributed to it. A subagent turn reports its own usage. Recorded usage may change.
 
     - `input_tokens: integer`
 
@@ -4960,7 +4960,7 @@ Schema name: `SessionEventAgentSessionIdle`
 
       - `async: boolean`
 
-        Whether context is compacted in the background. Defaults to false.
+        Always false. Context compaction is blocking.
 
     - `experimental: optional object { time_awareness }`
 
@@ -5520,7 +5520,7 @@ Schema name: `SessionEventAgentSessionIdle`
 
     - `consumed: integer or null`
 
-      Best-effort recorded spend floored to whole USD cents, or null when unavailable.
+      Best-effort recorded spend for the session, including its subagents, floored to whole USD cents. Null when unavailable.
 
       `minimum: 0`
 
@@ -5556,7 +5556,7 @@ Schema name: `SessionEventAgentSessionIdle`
 
   - `usage: TokenUsage or null`
 
-    Best-effort token usage for the session, or null if unknown. Recorded usage may change.
+    Best-effort token usage for the session, including its subagents, or null if unknown. Recorded usage may change.
 
     - `input_tokens: integer`
 
@@ -6158,7 +6158,7 @@ Schema name: `SessionEventAgentSessionBudgetReached`
 
       - `async: boolean`
 
-        Whether context is compacted in the background. Defaults to false.
+        Always false. Context compaction is blocking.
 
     - `experimental: optional object { time_awareness }`
 
@@ -6718,7 +6718,7 @@ Schema name: `SessionEventAgentSessionBudgetReached`
 
     - `consumed: integer or null`
 
-      Best-effort recorded spend floored to whole USD cents, or null when unavailable.
+      Best-effort recorded spend for the session, including its subagents, floored to whole USD cents. Null when unavailable.
 
       `minimum: 0`
 
@@ -6754,7 +6754,7 @@ Schema name: `SessionEventAgentSessionBudgetReached`
 
   - `usage: TokenUsage or null`
 
-    Best-effort token usage for the session, or null if unknown. Recorded usage may change.
+    Best-effort token usage for the session, including its subagents, or null if unknown. Recorded usage may change.
 
     - `input_tokens: integer`
 
@@ -7356,7 +7356,7 @@ Schema name: `SessionEventAgentSessionInProgress`
 
       - `async: boolean`
 
-        Whether context is compacted in the background. Defaults to false.
+        Always false. Context compaction is blocking.
 
     - `experimental: optional object { time_awareness }`
 
@@ -7916,7 +7916,7 @@ Schema name: `SessionEventAgentSessionInProgress`
 
     - `consumed: integer or null`
 
-      Best-effort recorded spend floored to whole USD cents, or null when unavailable.
+      Best-effort recorded spend for the session, including its subagents, floored to whole USD cents. Null when unavailable.
 
       `minimum: 0`
 
@@ -7952,7 +7952,7 @@ Schema name: `SessionEventAgentSessionInProgress`
 
   - `usage: TokenUsage or null`
 
-    Best-effort token usage for the session, or null if unknown. Recorded usage may change.
+    Best-effort token usage for the session, including its subagents, or null if unknown. Recorded usage may change.
 
     - `input_tokens: integer`
 
@@ -8554,7 +8554,7 @@ Schema name: `SessionEventAgentSessionRequiresAction`
 
       - `async: boolean`
 
-        Whether context is compacted in the background. Defaults to false.
+        Always false. Context compaction is blocking.
 
     - `experimental: optional object { time_awareness }`
 
@@ -9114,7 +9114,7 @@ Schema name: `SessionEventAgentSessionRequiresAction`
 
     - `consumed: integer or null`
 
-      Best-effort recorded spend floored to whole USD cents, or null when unavailable.
+      Best-effort recorded spend for the session, including its subagents, floored to whole USD cents. Null when unavailable.
 
       `minimum: 0`
 
@@ -9150,7 +9150,7 @@ Schema name: `SessionEventAgentSessionRequiresAction`
 
   - `usage: TokenUsage or null`
 
-    Best-effort token usage for the session, or null if unknown. Recorded usage may change.
+    Best-effort token usage for the session, including its subagents, or null if unknown. Recorded usage may change.
 
     - `input_tokens: integer`
 
@@ -9752,7 +9752,7 @@ Schema name: `SessionEventAgentSessionFailed`
 
       - `async: boolean`
 
-        Whether context is compacted in the background. Defaults to false.
+        Always false. Context compaction is blocking.
 
     - `experimental: optional object { time_awareness }`
 
@@ -10312,7 +10312,7 @@ Schema name: `SessionEventAgentSessionFailed`
 
     - `consumed: integer or null`
 
-      Best-effort recorded spend floored to whole USD cents, or null when unavailable.
+      Best-effort recorded spend for the session, including its subagents, floored to whole USD cents. Null when unavailable.
 
       `minimum: 0`
 
@@ -10348,7 +10348,7 @@ Schema name: `SessionEventAgentSessionFailed`
 
   - `usage: TokenUsage or null`
 
-    Best-effort token usage for the session, or null if unknown. Recorded usage may change.
+    Best-effort token usage for the session, including its subagents, or null if unknown. Recorded usage may change.
 
     - `input_tokens: integer`
 
@@ -11180,6 +11180,48 @@ Schema name: `SessionEventAgentSessionSubagentCreated`
 
       The subagent is closed.
 
+  - `usage: optional TokenUsage or null`
+
+    Best-effort token usage across this subagent's own turns, including turns after a resume. On list and retrieve, null means a subtotal is unavailable. Nested subagents have their own subtotals. Session usage already includes these tokens.
+
+    - `input_tokens: integer`
+
+      The number of input tokens used by the agent.
+
+      `format: int64`
+
+    - `input_tokens_details: object { cached_tokens }`
+
+      A breakdown of the agent's input token usage.
+
+      - `cached_tokens: integer`
+
+        The number of input tokens retrieved from the prompt cache.
+
+        `format: int64`
+
+    - `output_tokens: integer`
+
+      The number of output tokens generated by the agent.
+
+      `format: int64`
+
+    - `output_tokens_details: object { reasoning_tokens }`
+
+      A breakdown of the agent's output token usage.
+
+      - `reasoning_tokens: integer`
+
+        The number of output tokens used for reasoning.
+
+        `format: int64`
+
+    - `total_tokens: integer`
+
+      The total number of input and output tokens used by the agent.
+
+      `format: int64`
+
 - `type: "agent.session.subagent.created" (default: "agent.session.subagent.created")`
 
   The type of the object. Always `agent.session.subagent.created`.
@@ -11199,6 +11241,17 @@ Schema name: `SessionEventAgentSessionSubagentCreated`
   "type": "agent.session.subagent.created",
   "event_id": "event_id",
   "subagent": {
+    "usage": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+        "cached_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 0
+    },
     "id": "id",
     "object": "agent.session.subagent",
     "session_id": "session_id",
@@ -11330,6 +11383,48 @@ Schema name: `SessionEventAgentSessionSubagentActive`
 
       The subagent is closed.
 
+  - `usage: optional TokenUsage or null`
+
+    Best-effort token usage across this subagent's own turns, including turns after a resume. On list and retrieve, null means a subtotal is unavailable. Nested subagents have their own subtotals. Session usage already includes these tokens.
+
+    - `input_tokens: integer`
+
+      The number of input tokens used by the agent.
+
+      `format: int64`
+
+    - `input_tokens_details: object { cached_tokens }`
+
+      A breakdown of the agent's input token usage.
+
+      - `cached_tokens: integer`
+
+        The number of input tokens retrieved from the prompt cache.
+
+        `format: int64`
+
+    - `output_tokens: integer`
+
+      The number of output tokens generated by the agent.
+
+      `format: int64`
+
+    - `output_tokens_details: object { reasoning_tokens }`
+
+      A breakdown of the agent's output token usage.
+
+      - `reasoning_tokens: integer`
+
+        The number of output tokens used for reasoning.
+
+        `format: int64`
+
+    - `total_tokens: integer`
+
+      The total number of input and output tokens used by the agent.
+
+      `format: int64`
+
 - `type: "agent.session.subagent.active" (default: "agent.session.subagent.active")`
 
   The type of the object. Always `agent.session.subagent.active`.
@@ -11349,6 +11444,17 @@ Schema name: `SessionEventAgentSessionSubagentActive`
   "type": "agent.session.subagent.active",
   "event_id": "event_id",
   "subagent": {
+    "usage": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+        "cached_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 0
+    },
     "id": "id",
     "object": "agent.session.subagent",
     "session_id": "session_id",
@@ -11480,6 +11586,48 @@ Schema name: `SessionEventAgentSessionSubagentClosed`
 
       The subagent is closed.
 
+  - `usage: optional TokenUsage or null`
+
+    Best-effort token usage across this subagent's own turns, including turns after a resume. On list and retrieve, null means a subtotal is unavailable. Nested subagents have their own subtotals. Session usage already includes these tokens.
+
+    - `input_tokens: integer`
+
+      The number of input tokens used by the agent.
+
+      `format: int64`
+
+    - `input_tokens_details: object { cached_tokens }`
+
+      A breakdown of the agent's input token usage.
+
+      - `cached_tokens: integer`
+
+        The number of input tokens retrieved from the prompt cache.
+
+        `format: int64`
+
+    - `output_tokens: integer`
+
+      The number of output tokens generated by the agent.
+
+      `format: int64`
+
+    - `output_tokens_details: object { reasoning_tokens }`
+
+      A breakdown of the agent's output token usage.
+
+      - `reasoning_tokens: integer`
+
+        The number of output tokens used for reasoning.
+
+        `format: int64`
+
+    - `total_tokens: integer`
+
+      The total number of input and output tokens used by the agent.
+
+      `format: int64`
+
 - `type: "agent.session.subagent.closed" (default: "agent.session.subagent.closed")`
 
   The type of the object. Always `agent.session.subagent.closed`.
@@ -11499,6 +11647,17 @@ Schema name: `SessionEventAgentSessionSubagentClosed`
   "type": "agent.session.subagent.closed",
   "event_id": "event_id",
   "subagent": {
+    "usage": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+        "cached_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 0
+    },
     "id": "id",
     "object": "agent.session.subagent",
     "session_id": "session_id",

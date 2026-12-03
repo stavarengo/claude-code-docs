@@ -167,7 +167,7 @@ Remix the server example on Replit to test live.
 
 
 
-The examples below implement both the `search` and `fetch` tools. The Python example uses FastMCP. The Java example uses `com.openai:openai-java:4.105.0`, `io.modelcontextprotocol.sdk:mcp-core:1.1.5`, `io.modelcontextprotocol.sdk:mcp-json-jackson2:1.1.5`, and `org.eclipse.jetty.ee10:jetty-ee10-servlet:12.0.41`. Put the Java setup inside the `main` method of a server class, set `OPENAI_API_KEY`, and replace `vs_123` with your vector store ID. The Java server exposes its SSE endpoint at `/sse`.
+The examples below implement both the `search` and `fetch` tools. The Python example uses FastMCP. The Java example uses `com.openai:openai-java:4.116.0`, `io.modelcontextprotocol.sdk:mcp-core:1.1.5`, `io.modelcontextprotocol.sdk:mcp-json-jackson2:1.1.5`, and `org.eclipse.jetty.ee10:jetty-ee10-servlet:12.0.41`. Put the Java setup inside the `main` method of a server class, set `OPENAI_API_KEY`, and replace `vs_123` with your vector store ID. The Java server exposes its SSE endpoint at `/sse`.
 
 
 

@@ -2,9 +2,13 @@
 
 > For the complete documentation index, see [llms.txt](/llms.txt). Markdown versions of documentation pages are available by appending `.md` to the page URL.
 
-> Our premier model for natural, expressive voice conversations with smooth interruption handling.
+> Full-duplex voice model for natural conversations with smooth interruption handling.
 
 Model ID: `gpt-live-1`
+
+Status: Deprecated
+
+This model shuts down on June 1, 2027. Migrate to [GPT-Live-1.1](/api/docs/models/gpt-live-1.1) before then.
 
 GPT-Live-1 is a full-duplex voice model for real-time conversations. It can listen and speak at the same time, and delegate reasoning and tool use to a backend agent.
 
@@ -69,9 +73,9 @@ Voice sessions are billed per second. Backend model and tool usage is billed sep
 
 ## Snapshots
 
-Use `gpt-live-1` in your API requests.
+For new sessions, use `gpt-live-1.1`.
 
-- `gpt-live-1`
+- `gpt-live-1` — Deprecated
 
 ## Rate limits
 

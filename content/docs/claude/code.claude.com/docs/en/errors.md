@@ -76,6 +76,7 @@ Match the message you see to a section below.
 | `This organization has been disabled` | [Authentication](#this-organization-has-been-disabled) |
 | `Your organization has disabled API key authentication` | [Authentication](#your-organization-has-disabled-api-key-authentication) |
 | `Your organization has disabled Claude subscription access` | [Authentication](#your-organization-has-disabled-claude-subscription-access) |
+| `Claude Code can't use your Claude subscription, usually because a payment is past due` | Follow the fix in the message. |
 | `Scheduled tasks are off for your organization` | [Authentication](#routines-are-disabled-by-your-organizations-policy) |
 | `Routines are off for your organization` | [Authentication](#routines-are-disabled-by-your-organizations-policy) |
 | `Remote Control is only available when using Claude via api.anthropic.com` | [Authentication](#remote-control-requires-the-anthropic-api) |
@@ -98,7 +99,7 @@ Match the message you see to a section below.
 | `Session failed: program not found:` | [Troubleshoot Remote Control](./remote-control.md#program-file-is-gone) |
 | `Session failed: spawn error:` followed by an `ENOENT` message | [Troubleshoot Remote Control](./remote-control.md#program-file-is-gone) |
 | `Remote Control disconnected:` followed by a reason that mentions a `share link` | [Remote Control](./remote-control.md#what-connected-devices-see) |
-| `OAuth token revoked` / `OAuth token has expired` | [Authentication](#oauth-token-revoked-or-expired) |
+| `OAuth token revoked` / `API Error: 401 OAuth` followed by `token has expired` | [Authentication](#oauth-token-revoked-or-expired) |
 | `Failed to authenticate: OAuth token revoked` | [Authentication](#oauth-token-revoked-or-expired) |
 | `Your account does not have access to Claude. Please login again or contact your administrator.` | [Authentication](#oauth-token-revoked-or-expired) |
 | `API Error: 401 Invalid authentication credentials` | [Authentication](#api-error-401-invalid-authentication-credentials) |
@@ -148,6 +149,7 @@ Match the message you see to a section below.
 | `Couldn't read the stored credentials for MCP server "<name>", so the request didn't run` | [Authentication](#couldnt-read-the-stored-credentials-for-mcp-server) |
 | `A request to MCP server "<name>" was sent without your stored credentials` | [Authentication](#couldnt-read-the-stored-credentials-for-mcp-server) |
 | `This server's URL is missing or not a valid URL, so sign-in can't start` | [Authentication](#mcp-server-url-is-missing-or-not-a-valid-url) |
+| `This service doesn't accept sign-ins from Claude Code` / `Incompatible auth server: does not support dynamic client registration` | [Use pre-configured OAuth credentials](./mcp.md#use-pre-configured-oauth-credentials) |
 | `Issuer mismatch in authorization response (RFC 9207)` | [Authentication](#issuer-mismatch-in-authorization-response) |
 | `Stopped an OAuth request` | [Authentication](#stopped-an-oauth-request) |
 | `Refusing to send credentials to non-https token endpoint` / `<short-name> from the MCP SDK for <server-url>` | [Authentication](#refusing-to-send-credentials-to-non-https-token-endpoint) |
@@ -241,6 +243,7 @@ Match the message you see to a section below.
 | `API Error: 400 orphaned tool_result in conversation history` | [Request errors](#tool-use-or-thinking-block-mismatch) |
 | `API Error: 400 duplicate tool_use ID in conversation history` | [Request errors](#tool-use-or-thinking-block-mismatch) |
 | `Invalid data in redacted_thinking block` | [Request errors](#invalid-data-in-redacted-thinking-block) |
+| `If other sessions work and this one keeps failing, start a new session` | [Retry unchanged, then without earlier thinking](./llm-gateway-protocol.md#retry-unchanged-then-without-earlier-thinking), on the LLM gateway protocol page |
 | `[Unsupported tool content removed]` | [Request errors](#unsupported-tool-content-removed) |
 | `role 'system' must precede an 'assistant' message` | [Request errors](#role-system-must-precede-an-assistant-message) |
 | `Invalid encrypted_content in search_result block` / `Invalid encrypted_index in text block` / `Failed to decrypt web search result content` | [Request errors](#invalid-encrypted-content-in-search-result-block) |
@@ -401,6 +404,7 @@ Match the message you see to a section below.
 | `Skipping connection (recent failure cached; retries automatically in 15 min, or edit the plugin config to retry now)` | [Plugin errors](#skipping-connection-recent-failure-cached) |
 | `is not added on this machine, so your organization's marketplace policy keeps its plugins off` | [Add a marketplace](./plugins/install.md#add-a-marketplace) |
 | `A mod's http.fetch hook stopped this request` | [Turn mods on or off](./plugins/mods/overview.md#turn-mods-on-or-off) |
+| `Subagent spawn denied by a plugin` / `Workflow agent spawn denied by a plugin` | [Turn mods on or off](./plugins/mods/overview.md#turn-mods-on-or-off) |
 | `hook was skipped. "<mod>" runs first and sent the event on past it.` | If you listed the quoted mod in [`prependPlugins`](https://code.claude.com/docs/en/settings-reference#prependplugins) in your user settings, change that mod. Otherwise, ask your administrator. |
 | `<file>: changed while it was read` | If `claude plugin validate` printed this, rerun it. Otherwise, restart the session. |
 | `installed mods are off for now` | [Check whether mods can load](./plugins/mods/troubleshoot.md#check-whether-mods-can-load) |
@@ -461,7 +465,9 @@ Match the message you see to a section below.
 | `The sandbox could not create <dir>, a folder it must protect from the command, because the temp disk is full` | Free space on the temp disk or repair it, then have Claude run the command again. |
 | `Your disk quota is full on the filesystem with Claude Code's temp directory <dir> (EDQUOT)` / `The filesystem with Claude Code's temp directory <dir>, or your disk quota on it, is full (ENOSPC)` | [Tool errors](#disk-quota-or-temp-filesystem-is-full) |
 | `Command output was lost: the temp filesystem at <dir> is full` / `is out of inodes` | [Tool errors](#disk-quota-or-temp-filesystem-is-full) |
-| `File is not valid UTF-8. It may use a legacy encoding such as Windows-1252, Shift-JIS or GBK, or be binary` | [Tool errors](#file-is-not-valid-utf-8) |
+| `File is not valid UTF-8` | [Tool errors](#file-is-not-valid-utf-8) |
+| `File has NUL bytes in its first 8 KB` / `File is UTF-16 big-endian (it starts FE FF), which these tools cannot write` | Ask Claude to make the change with a shell command that keeps the file's encoding. |
+| `File starts with the UTF-16LE byte-order mark (FF FE) but has an odd number of bytes` | Ask Claude to fix the file's length with a shell command. |
 | `git is not installed on this Mac. To install it, run xcode-select --install, then try again.` | [Tool errors](#git-is-not-installed-on-this-mac) |
 | `Refusing to apply edits to <path>: a hook is configured for file edits in this session` | [Tool errors](#a-hook-is-configured-for-file-edits) |
 | `no longer leads where it did` / `Could not confirm that working directory "<cwd>" is the directory that this command was permission-checked in` | Ask Claude to try again. |
@@ -559,6 +565,7 @@ Match the message you see to a section below.
 | `Your Claude session has expired. Sign in again to continue (claude auth login).` | [Configuration warnings](#couldnt-load-your-organizations-settings) |
 | `Managed settings were not approved; exiting without applying them.` | [Configuration warnings](#managed-settings-were-not-approved) |
 | `Your organization's managed settings need your approval, which couldn't be asked for here.` | [Configuration warnings](#managed-settings-need-your-approval) |
+| `Your organization may apply global configuration to Claude Code` | [Security approval dialogs](./server-managed-settings.md#security-approval-dialogs) |
 | `Claude Code can't start: your organization's managed settings block the default model` / `Claude Code can't start: your organization allows only the models listed in "availableModels"` | [Configuration warnings](#managed-settings-block-the-default-model) |
 | `Your organization's managed settings allow Claude Code to use: <providers>` | [Configuration warnings](#managed-settings-dont-allow-this-api-provider) |
 | `Your organization's managed settings allow Claude Code to use no API provider at all` | [Configuration warnings](#managed-settings-dont-allow-this-api-provider) |
@@ -586,7 +593,6 @@ Match the message you see to a section below.
 | `Denying Bash also turns off the PowerShell tool, so Claude has neither` | [Configuration warnings](#denying-bash-also-turns-off-the-powershell-tool) |
 | `CLAUDE_CODE_DISABLE_1M_CONTEXT is set, but the 200K limit isn't enforced` | [Configuration warnings](#the-200k-limit-isnt-enforced) |
 | `CLAUDE_CODE_AUTO_COMPACT_WINDOW="<value>" reads as <N> tokens, so Claude Code treats it as the 100k minimum` | [Values and warnings for `CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/en/model-config#claude_code_auto_compact_window-values) |
-| `CLAUDE_CODE_AUTO_COMPACT_WINDOW="<value>" is too large, so Claude Code treats it as the 1M maximum` | [Values and warnings for `CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/en/model-config#claude_code_auto_compact_window-values) |
 | `CLAUDE_CODE_AUTO_COMPACT_WINDOW="<value>" isn't a usable size, so Claude Code ignores it` | [Values and warnings for `CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/en/model-config#claude_code_auto_compact_window-values) |
 | `Model "<model>" isn't recognized · context assumed to be <N> tokens` / `Claude Code doesn't recognize the model "<model>", so it assumes a context window of <N> tokens` | [Correct the window for a gateway or custom model ID](./model-config.md#correct-the-window-for-a-gateway-or-custom-model-id) |
 | `Model "<model>" isn't recognized · did you mean "<suggestion>"?` / `Claude Code doesn't recognize the model "<model>". Did you mean "<suggestion>"?` | [Fix a mistyped model name](./model-config.md#fix-a-mistyped-model-name) |
@@ -815,7 +821,9 @@ In four cases, Claude Code handles the failure without showing this notice right
 
 * Earlier in the response, Claude Code either retries the failure or ends the turn with a different error. See [Automatic retries](#automatic-retries).
 * When a server error, dropped connection, or stall happens after Claude has finished the response, Claude Code keeps the complete response and ends the turn normally. Before v2.1.222, Claude Code showed this notice when the connection dropped or stalled after the response finished, and reported the turn as an error.
-* In a [non-interactive session](./headless.md), such as a `-p` run, an [Agent SDK](./agent-sdk/overview.md) run, or a [cloud session](./claude-code-on-the-web.md), you don't have to send `continue` yourself when the cut-off response is in the main conversation and contains text but no tool calls: Claude Code keeps the partial output and prompts Claude to continue from where it stopped, up to three times in a row. You see this notice for such a response only once Claude Code has used up those continuations. Before v2.1.246, Claude Code ended a non-interactive turn with this notice on the first cut-off.
+* In a [non-interactive session](./headless.md), when a cut-off response in the main conversation contains text but no tool calls, the turn continues from the partial output. You see this notice for such a response only once Claude Code has used up those continuations.
+
+  Non-interactive sessions include `-p` runs, [Agent SDK](./agent-sdk/overview.md) runs, and [cloud sessions](./claude-code-on-the-web.md). Before v2.1.246, Claude Code ended a non-interactive turn with this notice on the first cut-off.
 * In a [subagent](./sub-agents.md#api-errors-in-subagents), whether the session is interactive or not: when its cut-off response contains text but no tool calls, Claude Code prompts the subagent to continue. The notice becomes the subagent's last message only once those continuations are used up. Before v2.1.257, a subagent showed this notice on the first cut-off.
 
 **What to do:**
@@ -1018,7 +1026,7 @@ Before a window runs out, Claude Code can warn you that you've used most of it, 
 
 ### Usage credits required for 1M context
 
-The selected model uses the 1M-token extended context window, and your plan only includes it through usage credits.
+Your request needs the 1M-token extended context window, and your plan only includes it through usage credits.
 
 ```text theme={null}
 API Error: Usage credits required for 1M context · run /usage-credits to turn them on (they take effect after you restart Claude Code), or /model to switch to standard context
@@ -1028,9 +1036,9 @@ In a session the Claude Desktop app runs, the hint names no commands: it points 
 
 This is an entitlement check, not a quota exhaustion. It fires even when your session and weekly allowances have capacity remaining. See [Extended context](./model-config.md#extended-context) for which plans include 1M context directly and which require usage credits.
 
-When this error appears mid-conversation because the context grew past 200K tokens, Claude Code automatically compacts the conversation back under the standard context limit and keeps the session at that limit afterward, so no action is needed. On versions before v2.1.172, the error repeated on every subsequent request including `/compact`; run `/clear` on those versions to recover. The steps below apply when you explicitly selected a `[1m]` model.
-
 **What to do:**
+
+The steps below apply when you explicitly selected a `[1m]` model.
 
 * Run `/model` and select the variant without the `[1m]` suffix to fall back to the standard context window
 * Where the message names `/usage-credits`, run it to turn on metered billing for the 1M variant on Pro, Max, and Ultra, or to request usage credits from your admin on Team and Enterprise. Once usage credits are on, restart Claude Code or start a new session, whichever the message says. Until then, the session stays at the standard context limit.
@@ -1038,6 +1046,8 @@ When this error appears mid-conversation because the context grew past 200K toke
 * To remove 1M variants from the model picker entirely, set [`CLAUDE_CODE_DISABLE_1M_CONTEXT=1`](https://code.claude.com/docs/en/env-vars)
 
 Before v2.1.268, the message ended with `run /usage-credits to turn them on, or /model to switch to standard context` and didn't mention restarting.
+
+On versions before v2.1.172, the error repeated on every subsequent request including `/compact`; run `/clear` on those versions to recover.
 
 ### The prompt to confirm went unanswered
 
@@ -1051,16 +1061,12 @@ Claude stopped here because Fable 5.1 now requires usage credits.
 
 The messages name the session's Fable model, so on Fable 5.2 you see text such as `continuing on Fable 5.2` and `Fable 5.2 now uses usage credits`. With [Remote Control](./remote-control.md) connected, the first two messages can instead end with `Claude stopped here · send a message to be asked again, or switch models`. Before v2.1.257, the first message began `Fable 5 limit reached`.
 
-For when Claude Code closes the prompt, see [Fable and usage credits](./model-config.md#fable-and-usage-credits).
-
 **What to do:**
 
 * Where the session runs, at the terminal or in the application hosting it, send another prompt and answer the consent prompt when it reappears. For a background session, attach to it from the [agents view](./agent-view.md) first.
 * With Remote Control connected to a terminal session, you can also reply from your device and answer the prompt if it appears there
 * Run `/model` to switch to a model that doesn't bill usage credits
 * To give yourself more time, set [`dialogExpiry`](https://code.claude.com/docs/en/settings-reference#dialogexpiry) to a longer value or `"never"`
-
-Before v2.1.236, these messages didn't appear. While a Remote Control client was connected, Claude Code waited 60 seconds for an answer and then continued the turn on your default model.
 
 ### Server is temporarily limiting requests
 
@@ -1376,13 +1382,13 @@ Environment variables and `apiKeyHelper` take precedence over `/login`, so runni
 
 ### Your organization has disabled Claude subscription access
 
-Your Claude organization doesn't allow signing in to Claude Code with a subscription login. Running `/login` again with the same account returns the same error.
+This message means the API isn't accepting subscription logins for your Claude organization:
 
 ```text theme={null}
 Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access
 ```
 
-This is a server-side organization setting, so it can't be overridden from local settings, environment variables, or CLI flags.
+You can't turn subscription access back on with local settings, environment variables, or CLI flags.
 
 The Agent SDK and `-p` non-interactive mode surface this as the `oauth_org_not_allowed` error code.
 
@@ -1521,14 +1527,14 @@ Both messages report a rejection the API returned for a request Claude Code sent
 
 ```text theme={null}
 OAuth token revoked · Please run /login
-Please run /login · API Error: 401 OAuth token has expired ...
+Please run /login · API Error: 401 OAuth access token has expired ...
 ```
 
 In [non-interactive mode](./headless.md) (`-p`) and the [Agent SDK](./agent-sdk/overview.md), the messages read as follows, and the structured error code is `authentication_failed`:
 
 ```text theme={null}
 Failed to authenticate: OAuth token revoked. Please log in again or contact your administrator.
-Failed to authenticate. API Error: 401 OAuth token has expired ...
+Failed to authenticate. API Error: 401 OAuth access token has expired ...
 ```
 
 Before v2.1.287, in non-interactive mode and the Agent SDK, the revoked message read `Your account does not have access to Claude. Please login again or contact your administrator.`
@@ -2381,7 +2387,7 @@ The status is the proxy's answer to the `CONNECT`. The host never answered, so e
 * `HTTP 407`: the proxy requires credentials it didn't get. Put them in the proxy URL, as [Basic authentication](./network-config.md#basic-authentication) shows.
 * `HTTP 403`: the proxy refuses to tunnel to `*.frame.claudeusercontent.com`. Ask whoever runs the proxy to allow that host, which [Network access requirements](./network-config.md#network-access-requirements) lists.
 * Any other status, such as `HTTP 502`: the proxy didn't open the tunnel for its own reason, such as failing to reach the host. Look the status up in the proxy's logs.
-* `unreadable reply` in place of a status: whatever is at the proxy address didn't answer with an HTTP status line. Check that the address is an HTTP proxy.
+* `unreadable reply`, or other text that ends in `readable reply`, in place of a status: the server at the proxy address didn't answer with an HTTP status line. Check that the address is an HTTP proxy and that the proxy is running.
 
 **What to do:**
 
@@ -2571,7 +2577,9 @@ When automatic compaction runs on this error, it normally summarizes your oldest
 
 Claude Code skips this recovery when the content it would carry forward holds no model reply and less than about 1,000 tokens of your own text, such as a short retry sent after an oversized paste. Run `/clear` to start fresh. Before v2.1.269, compaction failed whenever it couldn't summarize a whole exchange, so a session in that state hit this error again on every turn.
 
-A single-exchange conversation has no earlier turns to summarize. When automatic compaction would have run on one, Claude Code skips the attempt and explains what fills the request instead. When the API doesn't report token counts in its error, the message reads:
+A single-exchange conversation has no earlier turns to summarize. When automatic compaction would have run on one, you see one of the messages below instead.
+
+When the API doesn't report token counts in its error, the message quotes the provider's error after `the provider said:` or reads:
 
 ```text theme={null}
 Prompt is too long · this conversation is a single exchange and cannot be compacted — the request size comes mostly from system prompt, tool definitions, or attachments.
@@ -3668,7 +3676,6 @@ Claude Code also refuses to start for a global flag it doesn't yet recognize as 
 **What to do:**
 
 * Remove the flag from before the verb and pass [Remote Control's own options](./remote-control.md#start-a-remote-control-session) after it; `claude remote-control --help` lists them
-* When the refused flag is `--permission-mode`, run `claude remote-control --permission-mode <mode>` to set the permission mode for the sessions Remote Control starts
 
 Before v2.1.248, `claude remote-control` didn't accept its own flags when a global flag came first, and the command failed with an `unknown option` error.
 
@@ -4380,7 +4387,7 @@ When the restart had no conversation to reopen, for example because `/tui` was y
 
 You ran [`/desktop`](https://code.claude.com/docs/en/desktop#coming-from-the-cli) or its alias `/app` in a session, or [`claude --desktop`](https://code.claude.com/docs/en/cli-reference#cli-flags) in your shell, and the system command Claude Code uses to open Claude Desktop failed. After `/desktop`, the session stays in the terminal; `claude --desktop` prints the message without the `Error:` prefix and exits with status 1.
 
-The text in parentheses names the command that failed, with its exit status and the first line of its error output when it produced them. On macOS that command is `open`, as in this example; on Windows it is `rundll32`:
+The failed command appears in parentheses, as in this macOS example:
 
 ```text theme={null}
 Error: Couldn't open Claude Desktop (`open` exited 1: LSOpenURLsWithRole() failed for the URL claude://resume?session=<session-id> with error -10814). Open Claude Desktop and try again.
@@ -4389,7 +4396,9 @@ Error: Couldn't open Claude Desktop (`open` exited 1: LSOpenURLsWithRole() faile
 **What to do:**
 
 * Open Claude Desktop yourself, then run `/desktop` or `claude --desktop` again
-* To read the failed command's full error output, turn on debug logging with `/debug` and run `/desktop` again, or run `claude --desktop --debug-file <path>`, then check the debug log
+* To read the failed command's full error output on macOS or Windows, try again with debug logging on, then check the debug log:
+  * In a session, run `/debug`, then `/desktop`
+  * In your shell, run `claude --desktop --debug-file <path>`
 
 Before v2.1.285, the message ended `Open Claude Desktop and run /desktop again.` Before v2.1.275, it was `Failed to open Claude Desktop. Please try opening it manually.` and didn't say what failed.
 
@@ -5377,10 +5386,12 @@ git is not installed on this Mac. To install it, run xcode-select --install, the
 
 ### File is not valid UTF-8
 
-Claude used the Edit or NotebookEdit tool on a file whose bytes don't decode as UTF-8, and Claude Code refused the change. Nothing was written, so the file is as it was. Those tools save the whole file back as UTF-8, which would have turned every byte they couldn't decode into the replacement character `U+FFFD`. The message appears in the tool result:
+Claude used the Edit, Write, or NotebookEdit tool on a file whose bytes don't decode as UTF-8. Claude Code refused the change. Nothing was written, so the file is as it was.
+
+The message appears in the tool result:
 
 ```text wrap theme={null}
-File is not valid UTF-8. It may use a legacy encoding such as Windows-1252, Shift-JIS or GBK, or be binary. This tool saves the whole file as UTF-8, which would replace every byte it cannot decode with U+FFFD. Nothing was written. Make the change with a shell command that reads and writes the file in its own encoding, or ask the user whether to convert the file to UTF-8 first.
+File is not valid UTF-8: it uses a legacy encoding such as Windows-1252, Shift-JIS or GBK, or it is binary. These tools write UTF-8 (or UTF-16LE behind its byte-order mark) and never convert a file's encoding on their own, so nothing was written. If the file is text, make the change with a shell command that reads and writes it in its own encoding (iconv, or PowerShell Get-Content/Set-Content -Encoding), or ask the user whether to convert it to UTF-8 first. To replace the whole file with new UTF-8 text anyway, delete it first, then Write it.
 ```
 
 A file that is meant to be UTF-8 gets this message too when it contains even one invalid byte sequence, because the check covers the file's bytes as a whole.
@@ -5390,7 +5401,7 @@ A file that is meant to be UTF-8 gets this message too when it contains even one
 * To keep the file in its current encoding, let Claude make the change with a shell command that reads and writes the file in that encoding, as the message tells it to
 * To keep editing the file with the Edit tool, convert it to UTF-8, or fix the invalid bytes in a file that is meant to be UTF-8, then ask Claude to make the edit again
 
-Before v2.1.296, Edit and NotebookEdit applied such an edit and saved every byte they couldn't decode as `U+FFFD`. On those versions, update Claude Code.
+Before v2.1.299, Write could replace such a file and save it as UTF-8. Before v2.1.296, Edit and NotebookEdit applied such an edit and saved every byte they couldn't decode as the replacement character `U+FFFD`. On those versions, update Claude Code.
 
 ### Refusing to apply edits: a hook is configured for file edits in this session
 
@@ -5544,8 +5555,8 @@ Can't open MCP settings while no terminal is attached to this background session
 
 **What to do:**
 
-* Attach to the session from agent view and run the command again
-* Or use the form the message names, such as `/mcp reconnect <server>`, `/mcp enable`, or `/mcp disable`, which work without attaching
+* [Attach to the session](./agent-view.md#attach-to-a-session) from agent view and run the command again
+* To manage a server without attaching, send `/mcp reconnect <server>`, `/mcp enable <server>`, or `/mcp disable <server>` from the [peek panel](./agent-view.md#peek-and-reply)
 
 ### Write or command blocked because the path cannot be safely resolved
 
@@ -5934,7 +5945,7 @@ These errors come from the program that launched Claude Code for you, such as an
 This error means a Claude Code process that the [VS Code extension](./vs-code.md) or an Agent SDK application launched didn't report in time that it was ready. The extension or application then stopped it. In a VS Code conversation the error starts with `Claude Code did not finish starting`, for example:
 
 ```text theme={null}
-Claude Code did not finish starting: it did not answer in time. The output logs ("View output logs") show how far it got. Slow plugins, MCP servers, hooks, disks or network can each cause this.
+Claude Code did not finish starting: it did not answer in time. The output logs ("Show logs") show how far it got. Slow plugins, MCP servers, hooks, disks or network can each cause this.
 ```
 
 In the extension's output logs, on its sign-in screen, and in an Agent SDK application, the error reads differently. It starts with `Subprocess initialization did not complete within` and the time limit, then gives what Claude Code reported, for example:
@@ -5946,10 +5957,12 @@ Subprocess initialization did not complete within 60000ms. Claude Code did not a
 **What to do:**
 
 * To try again in VS Code, send a message. If the error appeared while you were signing in, select the sign-in method again instead.
-* To see how far Claude Code got, click **View output logs** under a conversation's error, or run **Claude Code: Show Logs** from the Command Palette. Include the entries around the `Subprocess initialization` line when [reporting the problem](https://github.com/anthropics/claude-code/issues).
+* To see how far Claude Code got, click **Show logs** under a conversation's error, or run **Claude Code: Show Logs** from the Command Palette. Include the entries around the `Subprocess initialization` line when [reporting the problem](https://github.com/anthropics/claude-code/issues).
 * To check your network, see [Network configuration](./network-config.md). If the message tells you to check your sign-in or authentication, see [Login and authentication](./troubleshoot-install.md#login-and-authentication).
-* If the message says that [SessionStart](./hooks.md#sessionstart) or [Setup](./hooks.md#setup) hooks hadn't finished, [check how long yours run](./hooks.md#debug-hooks). In VS Code, the first 10 minutes in which Claude Code reports these hooks running don't count toward the 60-second limit. Make a slow hook finish sooner, lower a non-async hook's [`timeout`](https://code.claude.com/docs/en/hooks#common-fields), or [remove the hook](./hooks.md#disable-or-remove-hooks).
+* If the message says that [SessionStart](./hooks.md#sessionstart) or [Setup](./hooks.md#setup) hooks hadn't finished, [check how long yours run](./hooks.md#debug-hooks). Make a slow hook finish sooner, lower a non-async hook's [`timeout`](https://code.claude.com/docs/en/hooks#common-fields) field, or [remove the hook](./hooks.md#disable-or-remove-hooks).
 * If your Agent SDK application calls [`startup()`](https://code.claude.com/docs/en/agent-sdk/typescript#startup), set `initializeTimeoutMs` long enough for the whole start, or leave it unset so up to 10 minutes of reported hook time doesn't count.
+
+Before VS Code extension v2.1.334, click **View output logs** under a conversation's error to open the logs.
 
 Before VS Code extension v2.1.304 and TypeScript Agent SDK v0.3.304, all hook time counted toward the limit. With the default limit, the message contained `Subprocess initialization did not complete within 60000ms — check authentication and network connectivity`. If you see that wording, update the extension or the SDK.
 
@@ -5967,7 +5980,7 @@ Before v2.1.273, the extension showed the error for that exit at every turn boun
 
 **What to do:**
 
-* In VS Code, follow the **View output logs** link shown with the error to see the underlying failure
+* In VS Code, follow the **Show logs** link shown with the error to see the underlying failure. Before VS Code extension v2.1.334, the link was labeled **View output logs**.
 * In an Agent SDK application, catch the error around your message loop. The entries under [CLI process exit](./agent-sdk/troubleshooting.md#cli-process-exit) cover what your code receives in each SDK language.
 * Run `claude` in a terminal in the same project. The failure usually reproduces there with its real error message, which you can then look up on this page.
 * Run `claude doctor` in a terminal to check the installation and configuration
@@ -6366,7 +6379,7 @@ Your organization's managed settings need your approval, which couldn't be asked
 
 **What to do:**
 
-* Run `claude` in a terminal and approve the settings when the dialog appears, then run the same `claude plugin` command again. Claude Code keeps the approval and the approved settings in your [configuration directory](./server-managed-settings.md#approval-memory). If the command that stopped ran as another user or with `CLAUDE_CONFIG_DIR` set, run `claude` the same way so that both use the same directory.
+* Run `claude` in a terminal and approve the settings if the dialog appears, then run the same `claude plugin` command again. Claude Code keeps the approval and the approved settings in your [configuration directory](./server-managed-settings.md#approval-memory). If the command that stopped ran as another user or with `CLAUDE_CONFIG_DIR` set, run `claude` the same way so that both use the same directory.
 
 ### Managed settings block the default model
 
@@ -6778,7 +6791,7 @@ For the network lock, the warning names `sandbox.network.allowedDomains` and `al
 
 ### Sandbox mask files left behind at write-deny paths
 
-This warning in `claude doctor` and `/status` lists mask files: 0-byte read-only placeholder files at paths the [sandbox](./sandboxing.md) denies writes to. It appears on Linux and WSL2 when sandboxing is enabled with filesystem isolation on. Delete them from your shell once no Claude Code session is open in the project that holds them.
+This warning in `claude doctor` and `/status` lists mask files: 0-byte read-only placeholder files at paths the [sandbox](./sandboxing.md) denies writes to. It appears on Linux and WSL2 when sandboxing is enabled with filesystem isolation on.
 
 In `claude doctor`, the warning reads:
 
@@ -6789,9 +6802,9 @@ In `claude doctor`, the warning reads:
 
 **What to do:**
 
-* Quit every Claude Code session open in the project that holds the listed files, including any session where `/status` showed the warning, then work from your shell. A placeholder that another session's sandbox is still using is a live part of that session's write protection
-* In your shell, delete each listed file with `rm`, and confirm if `rm` asks about a write-protected file. The warning names up to three files and counts the rest, so run `claude doctor` again after deleting until the warning no longer appears
-* If a permission choice you saved with "Yes, and don't ask again" didn't stick, save it again after deleting the placeholder
+* Quit every Claude Code session that can write where the listed files are. Check sessions in the project that holds them, in a worktree of that project, or with that project added as a [working directory](./permissions.md#working-directories). Include [background sessions](./agent-view.md#manage-sessions-from-the-shell) and any session where `/status` showed the warning
+* Wait for any command they left running to finish. A placeholder that a sandbox is still using is a live part of its write protection
+* In your shell, delete each listed file with `rm`, and confirm if `rm` asks about a write-protected file. The warning names up to three files and counts the rest, so after deleting, run `claude doctor` again in the folder where you saw the warning to list the next ones
 
 Before v2.1.309, the warning read `Stale sandbox mask files left by a killed session`.
 

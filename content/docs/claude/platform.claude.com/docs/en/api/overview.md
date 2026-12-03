@@ -105,7 +105,7 @@ Access Claude through AWS, Google Cloud, or Microsoft Azure:
 | Microsoft Foundry | Microsoft Azure (Anthropic-operated) | [Claude in Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry?sdk_languages=cli) |
 
 <Note>
-  Claude Managed Agents is available through the first-party Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws?sdk_languages=cli), and [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli). For feature availability across platforms, see the [Features overview](https://platform.claude.com/docs/en/build-with-claude/overview?sdk_languages=cli).
+  Claude Managed Agents is available through the first-party Claude API, [Amazon Bedrock](https://platform.claude.com/docs/en/managed-agents/amazon-bedrock?sdk_languages=cli), [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws?sdk_languages=cli), and [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli). For feature availability across platforms, see the [Features overview](https://platform.claude.com/docs/en/build-with-claude/overview?sdk_languages=cli).
 </Note>
 
 ## Request and response format

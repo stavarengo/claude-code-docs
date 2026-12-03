@@ -52,7 +52,7 @@ Every plugin has an id of the form `<name>@<origin>`, which is what you see in s
 | `@<marketplace>` | You installed it from a marketplace you added | `"<name>@<marketplace>": true` or `false` under `enabledPlugins` in a settings file |
 | `@inline` | You started Claude Code with `--plugin-dir` or `--plugin-url`, set [`CLAUDE_CODE_PLUGIN_DIRS`](https://code.claude.com/docs/en/env-vars#variables), or an Agent SDK app passed the `plugins` option. It loads for that session only | On for the session unless the manifest sets `defaultEnabled: false` or a settings file sets `"<name>@inline": false` |
 | `@skills-dir` | You saved a plugin directory that has a `.claude-plugin/plugin.json` under `~/.claude/skills/` or the project's `.claude/skills/` | The manifest's `defaultEnabled`, unless a settings file sets `"<name>@skills-dir"` to `true` or `false` |
-| `@synced` | You or your organization turned it on for your claude.ai account, and Claude Code [downloaded it](#synced-plugins) | On unless the manifest sets `defaultEnabled: false` or a settings file sets `"<name>@synced": false`. A plugin your organization marks as required loads regardless |
+| `@synced` | You or your organization turned it on for your claude.ai account, and Claude Code [downloaded it](#synced-plugins) | On unless the manifest sets `defaultEnabled: false` [where that applies](#control-which-synced-plugins-load) or a settings file sets `"<name>@synced": false`. A plugin your organization marks as required loads either way |
 
 For a marketplace plugin, `<name>` is the entry name in `marketplace.json`; for `@inline` and `@skills-dir` it's the `name` in the plugin's manifest.
 
@@ -153,6 +153,8 @@ You can turn synced plugins off one at a time, except a plugin your organization
 
 For removing a plugin on claude.ai, see [Manage installed plugins](./install.md#manage-installed-plugins).
 
+In a cloud Cowork session started from a claude.ai chat, Claude Code ignores [`defaultEnabled: false`](https://code.claude.com/docs/en/plugins/manifest-reference#defaultenabled) when it loads a synced plugin. To keep the plugin off there, [turn it off for your account on claude.ai](https://claude.com/docs/plugins/overview#manage-installed-plugins), unless your organization requires it.
+
 ## Find where a plugin is enabled
 
 You can set an `enabledPlugins` entry in any of six sources. The table lists them from lowest precedence to highest, and who each one applies to. For the settings files themselves, see [Settings files and who they affect](../settings.md#where-settings-live).
@@ -245,7 +247,7 @@ Because `${CLAUDE_PLUGIN_ROOT}` points at a version directory, a plugin's root p
 
 Claude Code loads some plugins in place from where you keep them and copies the rest into the cache, according to their origin:
 
-* **`--plugin-dir` and skills-directory plugins**: the directory loads in place and is never copied. A `--plugin-url` archive or a `--plugin-dir` `.zip` is extracted into a session temp directory first
+* **`--plugin-dir` and skills-directory plugins**: on your machine, the directory loads in place. A `--plugin-url` archive or a `--plugin-dir` `.zip` is extracted into a session temp directory first
 * **Relative-path plugins in a marketplace you added from a local path**: the plugin loads in place from its path inside the marketplace folder. Your edits to the source directory take effect at the next session start or `/reload-plugins`, and you don't need to increase the version. The plugin's hook processes and MCP and LSP servers receive a `CLAUDE_PLUGIN_ROOT` that points at the source directory. For its Node.js package dependencies, see [When the dependency install runs](#when-the-dependency-install-runs)
 * **`command`-source plugins in [link mode](./marketplace-reference.md#command-plugin-source)**: the directory the command printed loads in place, through links in the cache entry
 * **Every other marketplace plugin**: Claude Code copies the plugin into `cache/<marketplace>/<plugin>/<version>/` at install and loads that copy. Files outside the plugin directory aren't copied, so when a script inside a copied plugin reads a path above the plugin root, such as `../shared`, it doesn't find them
@@ -428,7 +430,7 @@ When enabled plugins from different origins share a manifest name, this order de
    * **An installed marketplace plugin**: replaced silently. `claude plugin list` still shows the marketplace row as enabled, because that row reflects your settings. Only the log Claude Code writes under `~/.claude/debug/` when you start with `--debug` records `Plugin "<name>" from --plugin-dir overrides installed version`
    * **A skills-directory plugin**: replaced with a `/plugin` **Errors** tab row that reads `Not loaded — the name "<name>" is already taken by a session-only plugin (--plugin-dir / --plugin-url), which takes precedence`
 3. An installed marketplace plugin. A skills-directory plugin of the same name gets the same `Not loaded` row, naming the installed plugin
-4. A skills-directory plugin. Between two of these, the copy under `~/.claude/skills/` loads and the project's `.claude/skills/` copy is dropped, with a row that says which path shadowed it
+4. A skills-directory plugin. Between two of these, the copy under `~/.claude/skills/` loads and the project's `.claude/skills/` copy isn't loaded, with a row that says which path shadowed it
 5. A plugin [synced from claude.ai](#synced-plugins). When an enabled plugin from any other origin matches its name, Claude Code loads that plugin and reports the synced copy as not loaded. To use the claude.ai copy instead, disable your own copy
 
 Because the order compares manifest names, a `--plugin-dir` plugin named `hello-plugin` replaces `hello@example-marketplace` when that plugin's manifest also says `"name": "hello-plugin"`.

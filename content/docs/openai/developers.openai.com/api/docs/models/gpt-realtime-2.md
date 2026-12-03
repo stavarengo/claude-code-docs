@@ -6,7 +6,11 @@
 
 Model ID: `gpt-realtime-2`
 
-GPT-Realtime-2 is our most capable realtime voice model. It supports speech-to-speech interactions with configurable reasoning effort, stronger instruction following, and more reliable tool use for complex voice-agent workflows.
+Status: Deprecated
+
+This model shuts down on June 1, 2027. Migrate to [GPT-Realtime-2.1](/api/docs/models/gpt-realtime-2.1) before then.
+
+GPT-Realtime-2 supports speech-to-speech interactions with configurable reasoning effort, stronger instruction following, and more reliable tool use for complex voice-agent workflows.
 
 ## Model details
 
@@ -86,7 +90,7 @@ Pricing is based on the number of tokens used, or other metrics based on the mod
 
 Snapshots let you lock in a specific version of the model so that performance and behavior remain consistent. Below is a list of all available snapshots and aliases for GPT-Realtime-2.
 
-- `gpt-realtime-2`
+- `gpt-realtime-2` — Deprecated
 
 ## Rate limits
 

@@ -7939,6 +7939,1523 @@ curl https://api.openai.com/v1/organization/groups/group_01J1F8ABCDXYZ/users/use
 
     - `"tenant_user"`
 
+# Health
+
+# Alert Rules
+
+## Create a health alert rule
+
+**post** `/organization/health/alert_rules`
+
+Create an organization-owned health alert rule.
+
+### Body Parameters
+
+Content type: `application/json`
+
+- `condition: ErrorRate { threshold, type, window_seconds, 2 more }  or PromptCacheHitRate { threshold, type }  or RateLimitUtilization { metric, type, consecutive_minutes, threshold }  or ServiceTierFallbackRate { threshold, type, source_tier }`
+
+  - `ErrorRate object { threshold, type, window_seconds, 2 more }`
+
+    - `threshold: number`
+
+      `minimum: 0`, `maximum: 1`
+
+    - `type: "error_rate" (default: "error_rate")`
+
+      - `"error_rate"`
+
+    - `window_seconds: integer`
+
+      Evaluation window in seconds. Must be 300, 900, or 1800 (5, 15, or 30 minutes).
+
+      `minimum: 300`, `maximum: 1800`
+
+    - `status_class: optional "all" or "4xx" or "5xx"`
+
+      - `"all"`
+
+      - `"4xx"`
+
+      - `"5xx"`
+
+    - `status_codes: optional array of number or null`
+
+      `minItems: 1`, `maxItems: 100`
+
+  - `PromptCacheHitRate object { threshold, type }`
+
+    - `threshold: number`
+
+      `minimum: 0`, `maximum: 1`
+
+    - `type: "prompt_cache_hit_rate" (default: "prompt_cache_hit_rate")`
+
+      - `"prompt_cache_hit_rate"`
+
+  - `RateLimitUtilization object { metric, type, consecutive_minutes, threshold }`
+
+    - `metric: "rpm" or "tpm"`
+
+      - `"rpm"`
+
+      - `"tpm"`
+
+    - `type: "rate_limit_utilization" (default: "rate_limit_utilization")`
+
+      - `"rate_limit_utilization"`
+
+    - `consecutive_minutes: optional integer or null`
+
+      `minimum: 1`, `maximum: 60`
+
+    - `threshold: optional number or null`
+
+      `minimum: 0`, `maximum: 1`
+
+  - `ServiceTierFallbackRate object { threshold, type, source_tier }`
+
+    - `threshold: number`
+
+      `minimum: 0`, `maximum: 1`
+
+    - `type: "service_tier_fallback_rate" (default: "service_tier_fallback_rate")`
+
+      - `"service_tier_fallback_rate"`
+
+    - `source_tier: optional "fast" or null`
+
+      - `"fast"`
+
+- `name: string`
+
+  `minLength: 1`, `maxLength: 256`
+
+- `enabled: optional boolean or null`
+
+- `filters: optional object { models, observability_tags, project_ids, service_tiers }  or null`
+
+  - `models: optional array of string or null`
+
+    `maxItems: 64`
+
+  - `observability_tags: optional array of string`
+
+    `maxItems: 64`
+
+  - `project_ids: optional array of string or null`
+
+    `maxItems: 200`
+
+  - `service_tiers: optional array of "default" or "priority" or "flex" or "scale" or null`
+
+    `maxItems: 16`
+
+    - `"default"`
+
+    - `"priority"`
+
+    - `"flex"`
+
+    - `"scale"`
+
+- `notifications: optional object { email, webhook }  or null`
+
+  - `email: optional object { addresses, enabled, org_owners, project_owners }`
+
+    - `addresses: optional array of string`
+
+      `maxItems: 20`
+
+    - `enabled: optional boolean`
+
+    - `org_owners: optional boolean`
+
+    - `project_owners: optional boolean`
+
+  - `webhook: optional object { enabled }`
+
+    - `enabled: optional boolean`
+
+### Returns
+
+- `HealthAlertRule object { id, condition, created_at, 8 more }`
+
+  - `id: string`
+
+  - `condition: ErrorRate { status_class, status_codes, threshold, 2 more }  or PromptCacheHitRate { threshold, type }  or RateLimitUtilization { consecutive_minutes, metric, threshold, type }  or ServiceTierFallbackRate { source_tier, threshold, type }`
+
+    - `ErrorRate object { status_class, status_codes, threshold, 2 more }`
+
+      - `status_class: "all" or "4xx" or "5xx"`
+
+        - `"all"`
+
+        - `"4xx"`
+
+        - `"5xx"`
+
+      - `status_codes: array of number or null`
+
+      - `threshold: number`
+
+      - `type: "error_rate" (default: "error_rate")`
+
+        - `"error_rate"`
+
+      - `window_seconds: integer`
+
+    - `PromptCacheHitRate object { threshold, type }`
+
+      - `threshold: number`
+
+      - `type: "prompt_cache_hit_rate" (default: "prompt_cache_hit_rate")`
+
+        - `"prompt_cache_hit_rate"`
+
+    - `RateLimitUtilization object { consecutive_minutes, metric, threshold, type }`
+
+      - `consecutive_minutes: integer`
+
+      - `metric: "rpm" or "tpm"`
+
+        - `"rpm"`
+
+        - `"tpm"`
+
+      - `threshold: number`
+
+      - `type: "rate_limit_utilization" (default: "rate_limit_utilization")`
+
+        - `"rate_limit_utilization"`
+
+    - `ServiceTierFallbackRate object { source_tier, threshold, type }`
+
+      - `source_tier: "fast"`
+
+        - `"fast"`
+
+      - `threshold: number`
+
+      - `type: "service_tier_fallback_rate" (default: "service_tier_fallback_rate")`
+
+        - `"service_tier_fallback_rate"`
+
+  - `created_at: integer`
+
+  - `enabled: boolean`
+
+  - `filters: object { models, observability_tags, project_ids, service_tiers }`
+
+    - `models: array of string`
+
+    - `observability_tags: array of string`
+
+    - `project_ids: array of string`
+
+    - `service_tiers: array of "default" or "priority" or "flex" or "scale"`
+
+      - `"default"`
+
+      - `"priority"`
+
+      - `"flex"`
+
+      - `"scale"`
+
+  - `name: string`
+
+  - `notifications: object { email, webhook }`
+
+    - `email: object { addresses, enabled, org_owners, project_owners }`
+
+      - `addresses: array of string`
+
+      - `enabled: boolean`
+
+      - `org_owners: boolean`
+
+      - `project_owners: boolean`
+
+    - `webhook: object { enabled }`
+
+      - `enabled: boolean`
+
+  - `object: "health.alert_rule" (default: "health.alert_rule")`
+
+    - `"health.alert_rule"`
+
+  - `organization_id: string`
+
+  - `updated_at: integer`
+
+  - `version: integer`
+
+### Example
+
+```http
+curl -X POST https://api.openai.com/v1/organization/health/alert_rules \
+  -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Production API errors",
+    "condition": {
+      "type": "error_rate",
+      "threshold": 0.05,
+      "window_seconds": 300
+    },
+    "filters": {
+      "project_ids": [
+        "proj_example"
+      ]
+    },
+    "notifications": {
+      "email": {
+        "enabled": true,
+        "org_owners": true
+      }
+    }
+  }'
+```
+
+#### Response example
+
+```json
+{
+  "id": "alertrule_11111111111111111111111111111111",
+  "object": "health.alert_rule",
+  "organization_id": "org_example",
+  "name": "Production API errors",
+  "enabled": true,
+  "condition": {
+    "type": "error_rate",
+    "threshold": 0.05,
+    "window_seconds": 300,
+    "status_class": "all",
+    "status_codes": null
+  },
+  "filters": {
+    "project_ids": [
+      "proj_example"
+    ],
+    "models": [],
+    "service_tiers": [],
+    "observability_tags": []
+  },
+  "notifications": {
+    "webhook": {
+      "enabled": false
+    },
+    "email": {
+      "enabled": true,
+      "org_owners": true,
+      "project_owners": false,
+      "addresses": []
+    }
+  },
+  "version": 1,
+  "created_at": 1780000000,
+  "updated_at": 1780000000
+}
+```
+
+## Delete a health alert rule
+
+**delete** `/organization/health/alert_rules/{alert_rule_id}`
+
+Delete an organization-owned health alert rule using its current version.
+
+### Path Parameters
+
+- `alert_rule_id: string`
+
+  `pattern: ^alertrule_[0-9a-f]{32}$`
+
+### Query Parameters
+
+- `expected_version: integer`
+
+  `minimum: 1`
+
+### Returns
+
+- `DeletedHealthAlertRule object { id, deleted, object }`
+
+  - `id: string`
+
+  - `deleted: boolean`
+
+  - `object: "health.alert_rule.deleted" (default: "health.alert_rule.deleted")`
+
+    - `"health.alert_rule.deleted"`
+
+### Example
+
+```http
+curl -X DELETE 'https://api.openai.com/v1/organization/health/alert_rules/alertrule_11111111111111111111111111111111?expected_version=2' \
+  -H "Authorization: Bearer $OPENAI_ADMIN_KEY"
+```
+
+#### Response example
+
+```json
+{
+  "id": "alertrule_11111111111111111111111111111111",
+  "object": "health.alert_rule.deleted",
+  "deleted": true
+}
+```
+
+## List health alert rules
+
+**get** `/organization/health/alert_rules`
+
+List organization-owned health alert rules. Follow next even when a page has no data.
+
+### Query Parameters
+
+- `enabled: optional boolean`
+
+- `limit: optional integer`
+
+  `minimum: 1`, `maximum: 100`
+
+- `page: optional string`
+
+  `maxLength: 8192`
+
+- `type: optional "error_rate" or "prompt_cache_hit_rate" or "rate_limit_utilization" or "service_tier_fallback_rate"`
+
+  - `"error_rate"`
+
+  - `"prompt_cache_hit_rate"`
+
+  - `"rate_limit_utilization"`
+
+  - `"service_tier_fallback_rate"`
+
+### Returns
+
+- `data: array of HealthAlertRule`
+
+  - `id: string`
+
+  - `condition: ErrorRate { status_class, status_codes, threshold, 2 more }  or PromptCacheHitRate { threshold, type }  or RateLimitUtilization { consecutive_minutes, metric, threshold, type }  or ServiceTierFallbackRate { source_tier, threshold, type }`
+
+    - `ErrorRate object { status_class, status_codes, threshold, 2 more }`
+
+      - `status_class: "all" or "4xx" or "5xx"`
+
+        - `"all"`
+
+        - `"4xx"`
+
+        - `"5xx"`
+
+      - `status_codes: array of number or null`
+
+      - `threshold: number`
+
+      - `type: "error_rate" (default: "error_rate")`
+
+        - `"error_rate"`
+
+      - `window_seconds: integer`
+
+    - `PromptCacheHitRate object { threshold, type }`
+
+      - `threshold: number`
+
+      - `type: "prompt_cache_hit_rate" (default: "prompt_cache_hit_rate")`
+
+        - `"prompt_cache_hit_rate"`
+
+    - `RateLimitUtilization object { consecutive_minutes, metric, threshold, type }`
+
+      - `consecutive_minutes: integer`
+
+      - `metric: "rpm" or "tpm"`
+
+        - `"rpm"`
+
+        - `"tpm"`
+
+      - `threshold: number`
+
+      - `type: "rate_limit_utilization" (default: "rate_limit_utilization")`
+
+        - `"rate_limit_utilization"`
+
+    - `ServiceTierFallbackRate object { source_tier, threshold, type }`
+
+      - `source_tier: "fast"`
+
+        - `"fast"`
+
+      - `threshold: number`
+
+      - `type: "service_tier_fallback_rate" (default: "service_tier_fallback_rate")`
+
+        - `"service_tier_fallback_rate"`
+
+  - `created_at: integer`
+
+  - `enabled: boolean`
+
+  - `filters: object { models, observability_tags, project_ids, service_tiers }`
+
+    - `models: array of string`
+
+    - `observability_tags: array of string`
+
+    - `project_ids: array of string`
+
+    - `service_tiers: array of "default" or "priority" or "flex" or "scale"`
+
+      - `"default"`
+
+      - `"priority"`
+
+      - `"flex"`
+
+      - `"scale"`
+
+  - `name: string`
+
+  - `notifications: object { email, webhook }`
+
+    - `email: object { addresses, enabled, org_owners, project_owners }`
+
+      - `addresses: array of string`
+
+      - `enabled: boolean`
+
+      - `org_owners: boolean`
+
+      - `project_owners: boolean`
+
+    - `webhook: object { enabled }`
+
+      - `enabled: boolean`
+
+  - `object: "health.alert_rule" (default: "health.alert_rule")`
+
+    - `"health.alert_rule"`
+
+  - `organization_id: string`
+
+  - `updated_at: integer`
+
+  - `version: integer`
+
+- `has_more: boolean`
+
+- `next: string or null`
+
+- `object: "page" (default: "page")`
+
+  - `"page"`
+
+### Example
+
+```http
+curl 'https://api.openai.com/v1/organization/health/alert_rules?limit=20' \
+  -H "Authorization: Bearer $OPENAI_ADMIN_KEY"
+```
+
+#### Response example
+
+```json
+{
+  "object": "page",
+  "data": [],
+  "has_more": true,
+  "next": "opaque_next_page_token"
+}
+```
+
+## Retrieve a health alert rule
+
+**get** `/organization/health/alert_rules/{alert_rule_id}`
+
+Retrieve the current configuration of an organization-owned health alert rule.
+
+### Path Parameters
+
+- `alert_rule_id: string`
+
+  `pattern: ^alertrule_[0-9a-f]{32}$`
+
+### Returns
+
+- `HealthAlertRule object { id, condition, created_at, 8 more }`
+
+  - `id: string`
+
+  - `condition: ErrorRate { status_class, status_codes, threshold, 2 more }  or PromptCacheHitRate { threshold, type }  or RateLimitUtilization { consecutive_minutes, metric, threshold, type }  or ServiceTierFallbackRate { source_tier, threshold, type }`
+
+    - `ErrorRate object { status_class, status_codes, threshold, 2 more }`
+
+      - `status_class: "all" or "4xx" or "5xx"`
+
+        - `"all"`
+
+        - `"4xx"`
+
+        - `"5xx"`
+
+      - `status_codes: array of number or null`
+
+      - `threshold: number`
+
+      - `type: "error_rate" (default: "error_rate")`
+
+        - `"error_rate"`
+
+      - `window_seconds: integer`
+
+    - `PromptCacheHitRate object { threshold, type }`
+
+      - `threshold: number`
+
+      - `type: "prompt_cache_hit_rate" (default: "prompt_cache_hit_rate")`
+
+        - `"prompt_cache_hit_rate"`
+
+    - `RateLimitUtilization object { consecutive_minutes, metric, threshold, type }`
+
+      - `consecutive_minutes: integer`
+
+      - `metric: "rpm" or "tpm"`
+
+        - `"rpm"`
+
+        - `"tpm"`
+
+      - `threshold: number`
+
+      - `type: "rate_limit_utilization" (default: "rate_limit_utilization")`
+
+        - `"rate_limit_utilization"`
+
+    - `ServiceTierFallbackRate object { source_tier, threshold, type }`
+
+      - `source_tier: "fast"`
+
+        - `"fast"`
+
+      - `threshold: number`
+
+      - `type: "service_tier_fallback_rate" (default: "service_tier_fallback_rate")`
+
+        - `"service_tier_fallback_rate"`
+
+  - `created_at: integer`
+
+  - `enabled: boolean`
+
+  - `filters: object { models, observability_tags, project_ids, service_tiers }`
+
+    - `models: array of string`
+
+    - `observability_tags: array of string`
+
+    - `project_ids: array of string`
+
+    - `service_tiers: array of "default" or "priority" or "flex" or "scale"`
+
+      - `"default"`
+
+      - `"priority"`
+
+      - `"flex"`
+
+      - `"scale"`
+
+  - `name: string`
+
+  - `notifications: object { email, webhook }`
+
+    - `email: object { addresses, enabled, org_owners, project_owners }`
+
+      - `addresses: array of string`
+
+      - `enabled: boolean`
+
+      - `org_owners: boolean`
+
+      - `project_owners: boolean`
+
+    - `webhook: object { enabled }`
+
+      - `enabled: boolean`
+
+  - `object: "health.alert_rule" (default: "health.alert_rule")`
+
+    - `"health.alert_rule"`
+
+  - `organization_id: string`
+
+  - `updated_at: integer`
+
+  - `version: integer`
+
+### Example
+
+```http
+curl https://api.openai.com/v1/organization/health/alert_rules/alertrule_11111111111111111111111111111111 \
+  -H "Authorization: Bearer $OPENAI_ADMIN_KEY"
+```
+
+#### 200 — Example
+
+```json
+{
+  "id": "id",
+  "condition": {
+    "status_class": "all",
+    "status_codes": [
+      0
+    ],
+    "threshold": 0,
+    "type": "error_rate",
+    "window_seconds": 0
+  },
+  "created_at": 0,
+  "enabled": true,
+  "filters": {
+    "models": [
+      "string"
+    ],
+    "observability_tags": [
+      "string"
+    ],
+    "project_ids": [
+      "string"
+    ],
+    "service_tiers": [
+      "default"
+    ]
+  },
+  "name": "name",
+  "notifications": {
+    "email": {
+      "addresses": [
+        "string"
+      ],
+      "enabled": true,
+      "org_owners": true,
+      "project_owners": true
+    },
+    "webhook": {
+      "enabled": true
+    }
+  },
+  "object": "health.alert_rule",
+  "organization_id": "organization_id",
+  "updated_at": 0,
+  "version": 0
+}
+```
+
+## Update a health alert rule
+
+**post** `/organization/health/alert_rules/{alert_rule_id}`
+
+Update an organization-owned health alert rule using its current version. Omitted fields are preserved.
+
+### Path Parameters
+
+- `alert_rule_id: string`
+
+  `pattern: ^alertrule_[0-9a-f]{32}$`
+
+### Body Parameters
+
+Content type: `application/json`
+
+- `expected_version: integer`
+
+  `minimum: 1`
+
+- `condition: optional ErrorRate { threshold, type, window_seconds, 2 more }  or PromptCacheHitRate { threshold, type }  or RateLimitUtilization { metric, type, consecutive_minutes, threshold }  or ServiceTierFallbackRate { threshold, type, source_tier }`
+
+  Update settings for the current condition type. To change the type, create a new alert rule.
+
+  - `ErrorRate object { threshold, type, window_seconds, 2 more }`
+
+    - `threshold: number`
+
+      `minimum: 0`, `maximum: 1`
+
+    - `type: "error_rate" (default: "error_rate")`
+
+      - `"error_rate"`
+
+    - `window_seconds: integer`
+
+      Evaluation window in seconds. Must be 300, 900, or 1800 (5, 15, or 30 minutes).
+
+      `minimum: 300`, `maximum: 1800`
+
+    - `status_class: optional "all" or "4xx" or "5xx"`
+
+      - `"all"`
+
+      - `"4xx"`
+
+      - `"5xx"`
+
+    - `status_codes: optional array of number or null`
+
+      `minItems: 1`, `maxItems: 100`
+
+  - `PromptCacheHitRate object { threshold, type }`
+
+    - `threshold: number`
+
+      `minimum: 0`, `maximum: 1`
+
+    - `type: "prompt_cache_hit_rate" (default: "prompt_cache_hit_rate")`
+
+      - `"prompt_cache_hit_rate"`
+
+  - `RateLimitUtilization object { metric, type, consecutive_minutes, threshold }`
+
+    - `metric: "rpm" or "tpm"`
+
+      - `"rpm"`
+
+      - `"tpm"`
+
+    - `type: "rate_limit_utilization" (default: "rate_limit_utilization")`
+
+      - `"rate_limit_utilization"`
+
+    - `consecutive_minutes: optional integer or null`
+
+      `minimum: 1`, `maximum: 60`
+
+    - `threshold: optional number or null`
+
+      `minimum: 0`, `maximum: 1`
+
+  - `ServiceTierFallbackRate object { threshold, type, source_tier }`
+
+    - `threshold: number`
+
+      `minimum: 0`, `maximum: 1`
+
+    - `type: "service_tier_fallback_rate" (default: "service_tier_fallback_rate")`
+
+      - `"service_tier_fallback_rate"`
+
+    - `source_tier: optional "fast" or null`
+
+      - `"fast"`
+
+- `enabled: optional boolean`
+
+- `filters: optional object { models, observability_tags, project_ids, service_tiers }`
+
+  - `models: optional array of string or null`
+
+    `maxItems: 64`
+
+  - `observability_tags: optional array of string`
+
+    `maxItems: 64`
+
+  - `project_ids: optional array of string or null`
+
+    `maxItems: 200`
+
+  - `service_tiers: optional array of "default" or "priority" or "flex" or "scale" or null`
+
+    `maxItems: 16`
+
+    - `"default"`
+
+    - `"priority"`
+
+    - `"flex"`
+
+    - `"scale"`
+
+- `name: optional string`
+
+  `minLength: 1`, `maxLength: 256`
+
+- `notifications: optional object { email, webhook }`
+
+  Partially update notification settings. Omitted channels and fields retain their current values. An empty object resets both channels to disabled.
+
+  - `email: optional object { addresses, enabled, org_owners, project_owners }`
+
+    - `addresses: optional array of string`
+
+      `maxItems: 20`
+
+    - `enabled: optional boolean`
+
+    - `org_owners: optional boolean`
+
+    - `project_owners: optional boolean`
+
+  - `webhook: optional object { enabled }`
+
+    - `enabled: optional boolean`
+
+### Returns
+
+- `HealthAlertRule object { id, condition, created_at, 8 more }`
+
+  - `id: string`
+
+  - `condition: ErrorRate { status_class, status_codes, threshold, 2 more }  or PromptCacheHitRate { threshold, type }  or RateLimitUtilization { consecutive_minutes, metric, threshold, type }  or ServiceTierFallbackRate { source_tier, threshold, type }`
+
+    - `ErrorRate object { status_class, status_codes, threshold, 2 more }`
+
+      - `status_class: "all" or "4xx" or "5xx"`
+
+        - `"all"`
+
+        - `"4xx"`
+
+        - `"5xx"`
+
+      - `status_codes: array of number or null`
+
+      - `threshold: number`
+
+      - `type: "error_rate" (default: "error_rate")`
+
+        - `"error_rate"`
+
+      - `window_seconds: integer`
+
+    - `PromptCacheHitRate object { threshold, type }`
+
+      - `threshold: number`
+
+      - `type: "prompt_cache_hit_rate" (default: "prompt_cache_hit_rate")`
+
+        - `"prompt_cache_hit_rate"`
+
+    - `RateLimitUtilization object { consecutive_minutes, metric, threshold, type }`
+
+      - `consecutive_minutes: integer`
+
+      - `metric: "rpm" or "tpm"`
+
+        - `"rpm"`
+
+        - `"tpm"`
+
+      - `threshold: number`
+
+      - `type: "rate_limit_utilization" (default: "rate_limit_utilization")`
+
+        - `"rate_limit_utilization"`
+
+    - `ServiceTierFallbackRate object { source_tier, threshold, type }`
+
+      - `source_tier: "fast"`
+
+        - `"fast"`
+
+      - `threshold: number`
+
+      - `type: "service_tier_fallback_rate" (default: "service_tier_fallback_rate")`
+
+        - `"service_tier_fallback_rate"`
+
+  - `created_at: integer`
+
+  - `enabled: boolean`
+
+  - `filters: object { models, observability_tags, project_ids, service_tiers }`
+
+    - `models: array of string`
+
+    - `observability_tags: array of string`
+
+    - `project_ids: array of string`
+
+    - `service_tiers: array of "default" or "priority" or "flex" or "scale"`
+
+      - `"default"`
+
+      - `"priority"`
+
+      - `"flex"`
+
+      - `"scale"`
+
+  - `name: string`
+
+  - `notifications: object { email, webhook }`
+
+    - `email: object { addresses, enabled, org_owners, project_owners }`
+
+      - `addresses: array of string`
+
+      - `enabled: boolean`
+
+      - `org_owners: boolean`
+
+      - `project_owners: boolean`
+
+    - `webhook: object { enabled }`
+
+      - `enabled: boolean`
+
+  - `object: "health.alert_rule" (default: "health.alert_rule")`
+
+    - `"health.alert_rule"`
+
+  - `organization_id: string`
+
+  - `updated_at: integer`
+
+  - `version: integer`
+
+### Example
+
+```http
+curl -X POST https://api.openai.com/v1/organization/health/alert_rules/alertrule_11111111111111111111111111111111 \
+  -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "expected_version": 1,
+    "condition": {
+      "type": "error_rate",
+      "threshold": 0.03,
+      "window_seconds": 300
+    }
+  }'
+```
+
+#### 200 — Example
+
+```json
+{
+  "id": "id",
+  "condition": {
+    "status_class": "all",
+    "status_codes": [
+      0
+    ],
+    "threshold": 0,
+    "type": "error_rate",
+    "window_seconds": 0
+  },
+  "created_at": 0,
+  "enabled": true,
+  "filters": {
+    "models": [
+      "string"
+    ],
+    "observability_tags": [
+      "string"
+    ],
+    "project_ids": [
+      "string"
+    ],
+    "service_tiers": [
+      "default"
+    ]
+  },
+  "name": "name",
+  "notifications": {
+    "email": {
+      "addresses": [
+        "string"
+      ],
+      "enabled": true,
+      "org_owners": true,
+      "project_owners": true
+    },
+    "webhook": {
+      "enabled": true
+    }
+  },
+  "object": "health.alert_rule",
+  "organization_id": "organization_id",
+  "updated_at": 0,
+  "version": 0
+}
+```
+
+## Domain Types
+
+### Deleted Health Alert Rule
+
+- `DeletedHealthAlertRule object { id, deleted, object }`
+
+  - `id: string`
+
+  - `deleted: boolean`
+
+  - `object: "health.alert_rule.deleted" (default: "health.alert_rule.deleted")`
+
+    - `"health.alert_rule.deleted"`
+
+### Health Alert Rule
+
+- `HealthAlertRule object { id, condition, created_at, 8 more }`
+
+  - `id: string`
+
+  - `condition: ErrorRate { status_class, status_codes, threshold, 2 more }  or PromptCacheHitRate { threshold, type }  or RateLimitUtilization { consecutive_minutes, metric, threshold, type }  or ServiceTierFallbackRate { source_tier, threshold, type }`
+
+    - `ErrorRate object { status_class, status_codes, threshold, 2 more }`
+
+      - `status_class: "all" or "4xx" or "5xx"`
+
+        - `"all"`
+
+        - `"4xx"`
+
+        - `"5xx"`
+
+      - `status_codes: array of number or null`
+
+      - `threshold: number`
+
+      - `type: "error_rate" (default: "error_rate")`
+
+        - `"error_rate"`
+
+      - `window_seconds: integer`
+
+    - `PromptCacheHitRate object { threshold, type }`
+
+      - `threshold: number`
+
+      - `type: "prompt_cache_hit_rate" (default: "prompt_cache_hit_rate")`
+
+        - `"prompt_cache_hit_rate"`
+
+    - `RateLimitUtilization object { consecutive_minutes, metric, threshold, type }`
+
+      - `consecutive_minutes: integer`
+
+      - `metric: "rpm" or "tpm"`
+
+        - `"rpm"`
+
+        - `"tpm"`
+
+      - `threshold: number`
+
+      - `type: "rate_limit_utilization" (default: "rate_limit_utilization")`
+
+        - `"rate_limit_utilization"`
+
+    - `ServiceTierFallbackRate object { source_tier, threshold, type }`
+
+      - `source_tier: "fast"`
+
+        - `"fast"`
+
+      - `threshold: number`
+
+      - `type: "service_tier_fallback_rate" (default: "service_tier_fallback_rate")`
+
+        - `"service_tier_fallback_rate"`
+
+  - `created_at: integer`
+
+  - `enabled: boolean`
+
+  - `filters: object { models, observability_tags, project_ids, service_tiers }`
+
+    - `models: array of string`
+
+    - `observability_tags: array of string`
+
+    - `project_ids: array of string`
+
+    - `service_tiers: array of "default" or "priority" or "flex" or "scale"`
+
+      - `"default"`
+
+      - `"priority"`
+
+      - `"flex"`
+
+      - `"scale"`
+
+  - `name: string`
+
+  - `notifications: object { email, webhook }`
+
+    - `email: object { addresses, enabled, org_owners, project_owners }`
+
+      - `addresses: array of string`
+
+      - `enabled: boolean`
+
+      - `org_owners: boolean`
+
+      - `project_owners: boolean`
+
+    - `webhook: object { enabled }`
+
+      - `enabled: boolean`
+
+  - `object: "health.alert_rule" (default: "health.alert_rule")`
+
+    - `"health.alert_rule"`
+
+  - `organization_id: string`
+
+  - `updated_at: integer`
+
+  - `version: integer`
+
+# Alerts
+
+## Retrieve a health alert
+
+**get** `/organization/health/alerts/{alert_id}`
+
+Retrieve an immutable trigger or recovery snapshot, retained for 30 days.
+
+### Path Parameters
+
+- `alert_id: string`
+
+  The notification ID from the webhook's data.id.
+
+### Returns
+
+- `HealthAlert object { id, alert_rule_id, created_at, 7 more }`
+
+  - `id: string`
+
+  - `alert_rule_id: string`
+
+  - `created_at: integer`
+
+    Initial notification persistence, in Unix seconds.
+
+  - `dimensions: object { model, project_id, service_tier, 2 more }`
+
+    - `model: string or null`
+
+    - `project_id: string or null`
+
+    - `service_tier: string or null`
+
+    - `http_status: optional integer`
+
+      Independently evaluated 4xx or 5xx code. Omitted for legacy aggregate snapshots and other alert types.
+
+    - `observability_tag: optional string`
+
+  - `measurement: ErrorRate { error_count, request_count, threshold, 2 more }  or PromptCacheHitRate { cached_input_token_count, input_token_count, threshold, 2 more }  or RateLimitUtilization { consecutive_minutes, metric, rate_limit_scope, 3 more }  or ServiceTierFallbackRate { eligible_attempt_count, fallback_count, source_tier, 3 more }`
+
+    - `ErrorRate object { error_count, request_count, threshold, 2 more }`
+
+      - `error_count: integer`
+
+        Requests with dimensions.http_status for per-status rules; all 5xx errors for legacy aggregate snapshots.
+
+      - `request_count: integer`
+
+        All matching requests, including successes and other HTTP statuses.
+
+      - `threshold: number`
+
+      - `type: "error_rate" (default: "error_rate")`
+
+        - `"error_rate"`
+
+      - `value: number`
+
+    - `PromptCacheHitRate object { cached_input_token_count, input_token_count, threshold, 2 more }`
+
+      - `cached_input_token_count: integer`
+
+      - `input_token_count: integer`
+
+      - `threshold: number`
+
+      - `type: "prompt_cache_hit_rate" (default: "prompt_cache_hit_rate")`
+
+        - `"prompt_cache_hit_rate"`
+
+      - `value: number`
+
+    - `RateLimitUtilization object { consecutive_minutes, metric, rate_limit_scope, 3 more }`
+
+      - `consecutive_minutes: integer`
+
+        Configured consecutive breaching minutes required to trigger.
+
+      - `metric: "rpm" or "tpm"`
+
+        - `"rpm"`
+
+        - `"tpm"`
+
+      - `rate_limit_scope: string`
+
+        Enforced quota scope, which can be shared by multiple models.
+
+      - `threshold: number`
+
+      - `type: "rate_limit_utilization" (default: "rate_limit_utilization")`
+
+        - `"rate_limit_utilization"`
+
+      - `value: number`
+
+        Peak utilization of the enforced bucket in the evaluated minute.
+
+    - `ServiceTierFallbackRate object { eligible_attempt_count, fallback_count, source_tier, 3 more }`
+
+      - `eligible_attempt_count: integer`
+
+        Eligible routing attempts in the evaluated window.
+
+      - `fallback_count: integer`
+
+        Eligible attempts downgraded to standard due to capacity.
+
+      - `source_tier: "fast"`
+
+        Effective requested service tier.
+
+        - `"fast"`
+
+      - `threshold: number`
+
+      - `type: "service_tier_fallback_rate" (default: "service_tier_fallback_rate")`
+
+        - `"service_tier_fallback_rate"`
+
+      - `value: number`
+
+        Fallback count divided by eligible attempt count.
+
+  - `object: "health.alert" or "service_health.alert"`
+
+    - `"health.alert"`
+
+    - `"service_health.alert"`
+
+  - `occurred_at: integer`
+
+    Evaluated transition time, in Unix seconds.
+
+  - `type: "triggered" or "resolved"`
+
+    - `"triggered"`
+
+    - `"resolved"`
+
+  - `window: object { ended_at, started_at }`
+
+    - `ended_at: integer`
+
+      Exclusive window end, in Unix seconds.
+
+    - `started_at: integer`
+
+      Inclusive window start, in Unix seconds.
+
+  - `group_by: optional array of string`
+
+    Present only on legacy notifications.
+
+### Example
+
+```http
+curl https://api.openai.com/v1/organization/health/alerts/alertnotif_11111111111111111111111111111111 \
+  -H "Authorization: Bearer $OPENAI_ADMIN_KEY"
+```
+
+#### 200 — Example
+
+```json
+{
+  "id": "id",
+  "alert_rule_id": "alert_rule_id",
+  "created_at": 0,
+  "dimensions": {
+    "model": "model",
+    "project_id": "project_id",
+    "service_tier": "service_tier",
+    "http_status": 0,
+    "observability_tag": "observability_tag"
+  },
+  "measurement": {
+    "error_count": 0,
+    "request_count": 0,
+    "threshold": 0,
+    "type": "error_rate",
+    "value": 0
+  },
+  "object": "health.alert",
+  "occurred_at": 0,
+  "type": "triggered",
+  "window": {
+    "ended_at": 0,
+    "started_at": 0
+  },
+  "group_by": [
+    "string"
+  ]
+}
+```
+
+## Domain Types
+
+### Health Alert
+
+- `HealthAlert object { id, alert_rule_id, created_at, 7 more }`
+
+  - `id: string`
+
+  - `alert_rule_id: string`
+
+  - `created_at: integer`
+
+    Initial notification persistence, in Unix seconds.
+
+  - `dimensions: object { model, project_id, service_tier, 2 more }`
+
+    - `model: string or null`
+
+    - `project_id: string or null`
+
+    - `service_tier: string or null`
+
+    - `http_status: optional integer`
+
+      Independently evaluated 4xx or 5xx code. Omitted for legacy aggregate snapshots and other alert types.
+
+    - `observability_tag: optional string`
+
+  - `measurement: ErrorRate { error_count, request_count, threshold, 2 more }  or PromptCacheHitRate { cached_input_token_count, input_token_count, threshold, 2 more }  or RateLimitUtilization { consecutive_minutes, metric, rate_limit_scope, 3 more }  or ServiceTierFallbackRate { eligible_attempt_count, fallback_count, source_tier, 3 more }`
+
+    - `ErrorRate object { error_count, request_count, threshold, 2 more }`
+
+      - `error_count: integer`
+
+        Requests with dimensions.http_status for per-status rules; all 5xx errors for legacy aggregate snapshots.
+
+      - `request_count: integer`
+
+        All matching requests, including successes and other HTTP statuses.
+
+      - `threshold: number`
+
+      - `type: "error_rate" (default: "error_rate")`
+
+        - `"error_rate"`
+
+      - `value: number`
+
+    - `PromptCacheHitRate object { cached_input_token_count, input_token_count, threshold, 2 more }`
+
+      - `cached_input_token_count: integer`
+
+      - `input_token_count: integer`
+
+      - `threshold: number`
+
+      - `type: "prompt_cache_hit_rate" (default: "prompt_cache_hit_rate")`
+
+        - `"prompt_cache_hit_rate"`
+
+      - `value: number`
+
+    - `RateLimitUtilization object { consecutive_minutes, metric, rate_limit_scope, 3 more }`
+
+      - `consecutive_minutes: integer`
+
+        Configured consecutive breaching minutes required to trigger.
+
+      - `metric: "rpm" or "tpm"`
+
+        - `"rpm"`
+
+        - `"tpm"`
+
+      - `rate_limit_scope: string`
+
+        Enforced quota scope, which can be shared by multiple models.
+
+      - `threshold: number`
+
+      - `type: "rate_limit_utilization" (default: "rate_limit_utilization")`
+
+        - `"rate_limit_utilization"`
+
+      - `value: number`
+
+        Peak utilization of the enforced bucket in the evaluated minute.
+
+    - `ServiceTierFallbackRate object { eligible_attempt_count, fallback_count, source_tier, 3 more }`
+
+      - `eligible_attempt_count: integer`
+
+        Eligible routing attempts in the evaluated window.
+
+      - `fallback_count: integer`
+
+        Eligible attempts downgraded to standard due to capacity.
+
+      - `source_tier: "fast"`
+
+        Effective requested service tier.
+
+        - `"fast"`
+
+      - `threshold: number`
+
+      - `type: "service_tier_fallback_rate" (default: "service_tier_fallback_rate")`
+
+        - `"service_tier_fallback_rate"`
+
+      - `value: number`
+
+        Fallback count divided by eligible attempt count.
+
+  - `object: "health.alert" or "service_health.alert"`
+
+    - `"health.alert"`
+
+    - `"service_health.alert"`
+
+  - `occurred_at: integer`
+
+    Evaluated transition time, in Unix seconds.
+
+  - `type: "triggered" or "resolved"`
+
+    - `"triggered"`
+
+    - `"resolved"`
+
+  - `window: object { ended_at, started_at }`
+
+    - `ended_at: integer`
+
+      Exclusive window end, in Unix seconds.
+
+    - `started_at: integer`
+
+      Inclusive window start, in Unix seconds.
+
+  - `group_by: optional array of string`
+
+    Present only on legacy notifications.
+
 # Invites
 
 ## Create invite
@@ -9179,6 +10696,40 @@ curl -X POST https://api.openai.com/v1/organization/projects/proj_abc \
 
     `active` or `archived`
 
+### Project API Key Spend Limit
+
+- `ProjectAPIKeySpendLimit object { currency, enforcement, interval, threshold_amount }`
+
+  Represents a hard spend limit configured for a project API key.
+
+  - `currency: "USD" (default: "USD")`
+
+    The currency for the threshold amount. Currently, only `USD` is supported.
+
+    - `"USD"`
+
+  - `enforcement: object { status }`
+
+    The current enforcement state of the hard spend limit.
+
+    - `status: "inactive" or "enforcing"`
+
+      The status is `enforcing` while the spend limit is blocking requests made with this API key, and `inactive` otherwise.
+
+      - `"inactive"`
+
+      - `"enforcing"`
+
+  - `interval: "month" (default: "month")`
+
+    The time interval for evaluating spend against the threshold. Currently, only `month` is supported.
+
+    - `"month"`
+
+  - `threshold_amount: integer`
+
+    The monthly hard spend limit amount, in USD cents.
+
 ### Project Residency
 
 - `ProjectResidency = "GLOBAL" or "US_STORAGE_PROCESSING" or "EU_STORAGE_PROCESSING" or 12 more`
@@ -9268,7 +10819,16 @@ curl -X DELETE https://api.openai.com/v1/organization/projects/proj_abc/api_keys
 
 **get** `/organization/projects/{project_id}/api_keys`
 
-Returns a list of API keys in the project.
+Returns a list of API keys in the project. Use `status` to list active,
+inactive, or all retained keys. Inactive keys include expired, disabled,
+and revoked keys. Omitting `status` preserves the existing results and
+ordering, which can include expired keys.
+
+Status-filtered lists may take time to reflect changes, including revocations.
+Keep filters unchanged between pages; each page is a separate read. To check
+a known key's current retained metadata, use the retrieve endpoint with
+`include_disabled=true`. Keys whose owner or redacted value is no longer
+retained are omitted.
 
 ### Path Parameters
 
@@ -9288,13 +10848,23 @@ Returns a list of API keys in the project.
 
 - `owner_project_access: optional "active" or "inactive" or "any"`
 
-  Filter API keys by whether the owner currently has effective access to the project. Use `active` for owners with access, `inactive` for owners without access, or `any` for all enabled project API keys. If omitted, the endpoint applies its existing membership-based visibility rules, which may exclude some enabled keys.
+  Filter API keys by whether the owner currently has effective access to the project. Use `active` for owners with access, `inactive` for owners without access, or `any` to include retained keys whose owners have lost access. This filter is independent of the key's `status`. If omitted, the endpoint applies its existing membership-based visibility rules.
 
   - `"active"`
 
   - `"inactive"`
 
   - `"any"`
+
+- `status: optional "active" or "inactive" or "all"`
+
+  Filter by the credential's status, independently of its owner's project access. Use `active` for enabled, unexpired keys, `inactive` for expired, disabled, or revoked keys, or `all` for both. If omitted, existing results and ordering are preserved, which can include expired keys.
+
+  - `"active"`
+
+  - `"inactive"`
+
+  - `"all"`
 
 ### Returns
 
@@ -9396,11 +10966,55 @@ Returns a list of API keys in the project.
 
     The redacted value of the API key
 
+  - `status: "active" or "inactive"`
+
+    - `"active"`
+
+    - `"inactive"`
+
+  - `deleted_at: optional integer or null`
+
+    The Unix timestamp (in seconds) when the key was revoked, or null if unavailable.
+
+    `format: unixtime`
+
   - `expires_at: optional integer or null`
 
     The Unix timestamp (in seconds) when the API key expires, or null if it does not expire.
 
     `format: unixtime`
+
+  - `spend_limit: optional ProjectAPIKeySpendLimit or null`
+
+    Represents a hard spend limit configured for a project API key.
+
+    - `currency: "USD" (default: "USD")`
+
+      The currency for the threshold amount. Currently, only `USD` is supported.
+
+      - `"USD"`
+
+    - `enforcement: object { status }`
+
+      The current enforcement state of the hard spend limit.
+
+      - `status: "inactive" or "enforcing"`
+
+        The status is `enforcing` while the spend limit is blocking requests made with this API key, and `inactive` otherwise.
+
+        - `"inactive"`
+
+        - `"enforcing"`
+
+    - `interval: "month" (default: "month")`
+
+      The time interval for evaluating spend against the threshold. Currently, only `month` is supported.
+
+      - `"month"`
+
+    - `threshold_amount: integer`
+
+      The monthly hard spend limit amount, in USD cents.
 
 - `has_more: boolean`
 
@@ -9415,7 +11029,106 @@ Returns a list of API keys in the project.
 ### Example
 
 ```http
-curl https://api.openai.com/v1/organization/projects/proj_abc/api_keys?after=key_abc&limit=20&owner_project_access=any \
+curl https://api.openai.com/v1/organization/projects/$PROJECT_ID/api_keys \
+    -H "Authorization: Bearer $OPENAI_ADMIN_KEY"
+```
+
+#### 200 — Example
+
+```json
+{
+  "data": [
+    {
+      "id": "id",
+      "created_at": 0,
+      "last_used_at": 0,
+      "name": "name",
+      "object": "organization.project.api_key",
+      "owner": {
+        "service_account": {
+          "id": "id",
+          "created_at": 0,
+          "name": "name",
+          "role": "role"
+        },
+        "type": "user",
+        "user": {
+          "id": "id",
+          "created_at": 0,
+          "email": "email",
+          "name": "name",
+          "role": "role"
+        }
+      },
+      "owner_project_access": "active",
+      "redacted_value": "redacted_value",
+      "status": "active",
+      "deleted_at": 0,
+      "expires_at": 0,
+      "spend_limit": {
+        "currency": "USD",
+        "enforcement": {
+          "status": "inactive"
+        },
+        "interval": "month",
+        "threshold_amount": 0
+      }
+    }
+  ],
+  "has_more": true,
+  "object": "list",
+  "first_id": "first_id",
+  "last_id": "last_id"
+}
+```
+
+### List inactive keys
+
+```http
+curl "https://api.openai.com/v1/organization/projects/proj_abc/api_keys?status=inactive&limit=20&owner_project_access=any" \
+  -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
+  -H "Content-Type: application/json"
+```
+
+#### Response example
+
+```json
+{
+    "object": "list",
+    "data": [
+        {
+            "object": "organization.project.api_key",
+            "redacted_value": "sk-abc...def",
+            "name": "Revoked API Key",
+            "created_at": 1711471533,
+            "status": "inactive",
+            "deleted_at": 1711557933,
+            "expires_at": null,
+            "last_used_at": 1711471534,
+            "id": "key_revoked",
+            "owner_project_access": "active",
+            "owner": {
+                "type": "user",
+                "user": {
+                    "id": "user_abc",
+                    "name": "First Last",
+                    "email": "user@example.com",
+                    "role": "owner",
+                    "created_at": 1711471533
+                }
+            }
+        }
+    ],
+    "first_id": "key_revoked",
+    "last_id": "key_revoked",
+    "has_more": false
+}
+```
+
+### List project keys
+
+```http
+curl "https://api.openai.com/v1/organization/projects/proj_abc/api_keys?limit=20&owner_project_access=any" \
   -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
   -H "Content-Type: application/json"
 ```
@@ -9431,6 +11144,9 @@ curl https://api.openai.com/v1/organization/projects/proj_abc/api_keys?after=key
             "redacted_value": "sk-abc...def",
             "name": "My API Key",
             "created_at": 1711471533,
+            "status": "active",
+            "deleted_at": null,
+            "expires_at": null,
             "last_used_at": 1711471534,
             "id": "key_abc",
             "owner_project_access": "active",
@@ -9447,7 +11163,7 @@ curl https://api.openai.com/v1/organization/projects/proj_abc/api_keys?after=key
         }
     ],
     "first_id": "key_abc",
-    "last_id": "key_xyz",
+    "last_id": "key_abc",
     "has_more": false
 }
 ```
@@ -9456,7 +11172,13 @@ curl https://api.openai.com/v1/organization/projects/proj_abc/api_keys?after=key
 
 **get** `/organization/projects/{project_id}/api_keys/{api_key_id}`
 
-Retrieves an API key in the project.
+Retrieves an API key's current retained metadata in the project.
+
+Set `include_disabled=true` to retrieve disabled or revoked keys, or active
+keys whose owners have lost project access. Revoked keys return
+`status: "inactive"`. Without this option, existing not-found responses are
+preserved. Keys whose owner or redacted value is no longer retained return
+`404` even when `include_disabled=true`.
 
 ### Path Parameters
 
@@ -9468,9 +11190,15 @@ Retrieves an API key in the project.
 
   The ID of the API key.
 
+### Query Parameters
+
+- `include_disabled: optional boolean (default: false)`
+
+  Allow retrieval of disabled or revoked keys with retained owner and redacted metadata. Also returns active keys whose owners have lost project access; their `owner_project_access` is `inactive`. Defaults to `false`, preserving existing not-found responses.
+
 ### Returns
 
-- `ProjectAPIKey object { id, created_at, last_used_at, 6 more }`
+- `ProjectAPIKey object { id, created_at, last_used_at, 9 more }`
 
   Represents an individual API key in a project.
 
@@ -9570,16 +11298,108 @@ Retrieves an API key in the project.
 
     The redacted value of the API key
 
+  - `status: "active" or "inactive"`
+
+    - `"active"`
+
+    - `"inactive"`
+
+  - `deleted_at: optional integer or null`
+
+    The Unix timestamp (in seconds) when the key was revoked, or null if unavailable.
+
+    `format: unixtime`
+
   - `expires_at: optional integer or null`
 
     The Unix timestamp (in seconds) when the API key expires, or null if it does not expire.
 
     `format: unixtime`
 
+  - `spend_limit: optional ProjectAPIKeySpendLimit or null`
+
+    Represents a hard spend limit configured for a project API key.
+
+    - `currency: "USD" (default: "USD")`
+
+      The currency for the threshold amount. Currently, only `USD` is supported.
+
+      - `"USD"`
+
+    - `enforcement: object { status }`
+
+      The current enforcement state of the hard spend limit.
+
+      - `status: "inactive" or "enforcing"`
+
+        The status is `enforcing` while the spend limit is blocking requests made with this API key, and `inactive` otherwise.
+
+        - `"inactive"`
+
+        - `"enforcing"`
+
+    - `interval: "month" (default: "month")`
+
+      The time interval for evaluating spend against the threshold. Currently, only `month` is supported.
+
+      - `"month"`
+
+    - `threshold_amount: integer`
+
+      The monthly hard spend limit amount, in USD cents.
+
 ### Example
 
 ```http
-curl https://api.openai.com/v1/organization/projects/proj_abc/api_keys/key_abc \
+curl https://api.openai.com/v1/organization/projects/$PROJECT_ID/api_keys/$API_KEY_ID \
+    -H "Authorization: Bearer $OPENAI_ADMIN_KEY"
+```
+
+#### 200 — Example
+
+```json
+{
+  "id": "id",
+  "created_at": 0,
+  "last_used_at": 0,
+  "name": "name",
+  "object": "organization.project.api_key",
+  "owner": {
+    "service_account": {
+      "id": "id",
+      "created_at": 0,
+      "name": "name",
+      "role": "role"
+    },
+    "type": "user",
+    "user": {
+      "id": "id",
+      "created_at": 0,
+      "email": "email",
+      "name": "name",
+      "role": "role"
+    }
+  },
+  "owner_project_access": "active",
+  "redacted_value": "redacted_value",
+  "status": "active",
+  "deleted_at": 0,
+  "expires_at": 0,
+  "spend_limit": {
+    "currency": "USD",
+    "enforcement": {
+      "status": "inactive"
+    },
+    "interval": "month",
+    "threshold_amount": 0
+  }
+}
+```
+
+### Retrieve a key
+
+```http
+curl "https://api.openai.com/v1/organization/projects/proj_abc/api_keys/key_abc" \
   -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
   -H "Content-Type: application/json"
 ```
@@ -9592,8 +11412,46 @@ curl https://api.openai.com/v1/organization/projects/proj_abc/api_keys/key_abc \
     "redacted_value": "sk-abc...def",
     "name": "My API Key",
     "created_at": 1711471533,
+    "status": "active",
+    "deleted_at": null,
+    "expires_at": null,
     "last_used_at": 1711471534,
     "id": "key_abc",
+    "owner_project_access": "active",
+    "owner": {
+        "type": "user",
+        "user": {
+            "id": "user_abc",
+            "name": "First Last",
+            "email": "user@example.com",
+            "role": "owner",
+            "created_at": 1711471533
+        }
+    }
+}
+```
+
+### Retrieve a revoked key
+
+```http
+curl "https://api.openai.com/v1/organization/projects/proj_abc/api_keys/key_revoked?include_disabled=true" \
+  -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
+  -H "Content-Type: application/json"
+```
+
+#### Response example
+
+```json
+{
+    "object": "organization.project.api_key",
+    "redacted_value": "sk-abc...def",
+    "name": "Revoked API Key",
+    "created_at": 1711471533,
+    "status": "inactive",
+    "deleted_at": 1711557933,
+    "expires_at": null,
+    "last_used_at": 1711471534,
+    "id": "key_revoked",
     "owner_project_access": "active",
     "owner": {
         "type": "user",
@@ -9612,11 +11470,12 @@ curl https://api.openai.com/v1/organization/projects/proj_abc/api_keys/key_abc \
 
 **post** `/organization/projects/{project_id}/api_keys/{api_key_id}`
 
-Updates the scopes and/or expiration of an existing API key in the project, including a
-service-account-owned key. Requires permission to write project API keys.
+Updates the scopes, expiration, or monthly hard spend limit of an existing
+project API key, including keys owned by service accounts. Requires
+permission to write project API keys.
 
-Provide at least one of `scopes` or `expires_in_seconds`. Omitted fields stay
-unchanged; neither field accepts `null`. Both changes are saved together.
+Provide at least one of `scopes`, `expires_in_seconds`, or `spend_limit`.
+Omitted fields stay unchanged. Set `spend_limit` to `null` to remove the limit.
 
 `scopes` replaces the key's scope restrictions using the same scope identifiers
 as the dashboard. An empty array means All permissions, subject to the owner's
@@ -9654,9 +11513,31 @@ Content type: `application/json`
 
   Replace the API key scope restrictions. Omit to leave scopes unchanged. An empty array removes key restrictions (All permissions), subject to the owner's effective permissions. Use ["api.all.read"] for read-only access. Scopes do not change the owner's roles or grant administrative permissions.
 
+- `spend_limit: optional object { currency, interval, threshold_amount }  or null`
+
+  The monthly hard spend limit for this API key. Set to `null` to remove the limit.
+
+  - `currency: "USD" (default: "USD")`
+
+    The currency for the threshold amount. Currently, only `USD` is supported.
+
+    - `"USD"`
+
+  - `interval: "month" (default: "month")`
+
+    The time interval for evaluating spend against the threshold. Currently, only `month` is supported.
+
+    - `"month"`
+
+  - `threshold_amount: integer`
+
+    The monthly hard spend limit amount, in USD cents.
+
+    `minimum: 1`
+
 ### Returns
 
-- `ProjectAPIKey object { id, created_at, last_used_at, 6 more }`
+- `ProjectAPIKey object { id, created_at, last_used_at, 9 more }`
 
   Represents an individual API key in a project.
 
@@ -9756,11 +11637,55 @@ Content type: `application/json`
 
     The redacted value of the API key
 
+  - `status: "active" or "inactive"`
+
+    - `"active"`
+
+    - `"inactive"`
+
+  - `deleted_at: optional integer or null`
+
+    The Unix timestamp (in seconds) when the key was revoked, or null if unavailable.
+
+    `format: unixtime`
+
   - `expires_at: optional integer or null`
 
     The Unix timestamp (in seconds) when the API key expires, or null if it does not expire.
 
     `format: unixtime`
+
+  - `spend_limit: optional ProjectAPIKeySpendLimit or null`
+
+    Represents a hard spend limit configured for a project API key.
+
+    - `currency: "USD" (default: "USD")`
+
+      The currency for the threshold amount. Currently, only `USD` is supported.
+
+      - `"USD"`
+
+    - `enforcement: object { status }`
+
+      The current enforcement state of the hard spend limit.
+
+      - `status: "inactive" or "enforcing"`
+
+        The status is `enforcing` while the spend limit is blocking requests made with this API key, and `inactive` otherwise.
+
+        - `"inactive"`
+
+        - `"enforcing"`
+
+    - `interval: "month" (default: "month")`
+
+      The time interval for evaluating spend against the threshold. Currently, only `month` is supported.
+
+      - `"month"`
+
+    - `threshold_amount: integer`
+
+      The monthly hard spend limit amount, in USD cents.
 
 ### Example
 
@@ -9779,6 +11704,8 @@ curl -X POST https://api.openai.com/v1/organization/projects/proj_abc/api_keys/k
     "redacted_value": "sk-abc...def",
     "name": "My API Key",
     "created_at": 1711471533,
+    "status": "active",
+    "deleted_at": null,
     "expires_at": 1711557933,
     "last_used_at": null,
     "id": "key_abc",
@@ -9811,7 +11738,7 @@ curl -X POST https://api.openai.com/v1/organization/projects/proj_abc/api_keys/k
 
 ### Project API Key
 
-- `ProjectAPIKey object { id, created_at, last_used_at, 6 more }`
+- `ProjectAPIKey object { id, created_at, last_used_at, 9 more }`
 
   Represents an individual API key in a project.
 
@@ -9911,11 +11838,55 @@ curl -X POST https://api.openai.com/v1/organization/projects/proj_abc/api_keys/k
 
     The redacted value of the API key
 
+  - `status: "active" or "inactive"`
+
+    - `"active"`
+
+    - `"inactive"`
+
+  - `deleted_at: optional integer or null`
+
+    The Unix timestamp (in seconds) when the key was revoked, or null if unavailable.
+
+    `format: unixtime`
+
   - `expires_at: optional integer or null`
 
     The Unix timestamp (in seconds) when the API key expires, or null if it does not expire.
 
     `format: unixtime`
+
+  - `spend_limit: optional ProjectAPIKeySpendLimit or null`
+
+    Represents a hard spend limit configured for a project API key.
+
+    - `currency: "USD" (default: "USD")`
+
+      The currency for the threshold amount. Currently, only `USD` is supported.
+
+      - `"USD"`
+
+    - `enforcement: object { status }`
+
+      The current enforcement state of the hard spend limit.
+
+      - `status: "inactive" or "enforcing"`
+
+        The status is `enforcing` while the spend limit is blocking requests made with this API key, and `inactive` otherwise.
+
+        - `"inactive"`
+
+        - `"enforcing"`
+
+    - `interval: "month" (default: "month")`
+
+      The time interval for evaluating spend against the threshold. Currently, only `month` is supported.
+
+      - `"month"`
+
+    - `threshold_amount: integer`
+
+      The monthly hard spend limit amount, in USD cents.
 
 # Certificates
 
@@ -11608,6 +13579,1331 @@ curl https://api.openai.com/v1/projects/proj_abc123/groups/group_01J1F8ABCDXYZ/r
 
     `format: unixtime`
 
+# Health
+
+# Alert Rules
+
+## Create a project health alert rule
+
+**post** `/organization/projects/{project_id}/health/alert_rules`
+
+Create a project-owned health alert rule. Project filters are bound to the URL project.
+
+### Path Parameters
+
+- `project_id: string`
+
+  `minLength: 1`, `maxLength: 128`
+
+### Body Parameters
+
+Content type: `application/json`
+
+- `condition: ErrorRate { threshold, type, window_seconds, 2 more }  or PromptCacheHitRate { threshold, type }  or RateLimitUtilization { metric, type, consecutive_minutes, threshold }  or ServiceTierFallbackRate { threshold, type, source_tier }`
+
+  - `ErrorRate object { threshold, type, window_seconds, 2 more }`
+
+    - `threshold: number`
+
+      `minimum: 0`, `maximum: 1`
+
+    - `type: "error_rate" (default: "error_rate")`
+
+      - `"error_rate"`
+
+    - `window_seconds: integer`
+
+      Evaluation window in seconds. Must be 300, 900, or 1800 (5, 15, or 30 minutes).
+
+      `minimum: 300`, `maximum: 1800`
+
+    - `status_class: optional "all" or "4xx" or "5xx"`
+
+      - `"all"`
+
+      - `"4xx"`
+
+      - `"5xx"`
+
+    - `status_codes: optional array of number or null`
+
+      `minItems: 1`, `maxItems: 100`
+
+  - `PromptCacheHitRate object { threshold, type }`
+
+    - `threshold: number`
+
+      `minimum: 0`, `maximum: 1`
+
+    - `type: "prompt_cache_hit_rate" (default: "prompt_cache_hit_rate")`
+
+      - `"prompt_cache_hit_rate"`
+
+  - `RateLimitUtilization object { metric, type, consecutive_minutes, threshold }`
+
+    - `metric: "rpm" or "tpm"`
+
+      - `"rpm"`
+
+      - `"tpm"`
+
+    - `type: "rate_limit_utilization" (default: "rate_limit_utilization")`
+
+      - `"rate_limit_utilization"`
+
+    - `consecutive_minutes: optional integer or null`
+
+      `minimum: 1`, `maximum: 60`
+
+    - `threshold: optional number or null`
+
+      `minimum: 0`, `maximum: 1`
+
+  - `ServiceTierFallbackRate object { threshold, type, source_tier }`
+
+    - `threshold: number`
+
+      `minimum: 0`, `maximum: 1`
+
+    - `type: "service_tier_fallback_rate" (default: "service_tier_fallback_rate")`
+
+      - `"service_tier_fallback_rate"`
+
+    - `source_tier: optional "fast" or null`
+
+      - `"fast"`
+
+- `name: string`
+
+  `minLength: 1`, `maxLength: 256`
+
+- `enabled: optional boolean or null`
+
+- `filters: optional object { models, observability_tags, project_ids, service_tiers }  or null`
+
+  - `models: optional array of string or null`
+
+    `maxItems: 64`
+
+  - `observability_tags: optional array of string`
+
+    `maxItems: 64`
+
+  - `project_ids: optional array of string or null`
+
+    `maxItems: 200`
+
+  - `service_tiers: optional array of "default" or "priority" or "flex" or "scale" or null`
+
+    `maxItems: 16`
+
+    - `"default"`
+
+    - `"priority"`
+
+    - `"flex"`
+
+    - `"scale"`
+
+- `notifications: optional object { email, webhook }  or null`
+
+  - `email: optional object { addresses, enabled, org_owners, project_owners }`
+
+    - `addresses: optional array of string`
+
+      `maxItems: 20`
+
+    - `enabled: optional boolean`
+
+    - `org_owners: optional boolean`
+
+    - `project_owners: optional boolean`
+
+  - `webhook: optional object { enabled }`
+
+    - `enabled: optional boolean`
+
+### Returns
+
+- `HealthAlertRule object { id, condition, created_at, 8 more }`
+
+  - `id: string`
+
+  - `condition: ErrorRate { status_class, status_codes, threshold, 2 more }  or PromptCacheHitRate { threshold, type }  or RateLimitUtilization { consecutive_minutes, metric, threshold, type }  or ServiceTierFallbackRate { source_tier, threshold, type }`
+
+    - `ErrorRate object { status_class, status_codes, threshold, 2 more }`
+
+      - `status_class: "all" or "4xx" or "5xx"`
+
+        - `"all"`
+
+        - `"4xx"`
+
+        - `"5xx"`
+
+      - `status_codes: array of number or null`
+
+      - `threshold: number`
+
+      - `type: "error_rate" (default: "error_rate")`
+
+        - `"error_rate"`
+
+      - `window_seconds: integer`
+
+    - `PromptCacheHitRate object { threshold, type }`
+
+      - `threshold: number`
+
+      - `type: "prompt_cache_hit_rate" (default: "prompt_cache_hit_rate")`
+
+        - `"prompt_cache_hit_rate"`
+
+    - `RateLimitUtilization object { consecutive_minutes, metric, threshold, type }`
+
+      - `consecutive_minutes: integer`
+
+      - `metric: "rpm" or "tpm"`
+
+        - `"rpm"`
+
+        - `"tpm"`
+
+      - `threshold: number`
+
+      - `type: "rate_limit_utilization" (default: "rate_limit_utilization")`
+
+        - `"rate_limit_utilization"`
+
+    - `ServiceTierFallbackRate object { source_tier, threshold, type }`
+
+      - `source_tier: "fast"`
+
+        - `"fast"`
+
+      - `threshold: number`
+
+      - `type: "service_tier_fallback_rate" (default: "service_tier_fallback_rate")`
+
+        - `"service_tier_fallback_rate"`
+
+  - `created_at: integer`
+
+  - `enabled: boolean`
+
+  - `filters: object { models, observability_tags, project_ids, service_tiers }`
+
+    - `models: array of string`
+
+    - `observability_tags: array of string`
+
+    - `project_ids: array of string`
+
+    - `service_tiers: array of "default" or "priority" or "flex" or "scale"`
+
+      - `"default"`
+
+      - `"priority"`
+
+      - `"flex"`
+
+      - `"scale"`
+
+  - `name: string`
+
+  - `notifications: object { email, webhook }`
+
+    - `email: object { addresses, enabled, org_owners, project_owners }`
+
+      - `addresses: array of string`
+
+      - `enabled: boolean`
+
+      - `org_owners: boolean`
+
+      - `project_owners: boolean`
+
+    - `webhook: object { enabled }`
+
+      - `enabled: boolean`
+
+  - `object: "health.alert_rule" (default: "health.alert_rule")`
+
+    - `"health.alert_rule"`
+
+  - `organization_id: string`
+
+  - `updated_at: integer`
+
+  - `version: integer`
+
+### Example
+
+```http
+curl -X POST https://api.openai.com/v1/organization/projects/proj_example/health/alert_rules \
+  -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Project API errors",
+    "condition": {
+      "type": "error_rate",
+      "threshold": 0.05,
+      "window_seconds": 300
+    },
+    "notifications": {
+      "email": {
+        "enabled": true,
+        "project_owners": true
+      }
+    }
+  }'
+```
+
+#### 200 — Example
+
+```json
+{
+  "id": "id",
+  "condition": {
+    "status_class": "all",
+    "status_codes": [
+      0
+    ],
+    "threshold": 0,
+    "type": "error_rate",
+    "window_seconds": 0
+  },
+  "created_at": 0,
+  "enabled": true,
+  "filters": {
+    "models": [
+      "string"
+    ],
+    "observability_tags": [
+      "string"
+    ],
+    "project_ids": [
+      "string"
+    ],
+    "service_tiers": [
+      "default"
+    ]
+  },
+  "name": "name",
+  "notifications": {
+    "email": {
+      "addresses": [
+        "string"
+      ],
+      "enabled": true,
+      "org_owners": true,
+      "project_owners": true
+    },
+    "webhook": {
+      "enabled": true
+    }
+  },
+  "object": "health.alert_rule",
+  "organization_id": "organization_id",
+  "updated_at": 0,
+  "version": 0
+}
+```
+
+## Delete a project health alert rule
+
+**delete** `/organization/projects/{project_id}/health/alert_rules/{alert_rule_id}`
+
+Delete a project-owned health alert rule using its current version.
+
+### Path Parameters
+
+- `project_id: string`
+
+  `minLength: 1`, `maxLength: 128`
+
+- `alert_rule_id: string`
+
+  `pattern: ^alertrule_[0-9a-f]{32}$`
+
+### Query Parameters
+
+- `expected_version: integer`
+
+  `minimum: 1`
+
+### Returns
+
+- `DeletedHealthAlertRule object { id, deleted, object }`
+
+  - `id: string`
+
+  - `deleted: boolean`
+
+  - `object: "health.alert_rule.deleted" (default: "health.alert_rule.deleted")`
+
+    - `"health.alert_rule.deleted"`
+
+### Example
+
+```http
+curl -X DELETE 'https://api.openai.com/v1/organization/projects/proj_example/health/alert_rules/alertrule_22222222222222222222222222222222?expected_version=2' \
+  -H "Authorization: Bearer $OPENAI_ADMIN_KEY"
+```
+
+#### Response example
+
+```json
+{
+  "id": "alertrule_22222222222222222222222222222222",
+  "object": "health.alert_rule.deleted",
+  "deleted": true
+}
+```
+
+## List project health alert rules
+
+**get** `/organization/projects/{project_id}/health/alert_rules`
+
+List health alert rules owned by this project. Follow next even when a page has no data.
+
+### Path Parameters
+
+- `project_id: string`
+
+  `minLength: 1`, `maxLength: 128`
+
+### Query Parameters
+
+- `enabled: optional boolean`
+
+- `limit: optional integer`
+
+  `minimum: 1`, `maximum: 100`
+
+- `page: optional string`
+
+  `maxLength: 8192`
+
+- `type: optional "error_rate" or "prompt_cache_hit_rate" or "rate_limit_utilization" or "service_tier_fallback_rate"`
+
+  - `"error_rate"`
+
+  - `"prompt_cache_hit_rate"`
+
+  - `"rate_limit_utilization"`
+
+  - `"service_tier_fallback_rate"`
+
+### Returns
+
+- `data: array of HealthAlertRule`
+
+  - `id: string`
+
+  - `condition: ErrorRate { status_class, status_codes, threshold, 2 more }  or PromptCacheHitRate { threshold, type }  or RateLimitUtilization { consecutive_minutes, metric, threshold, type }  or ServiceTierFallbackRate { source_tier, threshold, type }`
+
+    - `ErrorRate object { status_class, status_codes, threshold, 2 more }`
+
+      - `status_class: "all" or "4xx" or "5xx"`
+
+        - `"all"`
+
+        - `"4xx"`
+
+        - `"5xx"`
+
+      - `status_codes: array of number or null`
+
+      - `threshold: number`
+
+      - `type: "error_rate" (default: "error_rate")`
+
+        - `"error_rate"`
+
+      - `window_seconds: integer`
+
+    - `PromptCacheHitRate object { threshold, type }`
+
+      - `threshold: number`
+
+      - `type: "prompt_cache_hit_rate" (default: "prompt_cache_hit_rate")`
+
+        - `"prompt_cache_hit_rate"`
+
+    - `RateLimitUtilization object { consecutive_minutes, metric, threshold, type }`
+
+      - `consecutive_minutes: integer`
+
+      - `metric: "rpm" or "tpm"`
+
+        - `"rpm"`
+
+        - `"tpm"`
+
+      - `threshold: number`
+
+      - `type: "rate_limit_utilization" (default: "rate_limit_utilization")`
+
+        - `"rate_limit_utilization"`
+
+    - `ServiceTierFallbackRate object { source_tier, threshold, type }`
+
+      - `source_tier: "fast"`
+
+        - `"fast"`
+
+      - `threshold: number`
+
+      - `type: "service_tier_fallback_rate" (default: "service_tier_fallback_rate")`
+
+        - `"service_tier_fallback_rate"`
+
+  - `created_at: integer`
+
+  - `enabled: boolean`
+
+  - `filters: object { models, observability_tags, project_ids, service_tiers }`
+
+    - `models: array of string`
+
+    - `observability_tags: array of string`
+
+    - `project_ids: array of string`
+
+    - `service_tiers: array of "default" or "priority" or "flex" or "scale"`
+
+      - `"default"`
+
+      - `"priority"`
+
+      - `"flex"`
+
+      - `"scale"`
+
+  - `name: string`
+
+  - `notifications: object { email, webhook }`
+
+    - `email: object { addresses, enabled, org_owners, project_owners }`
+
+      - `addresses: array of string`
+
+      - `enabled: boolean`
+
+      - `org_owners: boolean`
+
+      - `project_owners: boolean`
+
+    - `webhook: object { enabled }`
+
+      - `enabled: boolean`
+
+  - `object: "health.alert_rule" (default: "health.alert_rule")`
+
+    - `"health.alert_rule"`
+
+  - `organization_id: string`
+
+  - `updated_at: integer`
+
+  - `version: integer`
+
+- `has_more: boolean`
+
+- `next: string or null`
+
+- `object: "page" (default: "page")`
+
+  - `"page"`
+
+### Example
+
+```http
+curl 'https://api.openai.com/v1/organization/projects/proj_example/health/alert_rules?limit=20' \
+  -H "Authorization: Bearer $OPENAI_ADMIN_KEY"
+```
+
+#### 200 — Example
+
+```json
+{
+  "data": [
+    {
+      "id": "id",
+      "condition": {
+        "status_class": "all",
+        "status_codes": [
+          0
+        ],
+        "threshold": 0,
+        "type": "error_rate",
+        "window_seconds": 0
+      },
+      "created_at": 0,
+      "enabled": true,
+      "filters": {
+        "models": [
+          "string"
+        ],
+        "observability_tags": [
+          "string"
+        ],
+        "project_ids": [
+          "string"
+        ],
+        "service_tiers": [
+          "default"
+        ]
+      },
+      "name": "name",
+      "notifications": {
+        "email": {
+          "addresses": [
+            "string"
+          ],
+          "enabled": true,
+          "org_owners": true,
+          "project_owners": true
+        },
+        "webhook": {
+          "enabled": true
+        }
+      },
+      "object": "health.alert_rule",
+      "organization_id": "organization_id",
+      "updated_at": 0,
+      "version": 0
+    }
+  ],
+  "has_more": true,
+  "next": "next",
+  "object": "page"
+}
+```
+
+## Retrieve a project health alert rule
+
+**get** `/organization/projects/{project_id}/health/alert_rules/{alert_rule_id}`
+
+Retrieve the current configuration of a health alert rule owned by this project.
+
+### Path Parameters
+
+- `project_id: string`
+
+  `minLength: 1`, `maxLength: 128`
+
+- `alert_rule_id: string`
+
+  `pattern: ^alertrule_[0-9a-f]{32}$`
+
+### Returns
+
+- `HealthAlertRule object { id, condition, created_at, 8 more }`
+
+  - `id: string`
+
+  - `condition: ErrorRate { status_class, status_codes, threshold, 2 more }  or PromptCacheHitRate { threshold, type }  or RateLimitUtilization { consecutive_minutes, metric, threshold, type }  or ServiceTierFallbackRate { source_tier, threshold, type }`
+
+    - `ErrorRate object { status_class, status_codes, threshold, 2 more }`
+
+      - `status_class: "all" or "4xx" or "5xx"`
+
+        - `"all"`
+
+        - `"4xx"`
+
+        - `"5xx"`
+
+      - `status_codes: array of number or null`
+
+      - `threshold: number`
+
+      - `type: "error_rate" (default: "error_rate")`
+
+        - `"error_rate"`
+
+      - `window_seconds: integer`
+
+    - `PromptCacheHitRate object { threshold, type }`
+
+      - `threshold: number`
+
+      - `type: "prompt_cache_hit_rate" (default: "prompt_cache_hit_rate")`
+
+        - `"prompt_cache_hit_rate"`
+
+    - `RateLimitUtilization object { consecutive_minutes, metric, threshold, type }`
+
+      - `consecutive_minutes: integer`
+
+      - `metric: "rpm" or "tpm"`
+
+        - `"rpm"`
+
+        - `"tpm"`
+
+      - `threshold: number`
+
+      - `type: "rate_limit_utilization" (default: "rate_limit_utilization")`
+
+        - `"rate_limit_utilization"`
+
+    - `ServiceTierFallbackRate object { source_tier, threshold, type }`
+
+      - `source_tier: "fast"`
+
+        - `"fast"`
+
+      - `threshold: number`
+
+      - `type: "service_tier_fallback_rate" (default: "service_tier_fallback_rate")`
+
+        - `"service_tier_fallback_rate"`
+
+  - `created_at: integer`
+
+  - `enabled: boolean`
+
+  - `filters: object { models, observability_tags, project_ids, service_tiers }`
+
+    - `models: array of string`
+
+    - `observability_tags: array of string`
+
+    - `project_ids: array of string`
+
+    - `service_tiers: array of "default" or "priority" or "flex" or "scale"`
+
+      - `"default"`
+
+      - `"priority"`
+
+      - `"flex"`
+
+      - `"scale"`
+
+  - `name: string`
+
+  - `notifications: object { email, webhook }`
+
+    - `email: object { addresses, enabled, org_owners, project_owners }`
+
+      - `addresses: array of string`
+
+      - `enabled: boolean`
+
+      - `org_owners: boolean`
+
+      - `project_owners: boolean`
+
+    - `webhook: object { enabled }`
+
+      - `enabled: boolean`
+
+  - `object: "health.alert_rule" (default: "health.alert_rule")`
+
+    - `"health.alert_rule"`
+
+  - `organization_id: string`
+
+  - `updated_at: integer`
+
+  - `version: integer`
+
+### Example
+
+```http
+curl https://api.openai.com/v1/organization/projects/proj_example/health/alert_rules/alertrule_22222222222222222222222222222222 \
+  -H "Authorization: Bearer $OPENAI_ADMIN_KEY"
+```
+
+#### 200 — Example
+
+```json
+{
+  "id": "id",
+  "condition": {
+    "status_class": "all",
+    "status_codes": [
+      0
+    ],
+    "threshold": 0,
+    "type": "error_rate",
+    "window_seconds": 0
+  },
+  "created_at": 0,
+  "enabled": true,
+  "filters": {
+    "models": [
+      "string"
+    ],
+    "observability_tags": [
+      "string"
+    ],
+    "project_ids": [
+      "string"
+    ],
+    "service_tiers": [
+      "default"
+    ]
+  },
+  "name": "name",
+  "notifications": {
+    "email": {
+      "addresses": [
+        "string"
+      ],
+      "enabled": true,
+      "org_owners": true,
+      "project_owners": true
+    },
+    "webhook": {
+      "enabled": true
+    }
+  },
+  "object": "health.alert_rule",
+  "organization_id": "organization_id",
+  "updated_at": 0,
+  "version": 0
+}
+```
+
+## Update a project health alert rule
+
+**post** `/organization/projects/{project_id}/health/alert_rules/{alert_rule_id}`
+
+Update a project-owned health alert rule using its current version. Omitted fields are preserved.
+
+### Path Parameters
+
+- `project_id: string`
+
+  `minLength: 1`, `maxLength: 128`
+
+- `alert_rule_id: string`
+
+  `pattern: ^alertrule_[0-9a-f]{32}$`
+
+### Body Parameters
+
+Content type: `application/json`
+
+- `expected_version: integer`
+
+  `minimum: 1`
+
+- `condition: optional ErrorRate { threshold, type, window_seconds, 2 more }  or PromptCacheHitRate { threshold, type }  or RateLimitUtilization { metric, type, consecutive_minutes, threshold }  or ServiceTierFallbackRate { threshold, type, source_tier }`
+
+  Update settings for the current condition type. To change the type, create a new alert rule.
+
+  - `ErrorRate object { threshold, type, window_seconds, 2 more }`
+
+    - `threshold: number`
+
+      `minimum: 0`, `maximum: 1`
+
+    - `type: "error_rate" (default: "error_rate")`
+
+      - `"error_rate"`
+
+    - `window_seconds: integer`
+
+      Evaluation window in seconds. Must be 300, 900, or 1800 (5, 15, or 30 minutes).
+
+      `minimum: 300`, `maximum: 1800`
+
+    - `status_class: optional "all" or "4xx" or "5xx"`
+
+      - `"all"`
+
+      - `"4xx"`
+
+      - `"5xx"`
+
+    - `status_codes: optional array of number or null`
+
+      `minItems: 1`, `maxItems: 100`
+
+  - `PromptCacheHitRate object { threshold, type }`
+
+    - `threshold: number`
+
+      `minimum: 0`, `maximum: 1`
+
+    - `type: "prompt_cache_hit_rate" (default: "prompt_cache_hit_rate")`
+
+      - `"prompt_cache_hit_rate"`
+
+  - `RateLimitUtilization object { metric, type, consecutive_minutes, threshold }`
+
+    - `metric: "rpm" or "tpm"`
+
+      - `"rpm"`
+
+      - `"tpm"`
+
+    - `type: "rate_limit_utilization" (default: "rate_limit_utilization")`
+
+      - `"rate_limit_utilization"`
+
+    - `consecutive_minutes: optional integer or null`
+
+      `minimum: 1`, `maximum: 60`
+
+    - `threshold: optional number or null`
+
+      `minimum: 0`, `maximum: 1`
+
+  - `ServiceTierFallbackRate object { threshold, type, source_tier }`
+
+    - `threshold: number`
+
+      `minimum: 0`, `maximum: 1`
+
+    - `type: "service_tier_fallback_rate" (default: "service_tier_fallback_rate")`
+
+      - `"service_tier_fallback_rate"`
+
+    - `source_tier: optional "fast" or null`
+
+      - `"fast"`
+
+- `enabled: optional boolean`
+
+- `filters: optional object { models, observability_tags, project_ids, service_tiers }`
+
+  - `models: optional array of string or null`
+
+    `maxItems: 64`
+
+  - `observability_tags: optional array of string`
+
+    `maxItems: 64`
+
+  - `project_ids: optional array of string or null`
+
+    `maxItems: 200`
+
+  - `service_tiers: optional array of "default" or "priority" or "flex" or "scale" or null`
+
+    `maxItems: 16`
+
+    - `"default"`
+
+    - `"priority"`
+
+    - `"flex"`
+
+    - `"scale"`
+
+- `name: optional string`
+
+  `minLength: 1`, `maxLength: 256`
+
+- `notifications: optional object { email, webhook }`
+
+  Partially update notification settings. Omitted channels and fields retain their current values. An empty object resets both channels to disabled.
+
+  - `email: optional object { addresses, enabled, org_owners, project_owners }`
+
+    - `addresses: optional array of string`
+
+      `maxItems: 20`
+
+    - `enabled: optional boolean`
+
+    - `org_owners: optional boolean`
+
+    - `project_owners: optional boolean`
+
+  - `webhook: optional object { enabled }`
+
+    - `enabled: optional boolean`
+
+### Returns
+
+- `HealthAlertRule object { id, condition, created_at, 8 more }`
+
+  - `id: string`
+
+  - `condition: ErrorRate { status_class, status_codes, threshold, 2 more }  or PromptCacheHitRate { threshold, type }  or RateLimitUtilization { consecutive_minutes, metric, threshold, type }  or ServiceTierFallbackRate { source_tier, threshold, type }`
+
+    - `ErrorRate object { status_class, status_codes, threshold, 2 more }`
+
+      - `status_class: "all" or "4xx" or "5xx"`
+
+        - `"all"`
+
+        - `"4xx"`
+
+        - `"5xx"`
+
+      - `status_codes: array of number or null`
+
+      - `threshold: number`
+
+      - `type: "error_rate" (default: "error_rate")`
+
+        - `"error_rate"`
+
+      - `window_seconds: integer`
+
+    - `PromptCacheHitRate object { threshold, type }`
+
+      - `threshold: number`
+
+      - `type: "prompt_cache_hit_rate" (default: "prompt_cache_hit_rate")`
+
+        - `"prompt_cache_hit_rate"`
+
+    - `RateLimitUtilization object { consecutive_minutes, metric, threshold, type }`
+
+      - `consecutive_minutes: integer`
+
+      - `metric: "rpm" or "tpm"`
+
+        - `"rpm"`
+
+        - `"tpm"`
+
+      - `threshold: number`
+
+      - `type: "rate_limit_utilization" (default: "rate_limit_utilization")`
+
+        - `"rate_limit_utilization"`
+
+    - `ServiceTierFallbackRate object { source_tier, threshold, type }`
+
+      - `source_tier: "fast"`
+
+        - `"fast"`
+
+      - `threshold: number`
+
+      - `type: "service_tier_fallback_rate" (default: "service_tier_fallback_rate")`
+
+        - `"service_tier_fallback_rate"`
+
+  - `created_at: integer`
+
+  - `enabled: boolean`
+
+  - `filters: object { models, observability_tags, project_ids, service_tiers }`
+
+    - `models: array of string`
+
+    - `observability_tags: array of string`
+
+    - `project_ids: array of string`
+
+    - `service_tiers: array of "default" or "priority" or "flex" or "scale"`
+
+      - `"default"`
+
+      - `"priority"`
+
+      - `"flex"`
+
+      - `"scale"`
+
+  - `name: string`
+
+  - `notifications: object { email, webhook }`
+
+    - `email: object { addresses, enabled, org_owners, project_owners }`
+
+      - `addresses: array of string`
+
+      - `enabled: boolean`
+
+      - `org_owners: boolean`
+
+      - `project_owners: boolean`
+
+    - `webhook: object { enabled }`
+
+      - `enabled: boolean`
+
+  - `object: "health.alert_rule" (default: "health.alert_rule")`
+
+    - `"health.alert_rule"`
+
+  - `organization_id: string`
+
+  - `updated_at: integer`
+
+  - `version: integer`
+
+### Example
+
+```http
+curl -X POST https://api.openai.com/v1/organization/projects/proj_example/health/alert_rules/alertrule_22222222222222222222222222222222 \
+  -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "expected_version": 1,
+    "condition": {
+      "type": "error_rate",
+      "threshold": 0.03,
+      "window_seconds": 300
+    }
+  }'
+```
+
+#### 200 — Example
+
+```json
+{
+  "id": "id",
+  "condition": {
+    "status_class": "all",
+    "status_codes": [
+      0
+    ],
+    "threshold": 0,
+    "type": "error_rate",
+    "window_seconds": 0
+  },
+  "created_at": 0,
+  "enabled": true,
+  "filters": {
+    "models": [
+      "string"
+    ],
+    "observability_tags": [
+      "string"
+    ],
+    "project_ids": [
+      "string"
+    ],
+    "service_tiers": [
+      "default"
+    ]
+  },
+  "name": "name",
+  "notifications": {
+    "email": {
+      "addresses": [
+        "string"
+      ],
+      "enabled": true,
+      "org_owners": true,
+      "project_owners": true
+    },
+    "webhook": {
+      "enabled": true
+    }
+  },
+  "object": "health.alert_rule",
+  "organization_id": "organization_id",
+  "updated_at": 0,
+  "version": 0
+}
+```
+
+# Alerts
+
+## Retrieve a project health alert
+
+**get** `/organization/projects/{project_id}/health/alerts/{alert_id}`
+
+Retrieve a retained notification owned by this project using an organization Admin API key.
+
+### Path Parameters
+
+- `project_id: string`
+
+  `minLength: 1`, `maxLength: 128`
+
+- `alert_id: string`
+
+  The notification ID from the webhook's data.id.
+
+### Returns
+
+- `HealthAlert object { id, alert_rule_id, created_at, 7 more }`
+
+  - `id: string`
+
+  - `alert_rule_id: string`
+
+  - `created_at: integer`
+
+    Initial notification persistence, in Unix seconds.
+
+  - `dimensions: object { model, project_id, service_tier, 2 more }`
+
+    - `model: string or null`
+
+    - `project_id: string or null`
+
+    - `service_tier: string or null`
+
+    - `http_status: optional integer`
+
+      Independently evaluated 4xx or 5xx code. Omitted for legacy aggregate snapshots and other alert types.
+
+    - `observability_tag: optional string`
+
+  - `measurement: ErrorRate { error_count, request_count, threshold, 2 more }  or PromptCacheHitRate { cached_input_token_count, input_token_count, threshold, 2 more }  or RateLimitUtilization { consecutive_minutes, metric, rate_limit_scope, 3 more }  or ServiceTierFallbackRate { eligible_attempt_count, fallback_count, source_tier, 3 more }`
+
+    - `ErrorRate object { error_count, request_count, threshold, 2 more }`
+
+      - `error_count: integer`
+
+        Requests with dimensions.http_status for per-status rules; all 5xx errors for legacy aggregate snapshots.
+
+      - `request_count: integer`
+
+        All matching requests, including successes and other HTTP statuses.
+
+      - `threshold: number`
+
+      - `type: "error_rate" (default: "error_rate")`
+
+        - `"error_rate"`
+
+      - `value: number`
+
+    - `PromptCacheHitRate object { cached_input_token_count, input_token_count, threshold, 2 more }`
+
+      - `cached_input_token_count: integer`
+
+      - `input_token_count: integer`
+
+      - `threshold: number`
+
+      - `type: "prompt_cache_hit_rate" (default: "prompt_cache_hit_rate")`
+
+        - `"prompt_cache_hit_rate"`
+
+      - `value: number`
+
+    - `RateLimitUtilization object { consecutive_minutes, metric, rate_limit_scope, 3 more }`
+
+      - `consecutive_minutes: integer`
+
+        Configured consecutive breaching minutes required to trigger.
+
+      - `metric: "rpm" or "tpm"`
+
+        - `"rpm"`
+
+        - `"tpm"`
+
+      - `rate_limit_scope: string`
+
+        Enforced quota scope, which can be shared by multiple models.
+
+      - `threshold: number`
+
+      - `type: "rate_limit_utilization" (default: "rate_limit_utilization")`
+
+        - `"rate_limit_utilization"`
+
+      - `value: number`
+
+        Peak utilization of the enforced bucket in the evaluated minute.
+
+    - `ServiceTierFallbackRate object { eligible_attempt_count, fallback_count, source_tier, 3 more }`
+
+      - `eligible_attempt_count: integer`
+
+        Eligible routing attempts in the evaluated window.
+
+      - `fallback_count: integer`
+
+        Eligible attempts downgraded to standard due to capacity.
+
+      - `source_tier: "fast"`
+
+        Effective requested service tier.
+
+        - `"fast"`
+
+      - `threshold: number`
+
+      - `type: "service_tier_fallback_rate" (default: "service_tier_fallback_rate")`
+
+        - `"service_tier_fallback_rate"`
+
+      - `value: number`
+
+        Fallback count divided by eligible attempt count.
+
+  - `object: "health.alert" or "service_health.alert"`
+
+    - `"health.alert"`
+
+    - `"service_health.alert"`
+
+  - `occurred_at: integer`
+
+    Evaluated transition time, in Unix seconds.
+
+  - `type: "triggered" or "resolved"`
+
+    - `"triggered"`
+
+    - `"resolved"`
+
+  - `window: object { ended_at, started_at }`
+
+    - `ended_at: integer`
+
+      Exclusive window end, in Unix seconds.
+
+    - `started_at: integer`
+
+      Inclusive window start, in Unix seconds.
+
+  - `group_by: optional array of string`
+
+    Present only on legacy notifications.
+
+### Example
+
+```http
+curl https://api.openai.com/v1/organization/projects/proj_example/health/alerts/alertnotif_22222222222222222222222222222222 \
+  -H "Authorization: Bearer $OPENAI_ADMIN_KEY"
+```
+
+#### 200 — Example
+
+```json
+{
+  "id": "id",
+  "alert_rule_id": "alert_rule_id",
+  "created_at": 0,
+  "dimensions": {
+    "model": "model",
+    "project_id": "project_id",
+    "service_tier": "service_tier",
+    "http_status": 0,
+    "observability_tag": "observability_tag"
+  },
+  "measurement": {
+    "error_count": 0,
+    "request_count": 0,
+    "threshold": 0,
+    "type": "error_rate",
+    "value": 0
+  },
+  "object": "health.alert",
+  "occurred_at": 0,
+  "type": "triggered",
+  "window": {
+    "ended_at": 0,
+    "started_at": 0
+  },
+  "group_by": [
+    "string"
+  ]
+}
+```
+
 # Hosted Tool Permissions
 
 ## Retrieve project hosted tool permissions
@@ -12872,11 +16168,33 @@ Content type: `application/json`
 
   `minimum: 1`, `maximum: 31536000`
 
+- `spend_limit: optional object { currency, interval, threshold_amount }  or null`
+
+  The monthly hard spend limit to set on the API key.
+
+  - `currency: "USD" (default: "USD")`
+
+    The currency for the threshold amount. Currently, only `USD` is supported.
+
+    - `"USD"`
+
+  - `interval: "month" (default: "month")`
+
+    The time interval for evaluating spend against the threshold. Currently, only `month` is supported.
+
+    - `"month"`
+
+  - `threshold_amount: integer`
+
+    The monthly hard spend limit amount, in USD cents.
+
+    `minimum: 1`
+
 ### Returns
 
 - `id: string`
 
-- `api_key: object { id, created_at, name, 3 more }  or null`
+- `api_key: object { id, created_at, name, 4 more }  or null`
 
   - `id: string`
 
@@ -12899,6 +16217,38 @@ Content type: `application/json`
     The Unix timestamp (in seconds) when the API key expires, or null if it does not expire.
 
     `format: unixtime`
+
+  - `spend_limit: optional ProjectAPIKeySpendLimit or null`
+
+    Represents a hard spend limit configured for a project API key.
+
+    - `currency: "USD" (default: "USD")`
+
+      The currency for the threshold amount. Currently, only `USD` is supported.
+
+      - `"USD"`
+
+    - `enforcement: object { status }`
+
+      The current enforcement state of the hard spend limit.
+
+      - `status: "inactive" or "enforcing"`
+
+        The status is `enforcing` while the spend limit is blocking requests made with this API key, and `inactive` otherwise.
+
+        - `"inactive"`
+
+        - `"enforcing"`
+
+    - `interval: "month" (default: "month")`
+
+      The time interval for evaluating spend against the threshold. Currently, only `month` is supported.
+
+      - `"month"`
+
+    - `threshold_amount: integer`
+
+      The monthly hard spend limit amount, in USD cents.
 
 - `created_at: integer`
 
@@ -13297,7 +16647,7 @@ curl -X POST https://api.openai.com/v1/organization/projects/proj_abc/service_ac
 
   - `id: string`
 
-  - `api_key: object { id, created_at, name, 3 more }  or null`
+  - `api_key: object { id, created_at, name, 4 more }  or null`
 
     - `id: string`
 
@@ -13320,6 +16670,38 @@ curl -X POST https://api.openai.com/v1/organization/projects/proj_abc/service_ac
       The Unix timestamp (in seconds) when the API key expires, or null if it does not expire.
 
       `format: unixtime`
+
+    - `spend_limit: optional ProjectAPIKeySpendLimit or null`
+
+      Represents a hard spend limit configured for a project API key.
+
+      - `currency: "USD" (default: "USD")`
+
+        The currency for the threshold amount. Currently, only `USD` is supported.
+
+        - `"USD"`
+
+      - `enforcement: object { status }`
+
+        The current enforcement state of the hard spend limit.
+
+        - `status: "inactive" or "enforcing"`
+
+          The status is `enforcing` while the spend limit is blocking requests made with this API key, and `inactive` otherwise.
+
+          - `"inactive"`
+
+          - `"enforcing"`
+
+      - `interval: "month" (default: "month")`
+
+        The time interval for evaluating spend against the threshold. Currently, only `month` is supported.
+
+        - `"month"`
+
+      - `threshold_amount: integer`
+
+        The monthly hard spend limit amount, in USD cents.
 
   - `created_at: integer`
 
@@ -13387,6 +16769,28 @@ Content type: `application/json`
 
   API key scopes.
 
+- `spend_limit: optional object { currency, interval, threshold_amount }  or null`
+
+  The monthly hard spend limit for the new API key.
+
+  - `currency: "USD" (default: "USD")`
+
+    The currency for the threshold amount. Currently, only `USD` is supported.
+
+    - `"USD"`
+
+  - `interval: "month" (default: "month")`
+
+    The time interval for evaluating spend against the threshold. Currently, only `month` is supported.
+
+    - `"month"`
+
+  - `threshold_amount: integer`
+
+    The monthly hard spend limit amount, in USD cents.
+
+    `minimum: 1`
+
 ### Returns
 
 - `id: string`
@@ -13419,6 +16823,38 @@ Content type: `application/json`
 
   `format: unixtime`
 
+- `spend_limit: optional ProjectAPIKeySpendLimit or null`
+
+  The hard spend limit for this API key, or null if no limit is configured.
+
+  - `currency: "USD" (default: "USD")`
+
+    The currency for the threshold amount. Currently, only `USD` is supported.
+
+    - `"USD"`
+
+  - `enforcement: object { status }`
+
+    The current enforcement state of the hard spend limit.
+
+    - `status: "inactive" or "enforcing"`
+
+      The status is `enforcing` while the spend limit is blocking requests made with this API key, and `inactive` otherwise.
+
+      - `"inactive"`
+
+      - `"enforcing"`
+
+  - `interval: "month" (default: "month")`
+
+    The time interval for evaluating spend against the threshold. Currently, only `month` is supported.
+
+    - `"month"`
+
+  - `threshold_amount: integer`
+
+    The monthly hard spend limit amount, in USD cents.
+
 ### Example
 
 ```http
@@ -13447,7 +16883,7 @@ curl -X POST https://api.openai.com/v1/organization/projects/proj_abc/service_ac
 
 ### API Key Create Response
 
-- `APIKeyCreateResponse object { id, created_at, name, 3 more }`
+- `APIKeyCreateResponse object { id, created_at, name, 4 more }`
 
   - `id: string`
 
@@ -13478,6 +16914,38 @@ curl -X POST https://api.openai.com/v1/organization/projects/proj_abc/service_ac
     The Unix timestamp (in seconds) when the API key expires, or null if it does not expire.
 
     `format: unixtime`
+
+  - `spend_limit: optional ProjectAPIKeySpendLimit or null`
+
+    The hard spend limit for this API key, or null if no limit is configured.
+
+    - `currency: "USD" (default: "USD")`
+
+      The currency for the threshold amount. Currently, only `USD` is supported.
+
+      - `"USD"`
+
+    - `enforcement: object { status }`
+
+      The current enforcement state of the hard spend limit.
+
+      - `status: "inactive" or "enforcing"`
+
+        The status is `enforcing` while the spend limit is blocking requests made with this API key, and `inactive` otherwise.
+
+        - `"inactive"`
+
+        - `"enforcing"`
+
+    - `interval: "month" (default: "month")`
+
+      The time interval for evaluating spend against the threshold. Currently, only `month` is supported.
+
+      - `"month"`
+
+    - `threshold_amount: integer`
+
+      The monthly hard spend limit amount, in USD cents.
 
 # Service Tier Settings
 
@@ -14406,7 +17874,7 @@ Get a project's hard spend limit.
 
       - `string`
 
-      - `"inactive" or "enforcing"`
+      - `APIKeySpendLimitEnforcementStatus = "inactive" or "enforcing"`
 
         Whether the hard spend limit is currently enforcing.
 
@@ -14548,7 +18016,7 @@ Content type: `application/json`
 
       - `string`
 
-      - `"inactive" or "enforcing"`
+      - `APIKeySpendLimitEnforcementStatus = "inactive" or "enforcing"`
 
         Whether the hard spend limit is currently enforcing.
 
@@ -14647,7 +18115,7 @@ curl -X POST https://api.openai.com/v1/organization/projects/proj_abc/spend_limi
 
       - `string`
 
-      - `"inactive" or "enforcing"`
+      - `APIKeySpendLimitEnforcementStatus = "inactive" or "enforcing"`
 
         Whether the hard spend limit is currently enforcing.
 
@@ -17114,7 +20582,7 @@ Get the organization's hard spend limit.
 
       - `string`
 
-      - `"inactive" or "enforcing"`
+      - `APIKeySpendLimitEnforcementStatus = "inactive" or "enforcing"`
 
         Whether the hard spend limit is currently enforcing.
 
@@ -17250,7 +20718,7 @@ Content type: `application/json`
 
       - `string`
 
-      - `"inactive" or "enforcing"`
+      - `APIKeySpendLimitEnforcementStatus = "inactive" or "enforcing"`
 
         Whether the hard spend limit is currently enforcing.
 
@@ -17349,7 +20817,7 @@ curl -X POST https://api.openai.com/v1/organization/spend_limit \
 
       - `string`
 
-      - `"inactive" or "enforcing"`
+      - `APIKeySpendLimitEnforcementStatus = "inactive" or "enforcing"`
 
         Whether the hard spend limit is currently enforcing.
 
@@ -19796,467 +23264,65 @@ Get costs details for the organization.
 
   - `end_time: integer`
 
-  - `object: "bucket"`
+  - `object: "bucket" (default: "bucket")`
 
     - `"bucket"`
 
-  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+  - `results: array of object { amount, line_item, object, 8 more }`
 
-    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+    - `amount: object { currency, value }`
 
-      The aggregated completions usage details of the specific time bucket.
+      - `currency: string`
 
-      - `input_tokens: integer`
+      - `value: number`
 
-        The aggregated number of input tokens used, including cached and cache-write tokens. This includes text, audio, and image tokens. For customers subscribed to Scale Tier, this includes Scale Tier tokens.
+    - `line_item: string or null`
 
-      - `num_model_requests: integer`
+    - `object: "organization.costs.result" (default: "organization.costs.result")`
 
-        The count of requests made to the model.
+      - `"organization.costs.result"`
 
-      - `object: "organization.usage.completions.result"`
+    - `project_id: string or null`
 
-        - `"organization.usage.completions.result"`
+    - `api_key_id: optional string or null`
 
-      - `output_tokens: integer`
+    - `api_source: optional string or null`
 
-        The aggregated number of output tokens used across text, audio, and image outputs. For customers subscribed to Scale Tier, this includes Scale Tier tokens.
+      API source (agents_api or unlabeled) when grouped by api_source; otherwise null. Unlabeled includes records without published source attribution.
 
-      - `api_key_id: optional string or null`
+    - `model: optional string or null`
 
-        When `group_by=api_key_id`, this field provides the API key ID of the grouped usage result.
+      The model associated with the billed product, including purchased capacity. This may differ from the model ID used in a request, including fine-tuned model IDs. Null when line_item is null or a model association is unavailable or not applicable.
 
-      - `api_source: optional "agents_api" or "unlabeled" or null`
+    - `quantity: optional number or null`
 
-        When grouped by `api_source`, `agents_api` identifies attributed Agents API activity and `unlabeled` includes all records without published source attribution, including historical and unknown origins. Unlabeled does not imply direct API usage. Without source grouping, this field is null.
+    - `quantity_unit: optional string or "tokens" or "1000_tokens" or "duration_seconds" or 5 more or null`
 
-        - `"agents_api"`
+      - `string`
 
-        - `"unlabeled"`
+      - `"tokens" or "1000_tokens" or "duration_seconds" or 5 more`
 
-      - `batch: optional boolean or null`
+        - `"tokens"`
 
-        When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+        - `"1000_tokens"`
 
-      - `input_audio_tokens: optional integer`
+        - `"duration_seconds"`
 
-        The aggregated number of uncached audio input tokens used.
+        - `"duration_minutes"`
 
-      - `input_cache_write_12h_tokens: optional integer`
+        - `"duration_hours"`
 
-        The aggregated number of input tokens written to the cache with a 12-hour retention period.
+        - `"gibibyte_hours"`
 
-      - `input_cache_write_30m_tokens: optional integer or null`
+        - `"images"`
 
-        The aggregated number of input tokens written to the cache with a 30-minute retention period. May be absent or null for older responses.
+        - `"characters"`
 
-      - `input_cache_write_tokens: optional integer`
+    - `token_type: optional string or null`
 
-        The aggregated number of input tokens written to the cache across 30-minute and 12-hour retention periods.
+      The billed token category: `input`, `output`, `input_cached`, `input_cache_write_30m`, `input_cache_write_12h`, or `total`. For inference charges, `input` excludes separately billed cache reads and writes. For Scale Tier purchases, these categories describe purchased capacity. Null when line_item is null or when the category is unknown or inapplicable. Additional values may be introduced in the future.
 
-      - `input_cached_audio_tokens: optional integer`
-
-        The aggregated number of cached audio input tokens used.
-
-      - `input_cached_image_tokens: optional integer`
-
-        The aggregated number of cached image input tokens used.
-
-      - `input_cached_text_tokens: optional integer`
-
-        The aggregated number of cached text input tokens used.
-
-      - `input_cached_tokens: optional integer`
-
-        The aggregated number of cached input tokens used across text, audio, and image inputs. For customers subscribed to Scale Tier, this includes Scale Tier tokens.
-
-      - `input_image_tokens: optional integer`
-
-        The aggregated number of uncached image input tokens used.
-
-      - `input_text_tokens: optional integer`
-
-        The aggregated number of uncached text input tokens used, excluding cache-write tokens.
-
-      - `input_uncached_tokens: optional integer`
-
-        The aggregated number of uncached input tokens used across text, audio, and image inputs, excluding cache-write tokens.
-
-      - `model: optional string or null`
-
-        When `group_by=model`, this field provides the model name of the grouped usage result.
-
-      - `output_audio_tokens: optional integer`
-
-        The aggregated number of audio output tokens used.
-
-      - `output_image_tokens: optional integer`
-
-        The aggregated number of image output tokens used.
-
-      - `output_text_tokens: optional integer`
-
-        The aggregated number of text output tokens used.
-
-      - `project_id: optional string or null`
-
-        When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-      - `service_tier: optional string or null`
-
-        When `group_by=service_tier`, this field provides the service tier of the grouped usage result.
-
-      - `user_id: optional string or null`
-
-        When `group_by=user_id`, this field provides the user ID of the grouped usage result.
-
-    - `OrganizationUsageEmbeddingsResult object { input_tokens, num_model_requests, object, 4 more }`
-
-      The aggregated embeddings usage details of the specific time bucket.
-
-      - `input_tokens: integer`
-
-        The aggregated number of input tokens used.
-
-      - `num_model_requests: integer`
-
-        The count of requests made to the model.
-
-      - `object: "organization.usage.embeddings.result"`
-
-        - `"organization.usage.embeddings.result"`
-
-      - `api_key_id: optional string or null`
-
-        When `group_by=api_key_id`, this field provides the API key ID of the grouped usage result.
-
-      - `model: optional string or null`
-
-        When `group_by=model`, this field provides the model name of the grouped usage result.
-
-      - `project_id: optional string or null`
-
-        When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-      - `user_id: optional string or null`
-
-        When `group_by=user_id`, this field provides the user ID of the grouped usage result.
-
-    - `OrganizationUsageModerationsResult object { input_tokens, num_model_requests, object, 4 more }`
-
-      The aggregated moderations usage details of the specific time bucket.
-
-      - `input_tokens: integer`
-
-        The aggregated number of input tokens used.
-
-      - `num_model_requests: integer`
-
-        The count of requests made to the model.
-
-      - `object: "organization.usage.moderations.result"`
-
-        - `"organization.usage.moderations.result"`
-
-      - `api_key_id: optional string or null`
-
-        When `group_by=api_key_id`, this field provides the API key ID of the grouped usage result.
-
-      - `model: optional string or null`
-
-        When `group_by=model`, this field provides the model name of the grouped usage result.
-
-      - `project_id: optional string or null`
-
-        When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-      - `user_id: optional string or null`
-
-        When `group_by=user_id`, this field provides the user ID of the grouped usage result.
-
-    - `OrganizationUsageImagesResult object { images, num_model_requests, object, 6 more }`
-
-      The aggregated images usage details of the specific time bucket.
-
-      - `images: integer`
-
-        The number of images processed.
-
-      - `num_model_requests: integer`
-
-        The count of requests made to the model.
-
-      - `object: "organization.usage.images.result"`
-
-        - `"organization.usage.images.result"`
-
-      - `api_key_id: optional string or null`
-
-        When `group_by=api_key_id`, this field provides the API key ID of the grouped usage result.
-
-      - `model: optional string or null`
-
-        When `group_by=model`, this field provides the model name of the grouped usage result.
-
-      - `project_id: optional string or null`
-
-        When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-      - `size: optional string or null`
-
-        When `group_by=size`, this field provides the image size of the grouped usage result.
-
-      - `source: optional string or null`
-
-        When `group_by=source`, this field provides the source of the grouped usage result, possible values are `image.generation`, `image.edit`, `image.variation`.
-
-      - `user_id: optional string or null`
-
-        When `group_by=user_id`, this field provides the user ID of the grouped usage result.
-
-    - `OrganizationUsageAudioSpeechesResult object { characters, num_model_requests, object, 4 more }`
-
-      The aggregated audio speeches usage details of the specific time bucket.
-
-      - `characters: integer`
-
-        The number of characters processed.
-
-      - `num_model_requests: integer`
-
-        The count of requests made to the model.
-
-      - `object: "organization.usage.audio_speeches.result"`
-
-        - `"organization.usage.audio_speeches.result"`
-
-      - `api_key_id: optional string or null`
-
-        When `group_by=api_key_id`, this field provides the API key ID of the grouped usage result.
-
-      - `model: optional string or null`
-
-        When `group_by=model`, this field provides the model name of the grouped usage result.
-
-      - `project_id: optional string or null`
-
-        When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-      - `user_id: optional string or null`
-
-        When `group_by=user_id`, this field provides the user ID of the grouped usage result.
-
-    - `OrganizationUsageAudioTranscriptionsResult object { num_model_requests, object, seconds, 4 more }`
-
-      The aggregated audio transcriptions usage details of the specific time bucket.
-
-      - `num_model_requests: integer`
-
-        The count of requests made to the model.
-
-      - `object: "organization.usage.audio_transcriptions.result"`
-
-        - `"organization.usage.audio_transcriptions.result"`
-
-      - `seconds: integer`
-
-        The number of seconds processed.
-
-        `format: int64`
-
-      - `api_key_id: optional string or null`
-
-        When `group_by=api_key_id`, this field provides the API key ID of the grouped usage result.
-
-      - `model: optional string or null`
-
-        When `group_by=model`, this field provides the model name of the grouped usage result.
-
-      - `project_id: optional string or null`
-
-        When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-      - `user_id: optional string or null`
-
-        When `group_by=user_id`, this field provides the user ID of the grouped usage result.
-
-    - `OrganizationUsageVectorStoresResult object { object, usage_bytes, project_id }`
-
-      The aggregated vector stores usage details of the specific time bucket.
-
-      - `object: "organization.usage.vector_stores.result"`
-
-        - `"organization.usage.vector_stores.result"`
-
-      - `usage_bytes: integer`
-
-        The vector stores usage in bytes.
-
-      - `project_id: optional string or null`
-
-        When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-    - `OrganizationUsageCodeInterpreterSessionsResult object { num_sessions, object, project_id }`
-
-      The aggregated code interpreter sessions usage details of the specific time bucket.
-
-      - `num_sessions: integer`
-
-        The number of code interpreter sessions.
-
-      - `object: "organization.usage.code_interpreter_sessions.result"`
-
-        - `"organization.usage.code_interpreter_sessions.result"`
-
-      - `project_id: optional string or null`
-
-        When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-    - `OrganizationUsageFileSearchesResult object { num_requests, object, api_key_id, 3 more }`
-
-      The aggregated file search calls usage details of the specific time bucket.
-
-      - `num_requests: integer`
-
-        The count of file search calls.
-
-      - `object: "organization.usage.file_searches.result"`
-
-        - `"organization.usage.file_searches.result"`
-
-      - `api_key_id: optional string or null`
-
-        When `group_by=api_key_id`, this field provides the API key ID of the grouped usage result.
-
-      - `project_id: optional string or null`
-
-        When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-      - `user_id: optional string or null`
-
-        When `group_by=user_id`, this field provides the user ID of the grouped usage result.
-
-      - `vector_store_id: optional string or null`
-
-        When `group_by=vector_store_id`, this field provides the vector store ID of the grouped usage result.
-
-    - `OrganizationUsageWebSearchesResult object { num_model_requests, num_requests, object, 6 more }`
-
-      The aggregated web search calls usage details of the specific time bucket.
-
-      - `num_model_requests: integer`
-
-        The count of model requests.
-
-      - `num_requests: integer`
-
-        The count of web search calls.
-
-      - `object: "organization.usage.web_searches.result"`
-
-        - `"organization.usage.web_searches.result"`
-
-      - `api_key_id: optional string or null`
-
-        When `group_by=api_key_id`, this field provides the API key ID of the grouped usage result.
-
-      - `api_source: optional "agents_api" or "unlabeled" or null`
-
-        When grouped by `api_source`, `agents_api` identifies attributed Agents API activity and `unlabeled` includes all records without published source attribution, including historical and unknown origins. Unlabeled does not imply direct API usage. Without source grouping, this field is null.
-
-        - `"agents_api"`
-
-        - `"unlabeled"`
-
-      - `context_level: optional string or null`
-
-        When `group_by=context_level`, this field provides the search context size of the grouped usage result.
-
-      - `model: optional string or null`
-
-        When `group_by=model`, this field provides the model name of the grouped usage result.
-
-      - `project_id: optional string or null`
-
-        When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-      - `user_id: optional string or null`
-
-        When `group_by=user_id`, this field provides the user ID of the grouped usage result.
-
-    - `OrganizationCostsResult object { object, amount, api_key_id, 6 more }`
-
-      The aggregated costs details of the specific time bucket.
-
-      - `object: "organization.costs.result"`
-
-        - `"organization.costs.result"`
-
-      - `amount: optional object { currency, value }`
-
-        The monetary value in its associated currency.
-
-        - `currency: optional string`
-
-          Lowercase ISO-4217 currency e.g. "usd"
-
-        - `value: optional number`
-
-          The numeric value of the cost.
-
-      - `api_key_id: optional string or null`
-
-        When `group_by=api_key_id`, this field provides the API Key ID of the grouped costs result.
-
-      - `api_source: optional "agents_api" or "unlabeled" or null`
-
-        When grouped by `api_source`, `agents_api` identifies attributed Agents API activity and `unlabeled` includes all records without published source attribution, including historical and unknown origins. Unlabeled does not imply direct API usage. Without source grouping, this field is null.
-
-        - `"agents_api"`
-
-        - `"unlabeled"`
-
-      - `line_item: optional string or null`
-
-        When `group_by=line_item`, this field provides the line item of the grouped costs result.
-
-      - `project_id: optional string or null`
-
-        When `group_by=project_id`, this field provides the project ID of the grouped costs result.
-
-      - `quantity: optional number or null`
-
-        When `group_by=line_item`, this field provides the quantity of the grouped costs result.
-
-      - `quantity_unit: optional CostQuantityUnit or null`
-
-        The unit of the `quantity` value. If no single supported unit applies to the result, this field is `null`.
-
-        - `string`
-
-        - `"tokens" or "1000_tokens" or "duration_seconds" or 5 more`
-
-          The unit of the `quantity` value. If no single supported unit applies to the result, this field is `null`.
-
-          - `"tokens"`
-
-          - `"1000_tokens"`
-
-          - `"duration_seconds"`
-
-          - `"duration_minutes"`
-
-          - `"duration_hours"`
-
-          - `"gibibyte_hours"`
-
-          - `"images"`
-
-          - `"characters"`
-
-      - `user_id: optional string or null`
-
-        When `group_by=user_id`, this field provides the user ID of the grouped costs result.
+    - `user_id: optional string or null`
 
   - `start_time: integer`
 
@@ -20264,11 +23330,94 @@ Get costs details for the organization.
 
 - `next_page: string or null`
 
-- `object: "page"`
+- `object: "page" (default: "page")`
 
   - `"page"`
 
 ### Example
+
+```http
+curl "https://api.openai.com/v1/organization/costs?start_time=0" \
+    -H "Authorization: Bearer $OPENAI_ADMIN_KEY"
+```
+
+#### 200 — Example
+
+```json
+{
+  "data": [
+    {
+      "end_time": 0,
+      "object": "bucket",
+      "results": [
+        {
+          "amount": {
+            "currency": "currency",
+            "value": 0
+          },
+          "line_item": "line_item",
+          "object": "organization.costs.result",
+          "project_id": "project_id",
+          "api_key_id": "api_key_id",
+          "api_source": "api_source",
+          "model": "model",
+          "quantity": 0,
+          "quantity_unit": "tokens",
+          "token_type": "token_type",
+          "user_id": "user_id"
+        }
+      ],
+      "start_time": 0
+    }
+  ],
+  "has_more": true,
+  "next_page": "next_page",
+  "object": "page"
+}
+```
+
+### Costs by line item
+
+```http
+curl "https://api.openai.com/v1/organization/costs?start_time=1730419200&limit=1&group_by=line_item" \
+  -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
+  -H "Content-Type: application/json"
+```
+
+#### Response example
+
+```json
+{
+    "object": "page",
+    "data": [
+        {
+            "object": "bucket",
+            "start_time": 1730419200,
+            "end_time": 1730505600,
+            "results": [
+                {
+                    "object": "organization.costs.result",
+                    "amount": {
+                        "value": 0.06,
+                        "currency": "usd"
+                    },
+                    "line_item": "gpt-6.2-astra, input_tokens",
+                    "model": "gpt-6.2-astra",
+                    "token_type": "input",
+                    "project_id": null,
+                    "api_key_id": null,
+                    "quantity": 10000,
+                    "quantity_unit": "tokens"
+                }
+            ]
+        }
+    ],
+    "has_more": false,
+    "next_page": null
+}
+```
+
+### Total costs
 
 ```http
 curl "https://api.openai.com/v1/organization/costs?start_time=1730419200&limit=1" \
@@ -20294,6 +23443,8 @@ curl "https://api.openai.com/v1/organization/costs?start_time=1730419200&limit=1
                         "currency": "usd"
                     },
                     "line_item": null,
+                    "model": null,
+                    "token_type": null,
                     "project_id": null,
                     "api_key_id": null,
                     "quantity": null,
@@ -26007,483 +29158,71 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
 
 ### Usage Costs Response
 
-- `UsageCostsResponse object { data, has_more, next_page, object }`
+- `UsageCostsResponse object { end_time, object, results, start_time }`
 
-  - `data: array of object { end_time, object, results, start_time }`
+  - `end_time: integer`
 
-    - `end_time: integer`
+  - `object: "bucket" (default: "bucket")`
 
-    - `object: "bucket"`
+    - `"bucket"`
 
-      - `"bucket"`
+  - `results: array of object { amount, line_item, object, 8 more }`
 
-    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+    - `amount: object { currency, value }`
 
-      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+      - `currency: string`
 
-        The aggregated completions usage details of the specific time bucket.
+      - `value: number`
 
-        - `input_tokens: integer`
+    - `line_item: string or null`
 
-          The aggregated number of input tokens used, including cached and cache-write tokens. This includes text, audio, and image tokens. For customers subscribed to Scale Tier, this includes Scale Tier tokens.
+    - `object: "organization.costs.result" (default: "organization.costs.result")`
 
-        - `num_model_requests: integer`
+      - `"organization.costs.result"`
 
-          The count of requests made to the model.
+    - `project_id: string or null`
 
-        - `object: "organization.usage.completions.result"`
+    - `api_key_id: optional string or null`
 
-          - `"organization.usage.completions.result"`
+    - `api_source: optional string or null`
 
-        - `output_tokens: integer`
+      API source (agents_api or unlabeled) when grouped by api_source; otherwise null. Unlabeled includes records without published source attribution.
 
-          The aggregated number of output tokens used across text, audio, and image outputs. For customers subscribed to Scale Tier, this includes Scale Tier tokens.
+    - `model: optional string or null`
 
-        - `api_key_id: optional string or null`
+      The model associated with the billed product, including purchased capacity. This may differ from the model ID used in a request, including fine-tuned model IDs. Null when line_item is null or a model association is unavailable or not applicable.
 
-          When `group_by=api_key_id`, this field provides the API key ID of the grouped usage result.
+    - `quantity: optional number or null`
 
-        - `api_source: optional "agents_api" or "unlabeled" or null`
+    - `quantity_unit: optional string or "tokens" or "1000_tokens" or "duration_seconds" or 5 more or null`
 
-          When grouped by `api_source`, `agents_api` identifies attributed Agents API activity and `unlabeled` includes all records without published source attribution, including historical and unknown origins. Unlabeled does not imply direct API usage. Without source grouping, this field is null.
+      - `string`
 
-          - `"agents_api"`
+      - `"tokens" or "1000_tokens" or "duration_seconds" or 5 more`
 
-          - `"unlabeled"`
+        - `"tokens"`
 
-        - `batch: optional boolean or null`
+        - `"1000_tokens"`
 
-          When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+        - `"duration_seconds"`
 
-        - `input_audio_tokens: optional integer`
+        - `"duration_minutes"`
 
-          The aggregated number of uncached audio input tokens used.
+        - `"duration_hours"`
 
-        - `input_cache_write_12h_tokens: optional integer`
+        - `"gibibyte_hours"`
 
-          The aggregated number of input tokens written to the cache with a 12-hour retention period.
+        - `"images"`
 
-        - `input_cache_write_30m_tokens: optional integer or null`
+        - `"characters"`
 
-          The aggregated number of input tokens written to the cache with a 30-minute retention period. May be absent or null for older responses.
+    - `token_type: optional string or null`
 
-        - `input_cache_write_tokens: optional integer`
+      The billed token category: `input`, `output`, `input_cached`, `input_cache_write_30m`, `input_cache_write_12h`, or `total`. For inference charges, `input` excludes separately billed cache reads and writes. For Scale Tier purchases, these categories describe purchased capacity. Null when line_item is null or when the category is unknown or inapplicable. Additional values may be introduced in the future.
 
-          The aggregated number of input tokens written to the cache across 30-minute and 12-hour retention periods.
+    - `user_id: optional string or null`
 
-        - `input_cached_audio_tokens: optional integer`
-
-          The aggregated number of cached audio input tokens used.
-
-        - `input_cached_image_tokens: optional integer`
-
-          The aggregated number of cached image input tokens used.
-
-        - `input_cached_text_tokens: optional integer`
-
-          The aggregated number of cached text input tokens used.
-
-        - `input_cached_tokens: optional integer`
-
-          The aggregated number of cached input tokens used across text, audio, and image inputs. For customers subscribed to Scale Tier, this includes Scale Tier tokens.
-
-        - `input_image_tokens: optional integer`
-
-          The aggregated number of uncached image input tokens used.
-
-        - `input_text_tokens: optional integer`
-
-          The aggregated number of uncached text input tokens used, excluding cache-write tokens.
-
-        - `input_uncached_tokens: optional integer`
-
-          The aggregated number of uncached input tokens used across text, audio, and image inputs, excluding cache-write tokens.
-
-        - `model: optional string or null`
-
-          When `group_by=model`, this field provides the model name of the grouped usage result.
-
-        - `output_audio_tokens: optional integer`
-
-          The aggregated number of audio output tokens used.
-
-        - `output_image_tokens: optional integer`
-
-          The aggregated number of image output tokens used.
-
-        - `output_text_tokens: optional integer`
-
-          The aggregated number of text output tokens used.
-
-        - `project_id: optional string or null`
-
-          When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-        - `service_tier: optional string or null`
-
-          When `group_by=service_tier`, this field provides the service tier of the grouped usage result.
-
-        - `user_id: optional string or null`
-
-          When `group_by=user_id`, this field provides the user ID of the grouped usage result.
-
-      - `OrganizationUsageEmbeddingsResult object { input_tokens, num_model_requests, object, 4 more }`
-
-        The aggregated embeddings usage details of the specific time bucket.
-
-        - `input_tokens: integer`
-
-          The aggregated number of input tokens used.
-
-        - `num_model_requests: integer`
-
-          The count of requests made to the model.
-
-        - `object: "organization.usage.embeddings.result"`
-
-          - `"organization.usage.embeddings.result"`
-
-        - `api_key_id: optional string or null`
-
-          When `group_by=api_key_id`, this field provides the API key ID of the grouped usage result.
-
-        - `model: optional string or null`
-
-          When `group_by=model`, this field provides the model name of the grouped usage result.
-
-        - `project_id: optional string or null`
-
-          When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-        - `user_id: optional string or null`
-
-          When `group_by=user_id`, this field provides the user ID of the grouped usage result.
-
-      - `OrganizationUsageModerationsResult object { input_tokens, num_model_requests, object, 4 more }`
-
-        The aggregated moderations usage details of the specific time bucket.
-
-        - `input_tokens: integer`
-
-          The aggregated number of input tokens used.
-
-        - `num_model_requests: integer`
-
-          The count of requests made to the model.
-
-        - `object: "organization.usage.moderations.result"`
-
-          - `"organization.usage.moderations.result"`
-
-        - `api_key_id: optional string or null`
-
-          When `group_by=api_key_id`, this field provides the API key ID of the grouped usage result.
-
-        - `model: optional string or null`
-
-          When `group_by=model`, this field provides the model name of the grouped usage result.
-
-        - `project_id: optional string or null`
-
-          When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-        - `user_id: optional string or null`
-
-          When `group_by=user_id`, this field provides the user ID of the grouped usage result.
-
-      - `OrganizationUsageImagesResult object { images, num_model_requests, object, 6 more }`
-
-        The aggregated images usage details of the specific time bucket.
-
-        - `images: integer`
-
-          The number of images processed.
-
-        - `num_model_requests: integer`
-
-          The count of requests made to the model.
-
-        - `object: "organization.usage.images.result"`
-
-          - `"organization.usage.images.result"`
-
-        - `api_key_id: optional string or null`
-
-          When `group_by=api_key_id`, this field provides the API key ID of the grouped usage result.
-
-        - `model: optional string or null`
-
-          When `group_by=model`, this field provides the model name of the grouped usage result.
-
-        - `project_id: optional string or null`
-
-          When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-        - `size: optional string or null`
-
-          When `group_by=size`, this field provides the image size of the grouped usage result.
-
-        - `source: optional string or null`
-
-          When `group_by=source`, this field provides the source of the grouped usage result, possible values are `image.generation`, `image.edit`, `image.variation`.
-
-        - `user_id: optional string or null`
-
-          When `group_by=user_id`, this field provides the user ID of the grouped usage result.
-
-      - `OrganizationUsageAudioSpeechesResult object { characters, num_model_requests, object, 4 more }`
-
-        The aggregated audio speeches usage details of the specific time bucket.
-
-        - `characters: integer`
-
-          The number of characters processed.
-
-        - `num_model_requests: integer`
-
-          The count of requests made to the model.
-
-        - `object: "organization.usage.audio_speeches.result"`
-
-          - `"organization.usage.audio_speeches.result"`
-
-        - `api_key_id: optional string or null`
-
-          When `group_by=api_key_id`, this field provides the API key ID of the grouped usage result.
-
-        - `model: optional string or null`
-
-          When `group_by=model`, this field provides the model name of the grouped usage result.
-
-        - `project_id: optional string or null`
-
-          When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-        - `user_id: optional string or null`
-
-          When `group_by=user_id`, this field provides the user ID of the grouped usage result.
-
-      - `OrganizationUsageAudioTranscriptionsResult object { num_model_requests, object, seconds, 4 more }`
-
-        The aggregated audio transcriptions usage details of the specific time bucket.
-
-        - `num_model_requests: integer`
-
-          The count of requests made to the model.
-
-        - `object: "organization.usage.audio_transcriptions.result"`
-
-          - `"organization.usage.audio_transcriptions.result"`
-
-        - `seconds: integer`
-
-          The number of seconds processed.
-
-          `format: int64`
-
-        - `api_key_id: optional string or null`
-
-          When `group_by=api_key_id`, this field provides the API key ID of the grouped usage result.
-
-        - `model: optional string or null`
-
-          When `group_by=model`, this field provides the model name of the grouped usage result.
-
-        - `project_id: optional string or null`
-
-          When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-        - `user_id: optional string or null`
-
-          When `group_by=user_id`, this field provides the user ID of the grouped usage result.
-
-      - `OrganizationUsageVectorStoresResult object { object, usage_bytes, project_id }`
-
-        The aggregated vector stores usage details of the specific time bucket.
-
-        - `object: "organization.usage.vector_stores.result"`
-
-          - `"organization.usage.vector_stores.result"`
-
-        - `usage_bytes: integer`
-
-          The vector stores usage in bytes.
-
-        - `project_id: optional string or null`
-
-          When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-      - `OrganizationUsageCodeInterpreterSessionsResult object { num_sessions, object, project_id }`
-
-        The aggregated code interpreter sessions usage details of the specific time bucket.
-
-        - `num_sessions: integer`
-
-          The number of code interpreter sessions.
-
-        - `object: "organization.usage.code_interpreter_sessions.result"`
-
-          - `"organization.usage.code_interpreter_sessions.result"`
-
-        - `project_id: optional string or null`
-
-          When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-      - `OrganizationUsageFileSearchesResult object { num_requests, object, api_key_id, 3 more }`
-
-        The aggregated file search calls usage details of the specific time bucket.
-
-        - `num_requests: integer`
-
-          The count of file search calls.
-
-        - `object: "organization.usage.file_searches.result"`
-
-          - `"organization.usage.file_searches.result"`
-
-        - `api_key_id: optional string or null`
-
-          When `group_by=api_key_id`, this field provides the API key ID of the grouped usage result.
-
-        - `project_id: optional string or null`
-
-          When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-        - `user_id: optional string or null`
-
-          When `group_by=user_id`, this field provides the user ID of the grouped usage result.
-
-        - `vector_store_id: optional string or null`
-
-          When `group_by=vector_store_id`, this field provides the vector store ID of the grouped usage result.
-
-      - `OrganizationUsageWebSearchesResult object { num_model_requests, num_requests, object, 6 more }`
-
-        The aggregated web search calls usage details of the specific time bucket.
-
-        - `num_model_requests: integer`
-
-          The count of model requests.
-
-        - `num_requests: integer`
-
-          The count of web search calls.
-
-        - `object: "organization.usage.web_searches.result"`
-
-          - `"organization.usage.web_searches.result"`
-
-        - `api_key_id: optional string or null`
-
-          When `group_by=api_key_id`, this field provides the API key ID of the grouped usage result.
-
-        - `api_source: optional "agents_api" or "unlabeled" or null`
-
-          When grouped by `api_source`, `agents_api` identifies attributed Agents API activity and `unlabeled` includes all records without published source attribution, including historical and unknown origins. Unlabeled does not imply direct API usage. Without source grouping, this field is null.
-
-          - `"agents_api"`
-
-          - `"unlabeled"`
-
-        - `context_level: optional string or null`
-
-          When `group_by=context_level`, this field provides the search context size of the grouped usage result.
-
-        - `model: optional string or null`
-
-          When `group_by=model`, this field provides the model name of the grouped usage result.
-
-        - `project_id: optional string or null`
-
-          When `group_by=project_id`, this field provides the project ID of the grouped usage result.
-
-        - `user_id: optional string or null`
-
-          When `group_by=user_id`, this field provides the user ID of the grouped usage result.
-
-      - `OrganizationCostsResult object { object, amount, api_key_id, 6 more }`
-
-        The aggregated costs details of the specific time bucket.
-
-        - `object: "organization.costs.result"`
-
-          - `"organization.costs.result"`
-
-        - `amount: optional object { currency, value }`
-
-          The monetary value in its associated currency.
-
-          - `currency: optional string`
-
-            Lowercase ISO-4217 currency e.g. "usd"
-
-          - `value: optional number`
-
-            The numeric value of the cost.
-
-        - `api_key_id: optional string or null`
-
-          When `group_by=api_key_id`, this field provides the API Key ID of the grouped costs result.
-
-        - `api_source: optional "agents_api" or "unlabeled" or null`
-
-          When grouped by `api_source`, `agents_api` identifies attributed Agents API activity and `unlabeled` includes all records without published source attribution, including historical and unknown origins. Unlabeled does not imply direct API usage. Without source grouping, this field is null.
-
-          - `"agents_api"`
-
-          - `"unlabeled"`
-
-        - `line_item: optional string or null`
-
-          When `group_by=line_item`, this field provides the line item of the grouped costs result.
-
-        - `project_id: optional string or null`
-
-          When `group_by=project_id`, this field provides the project ID of the grouped costs result.
-
-        - `quantity: optional number or null`
-
-          When `group_by=line_item`, this field provides the quantity of the grouped costs result.
-
-        - `quantity_unit: optional CostQuantityUnit or null`
-
-          The unit of the `quantity` value. If no single supported unit applies to the result, this field is `null`.
-
-          - `string`
-
-          - `"tokens" or "1000_tokens" or "duration_seconds" or 5 more`
-
-            The unit of the `quantity` value. If no single supported unit applies to the result, this field is `null`.
-
-            - `"tokens"`
-
-            - `"1000_tokens"`
-
-            - `"duration_seconds"`
-
-            - `"duration_minutes"`
-
-            - `"duration_hours"`
-
-            - `"gibibyte_hours"`
-
-            - `"images"`
-
-            - `"characters"`
-
-        - `user_id: optional string or null`
-
-          When `group_by=user_id`, this field provides the user ID of the grouped costs result.
-
-    - `start_time: integer`
-
-  - `has_more: boolean`
-
-  - `next_page: string or null`
-
-  - `object: "page"`
-
-    - `"page"`
+  - `start_time: integer`
 
 ### Usage Decisions Response
 

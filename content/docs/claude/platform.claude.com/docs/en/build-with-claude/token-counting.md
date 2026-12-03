@@ -29,7 +29,9 @@ featureMetadata:
   supportedPlatforms:
     Claude API: stable
     Amazon Bedrock: stable
-    Amazon Bedrock (bedrock-runtime): stable
+    Amazon Bedrock (bedrock-runtime):
+      availability: stable
+      note: Through Amazon Bedrock's `CountTokens` API.
     Claude Platform on AWS: stable
     Claude Models on Google Cloud (Anthropic managed): stable
     Claude Models on Google Cloud (Google managed): stable
@@ -66,7 +68,7 @@ Send images and PDFs as base64 to count them. For requests that use server tools
 
 ### Supported models
 
-All [active models](https://platform.claude.com/docs/en/models/overview?sdk_languages=cli) support token counting.
+All [active models](https://platform.claude.com/docs/en/models/overview?sdk_languages=cli) support token counting on the Claude API. For cloud platforms, see [Availability of token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting?sdk_languages=cli#feature-availability).
 
 <Note>
   Claude 4.7 and later models and Claude Mythos Preview use a newer tokenizer. The same input text produces approximately 30 percent more tokens than on earlier models. The exact increase depends on the content and workload shape. Recount prompts against the model you plan to use rather than reusing counts measured against earlier models.
@@ -275,7 +277,7 @@ If you need higher limits, see [Requesting higher limits](https://platform.claud
 
 ## Availability
 
-Token counting is available on every model and eligible for zero data retention and HIPAA readiness.
+Token counting is available on select models and eligible for zero data retention and HIPAA readiness.
 
 ### API support
 
@@ -283,9 +285,12 @@ Token counting is available on every model and eligible for zero data retention 
 
 * Availability: Available
 
-| Status | Models |
-| ----- | ----- |
-| Available | [All models](https://platform.claude.com/docs/en/models/overview?sdk_languages=cli) |
+| Status | Cloud platforms | Models |
+| ----- | ----- | ----- |
+| Available | Claude API, [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock?sdk_languages=cli), [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws?sdk_languages=cli), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed?sdk_languages=cli), [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry?sdk_languages=cli) | [All models](https://platform.claude.com/docs/en/models/overview?sdk_languages=cli) |
+| Available<sup>1</sup> | [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy?sdk_languages=cli) | [Claude Haiku 4.5](https://platform.claude.com/docs/en/models/haiku-4-5/overview?sdk_languages=cli), [Claude Opus 4.6](https://platform.claude.com/docs/en/models/opus-4-6/overview?sdk_languages=cli), [Claude Sonnet 4.6](https://platform.claude.com/docs/en/models/sonnet-4-6/overview?sdk_languages=cli), [Claude Opus 4.5](https://platform.claude.com/docs/en/models/opus-4-5/overview?sdk_languages=cli) |
+
+1. Through Amazon Bedrock’s `CountTokens` API.
 
 #### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview?sdk_languages=cli)
 

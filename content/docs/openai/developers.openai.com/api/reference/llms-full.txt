@@ -2386,7 +2386,7 @@ For X.509 exchanges, the bearer token replaces the API key, not the client certi
 Workload identity federation currently has the following limitations:
 
 - Workload identity access tokens can't be used to call Admin API endpoints. For Admin APIs, use an admin API key.
-- Each organization can create at most 50 Workload Identity Providers. Each Workload Identity Provider can have at most 50 service account mappings.
+- The default quotas are 1,000 non-archived Workload Identity Providers per API organization and 1,000 non-archived service account mappings per provider.
 - Workload identity access tokens aren't accepted by these endpoints: `DELETE /v1/models/{id}` and `POST /v1/images/request_audit`.
 - Arbitrary OIDC issuer endpoints other than the providers documented in the [setup guides](https://developers.openai.com/api/docs/guides/workload-identity-federation) aren't supported yet.
 - X.509 Workload Identity Providers reuse active Mutual TLS roots and don't have a separate certificate trust store.

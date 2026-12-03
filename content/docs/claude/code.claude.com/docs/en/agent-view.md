@@ -239,13 +239,13 @@ Use `↑` and `↓` to peek at adjacent sessions without closing the panel, or `
 
 Press `Enter` or `→` on a selected row to attach. Agent view is replaced by the full interactive session. When you attach, Claude posts a short recap of what happened while you were away.
 
-While you're attached, [commands](./commands.md), keyboard shortcuts, and features all work, with the exceptions below. A [`/ship` or `/steward` watch](https://code.claude.com/docs/en/ship-command-troubleshooting#a-session-setting-blocks-a-watch) doesn't start in a background session.
+While you're attached, [commands](./commands.md), keyboard shortcuts, and features all work, with the exceptions below. A [`/ship` or `/steward` watch](https://code.claude.com/docs/en/ship-command-troubleshooting#a-session-setting-blocks-a-watch) doesn't start in a background session. On Linux, the [`/desktop` command](https://code.claude.com/docs/en/desktop#coming-from-the-cli) isn't available in a background session.
 
-While you're attached, `/install-github-app` and the [`/mcp`](https://code.claude.com/docs/en/mcp) settings list work normally, since a human at the terminal can complete their dialogs. When nobody is attached, these commands can't open their dialogs, so the session appears under `Needs input` in agent view with a row such as `open this session to manage MCP servers`, and the transcript reply says the same. Attach and run the command again to continue; the needs-input row clears when you attach. `/mcp reconnect <server>`, `/mcp enable`, and `/mcp disable` work without attaching either way.
+> [!NOTE]
+>
+> If you send [`/mcp`](https://code.claude.com/docs/en/mcp) or `/install-github-app` to a background session and its row shows text like `open this session to manage MCP servers`, press `Enter` on the row to attach. Then type the command again at the session's prompt. To manage a server without attaching, send `/mcp reconnect <server>`, `/mcp enable <server>`, or `/mcp disable <server>` from the [peek panel](#peek-and-reply).
 
 Attached sessions always render in [fullscreen mode](./fullscreen.md), regardless of your `tui` setting, because a background session has no terminal scrollback to append to. Scroll with `PgUp`, `PgDn`, or the mouse wheel, and press `Ctrl+O` for transcript mode. Your terminal's native scroll and tmux copy mode show only the current viewport, the same as when you run any fullscreen application.
-
-An attached session doesn't [report its status to your terminal](./terminal-config.md#see-session-status-in-your-terminal).
 
 Press `←` on an empty prompt, or run `/exit`, to detach and return to agent view, whether you opened the session from agent view or with `claude attach <id>` from your shell.
 
@@ -668,7 +668,7 @@ Give the value after the command, or type the command alone to choose one from a
 
 * **Model**: `/model <name>`, for example `/model opus`
 * **[Effort level](./model-config.md#adjust-effort-level)**: `/effort` with `low`, `medium`, `high`, `xhigh`, or `max`, for example `/effort high`. To start sessions in [ultracode](./workflows.md#let-claude-decide-with-ultracode), open agent view from your shell with [`claude agents --effort ultracode`](#dispatch-defaults) instead; the dispatch input doesn't accept `/effort ultracode`
-* **Fast mode**: `/fast on` or `/fast off`. First use `/model` to pick one of the [models that support fast mode](./fast-mode.md). The session starts in fast mode only if fast mode is [available to you](./fast-mode.md#requirements). The hint under the input, not the header, confirms whether new sessions get fast mode.
+* **Fast mode**: `/fast on` or `/fast off`. First use `/model` to pick one of the [models that support fast mode](./fast-mode.md). A session you dispatch starts in fast mode only if fast mode is [available to you](./fast-mode.md#requirements). To check whether new sessions get fast mode, read the hint under the dispatch input, not the agent view header.
 
 To undo a choice, give `default` as the value, for example `/effort default`.
 

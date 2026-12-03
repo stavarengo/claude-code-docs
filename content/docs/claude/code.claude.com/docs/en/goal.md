@@ -99,7 +99,7 @@ Claude prints `Goal cleared:` followed by the condition to confirm, or `No goal 
 
 ### Resume with an active goal
 
-When you resume a session, Claude Code restores a goal that was still active when the session ended. Claude Code restores it on every resume route: `--continue`, `--resume` with a session ID, name, or [transcript file path](./sessions.md#resume-a-session), and the [session picker](./sessions.md#use-the-session-picker). Before v2.1.239, Claude Code restored the goal on every route except the `claude --resume` picker.
+A goal that was still active when the session ended comes back when you [resume the session](./sessions.md#resume-a-session) with `--continue`, `--resume`, or the [session picker](./sessions.md#use-the-session-picker). Restoring from the `claude --resume` picker requires Claude Code v2.1.239 or later.
 
 The goal's turn count and timer reset.
 

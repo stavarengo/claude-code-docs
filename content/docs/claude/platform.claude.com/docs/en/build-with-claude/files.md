@@ -293,7 +293,7 @@ Deleting an expired file with `DELETE /v1/files/{file_id}` removes its metadata 
 
 Where you audit Files API requests depends on how you make them.
 
-When the [Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api?sdk_languages=cli) is on for your organization, its [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed?sdk_languages=cli) records these operations made with a Claude API key or from the Claude Console:
+When your organization’s [Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api?sdk_languages=cli) is on, its [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed?sdk_languages=cli) records these operations from the Claude Console, a [CLI sign-in](https://platform.claude.com/docs/en/manage-claude/authentication?sdk_languages=cli#sign-in-with-the-cli), or a [Developer API key](https://platform.claude.com/docs/en/manage-claude/api-keys?sdk_languages=cli):
 
 | Operation | Request | Activity type |
 | ----- | ----- | ----- |
@@ -429,7 +429,7 @@ The Files API is available on every model.
 
 | Status | Cloud platforms |
 | ----- | ----- |
-| Available | All supported platforms |
+| Available | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws?sdk_languages=cli), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli) |
 
 ### Data handling
 

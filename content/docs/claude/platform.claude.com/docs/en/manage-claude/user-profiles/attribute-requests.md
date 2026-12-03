@@ -37,7 +37,7 @@ Don’t create a user profile for a workspace. A user profile belongs to your wh
 
 Create one user profile for each end customer before the first request that you send with its ID. Onboarding is a common place to do it. Because `POST /v1/user_profiles` isn’t idempotent, every call creates a new user profile, even when `reference_id` (your own ID for the end customer) matches an existing one. Store the ID it returns and reuse it.
 
-If you already have end customers without user profiles, see the [guidance on registering an existing customer base](https://platform.claude.com/docs/en/manage-claude/user-profiles/attribute-requests?sdk_languages=cli#register-existing-end-customers) later in this section.
+If you already have end customers without user profiles, see [Register an existing customer base](https://platform.claude.com/docs/en/manage-claude/user-profiles/attribute-requests?sdk_languages=cli#register-existing-end-customers).
 
 ### What to tell Anthropic about an end customer
 

@@ -104,7 +104,6 @@ work more autonomously.
 - [Decrypt PSP records](https://developers.openai.com/api/docs/guides/psp-decryption.md): Decrypt PSP records from your cloud storage using standard cryptographic libraries and your cloud key-management service.
 - [Delegation and tools in GPT-Live](https://developers.openai.com/api/docs/guides/live-delegation.md): Configure GPT-Live client or Responses delegation, use hosted tools, return tool results and approvals, and reduce backend latency.
 - [DigitalOcean](https://developers.openai.com/api/docs/guides/agents-api/environments/providers/digitalocean.md): Connect a DigitalOcean sandbox to an Agents API session.
-- [Direct preference optimization](https://developers.openai.com/api/docs/guides/direct-preference-optimization.md): Fine-tune models for subjective decision-making by comparing model outputs.
 - [E2B](https://developers.openai.com/api/docs/guides/agents-api/environments/providers/e2b.md): Connect an E2B sandbox to an Agents API session.
 - [Error codes](https://developers.openai.com/api/docs/guides/error-codes.md): An overview of error codes from the OpenAI API and Python library, including solutions and guidance.
 - [Errors and recovery](https://developers.openai.com/api/docs/guides/agents-api/errors.md): Identify Agents API request, turn, session, and environment errors, and choose when to fix input, retry, or start a new session.
@@ -129,6 +128,7 @@ work more autonomously.
 - [GPT-Live partner integrations](https://developers.openai.com/api/docs/guides/live-partner-integrations.md): Choose a GPT-Live integration for LiveKit, Twilio, Telnyx, Bandwidth, or Daily/Pipecat.
 - [Graders](https://developers.openai.com/api/docs/guides/graders.md): Learn about graders for fine-tuning workflows.
 - [Guardrails and human review](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals.md): Learn how to use guardrails and human review in the OpenAI Agents SDK for safer, more controlled workflows.
+- [Health alerts](https://developers.openai.com/api/docs/guides/health-alerts.md): Configure health alerts, review default spend and API key expiration alerts, and investigate changes in your API traffic.
 - [Image generation](https://developers.openai.com/api/docs/guides/image-generation.md): Learn how to generate or edit images with the OpenAI API and image generation models.
 - [Image generation](https://developers.openai.com/api/docs/guides/tools-image-generation.md): Allow models to generate or edit images.
 - [Image input token and cost calculator](https://developers.openai.com/api/docs/guides/image-cost-calculator.md): Estimate image input tokens and API costs for OpenAI vision models by model, image dimensions, and detail level.
@@ -157,7 +157,7 @@ work more autonomously.
 - [Migrate to the Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses.md)
 - [Misalignment monitoring](https://developers.openai.com/api/docs/guides/safety-checks/misalignment-monitoring.md): Understand misalignment monitoring coverage, handle blocked requests, and receive project safety alerts in your application.
 - [Modal](https://developers.openai.com/api/docs/guides/agents-api/environments/providers/modal.md): Run an Agents API session in a Modal Sandbox.
-- [Model optimization](https://developers.openai.com/api/docs/guides/model-optimization.md): Improve model outputs with evals, prompt engineering, and fine-tuning.
+- [Model optimization](https://developers.openai.com/api/docs/guides/model-optimization.md): Improve model outputs with prompts and evaluations.
 - [Model selection](https://developers.openai.com/api/docs/guides/model-selection.md): Find the right model for your use case
 - [Model, tool, and data controls with Terraform](https://developers.openai.com/api/docs/guides/terraform/project-controls.md): Manage OpenAI project model permissions, hosted-tool permissions, and data-retention controls with Terraform.
 - [Models and providers](https://developers.openai.com/api/docs/guides/agents/models.md): Learn how to choose models, set defaults, and think about providers and transport in the OpenAI Agents SDK.
@@ -217,7 +217,7 @@ work more autonomously.
 - [Set up asymmetric keys](https://developers.openai.com/api/docs/guides/asymmetric-keys.md): Set up and register an asymmetric key in AWS KMS, Azure Key Vault, Google Cloud KMS, or OCI Vault for use with OpenAI.
 - [Shell](https://developers.openai.com/api/docs/guides/tools-shell.md): Run shell commands in hosted containers or your own local runtime.
 - [Skills](https://developers.openai.com/api/docs/guides/tools-skills.md): Create reusable skills for Responses API shell tools and Agents API sandboxes.
-- [Spend limits](https://developers.openai.com/api/docs/guides/spend-limits.md): Control API spend with organization and project monthly spend limits.
+- [Spend limits](https://developers.openai.com/api/docs/guides/spend-limits.md): Control API spend with monthly organization, project, and API key spend limits.
 - [Streaming API responses](https://developers.openai.com/api/docs/guides/streaming-responses.md): Learn how to stream model responses from the OpenAI API using server-sent events.
 - [Structured model outputs](https://developers.openai.com/api/docs/guides/structured-outputs.md): Understand how to ensure model responses follow specific JSON Schema you define.
 - [Supervised fine-tuning](https://developers.openai.com/api/docs/guides/supervised-fine-tuning.md): Fine-tune models with example inputs and known good outputs for better results and efficiency.

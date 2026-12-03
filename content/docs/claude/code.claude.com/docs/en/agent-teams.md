@@ -226,7 +226,7 @@ Ask the researcher teammate to shut down
 
 The lead sends a shutdown request. The teammate can approve, exiting gracefully, or reject with an explanation.
 
-The team's shared directories are cleaned up automatically when the session ends, so there's no separate cleanup step. See [Architecture](#architecture) for which directories are removed and which stay on disk.
+Claude Code removes the team config directory when the lead's session exits normally. See [Architecture](#architecture) for which directories are removed and which stay on disk.
 
 ### Enforce quality gates with hooks
 
@@ -265,7 +265,7 @@ Claude Code manages task dependencies automatically: when a teammate completes a
 
 Teams and tasks are stored locally under a session-derived name. The name is `session-` followed by the first eight characters of the session ID:
 
-* **Team config**: `~/.claude/teams/{team-name}/config.json`. Claude Code removes the team config directory when the session ends.
+* **Team config**: `~/.claude/teams/{team-name}/config.json`. Claude Code removes the team config directory when the lead's session exits normally.
 * **Task list**: `~/.claude/tasks/{team-name}/`. This directory stays on disk after the session ends. To change [how long Claude Code keeps it](./claude-directory.md#cleaned-up-automatically), set [`cleanupPeriodDays`](https://code.claude.com/docs/en/settings-reference#cleanupperioddays).
 
 Claude Code generates both of these automatically at session startup and updates them as teammates join, go idle, or leave.
@@ -290,7 +290,7 @@ Spawn a teammate using the security-reviewer agent type to audit the auth module
 
 Claude Code reads the subagent definition you named and applies these parts of it to the teammate. Where a part depends on the teammate's [display mode](#choose-a-display-mode), the entry says so:
 
-* **`tools`**: Claude Code limits the teammate to the tools in the definition's `tools` list. For an in-process teammate, Claude Code adds `SendMessage` to that list, and in a [session that has the Task tools](./tools-reference.md#task-tool-availability) it adds `TaskCreate`, `TaskGet`, `TaskList`, and `TaskUpdate` too.
+* **`tools`**: Claude Code limits the teammate to the tools in the definition's `tools` list, plus Read, Write, and Edit when the definition has [persistent memory](./sub-agents.md#enable-persistent-memory) enabled. For an in-process teammate, Claude Code adds `SendMessage` to that list, and in a [session that has the Task tools](./tools-reference.md#task-tool-availability) it adds `TaskCreate`, `TaskGet`, `TaskList`, and `TaskUpdate` too.
 * **`model`**: Claude Code uses the definition's `model` in either display mode when your spawn prompt doesn't name one. See [how Claude Code picks a teammate's model](#specify-teammates-and-models).
 * **`disallowedTools`**: for an in-process teammate, Claude Code removes the tools in the definition's `disallowedTools` from the teammate's set. `SendMessage` and the Task tools it adds stay available even when the list names them.
 * **`effort`**: for an in-process teammate, Claude Code applies the definition's [`effort`](https://code.claude.com/docs/en/sub-agents#supported-frontmatter-fields) under the [frontmatter effort rules](./model-config.md#set-the-effort-level).
@@ -324,7 +324,7 @@ Teammate permission prompts appear in the lead session, so approve them there yo
 
 #### Messages between agents
 
-When one agent sends another a message over `SendMessage`, Claude Code tells the receiving agent the message came from another Claude session, not from you. A teammate can't approve a permission prompt or supply consent on your behalf, and a teammate that was denied an action can't relay it to another teammate to bypass the check. The same rules apply to a message that arrives from [one of your other Claude Code sessions](./cross-session-messaging.md#how-a-session-treats-an-incoming-message), outside the team entirely.
+A message that a teammate or [one of your other Claude Code sessions](./cross-session-messaging.md#how-a-session-treats-an-incoming-message) sends with `SendMessage` can't answer a permission prompt on your behalf.
 
 In [auto mode](./permission-modes.md#eliminate-prompts-with-auto-mode), the classifier applies two checks to messages between agents:
 
@@ -495,12 +495,40 @@ The lead can stop early too, deciding the team is finished before all tasks are 
 
 ### Orphaned tmux sessions
 
-If a tmux session persists after the Claude Code session ends, it may not have been fully cleaned up. List sessions and end the one created by the team:
+How you stop teammates still running in tmux after the lead's session ends depends on where you started the lead:
+
+* **Inside tmux**: close the teammate panes in your own tmux window
+* **Outside tmux**: the panes are in a session named `claude-swarm` on a separate tmux server, which you reach with tmux's `-L` flag
+
+To end a leftover `claude-swarm` session, follow these steps in your shell:
+
+**1. Find the server's socket**
+
+List tmux's sockets, and look for any named `claude-swarm-` followed by the lead's process ID:
 
 ```bash theme={null}
-tmux ls
-tmux kill-session -t <session-name>
+ls "${TMUX_TMPDIR:-/tmp}/tmux-$(id -u)/"
 ```
+
+**2. Check that the lead has exited**
+
+Replace `<lead-pid>` with the process ID from the socket name:
+
+```bash theme={null}
+ps -p <lead-pid>
+```
+
+Continue if the output shows only a header line. If it lists a process, skip this socket so you don't end a team that's still running.
+
+**3. End the session**
+
+Use the same `<lead-pid>` value to end the `claude-swarm` session:
+
+```bash theme={null}
+tmux -L claude-swarm-<lead-pid> kill-session -t claude-swarm
+```
+
+If you see `no server running`, the session has already ended.
 
 ## Limitations
 

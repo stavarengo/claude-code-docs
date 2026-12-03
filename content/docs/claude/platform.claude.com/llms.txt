@@ -20,18 +20,18 @@ The latest version of each Anthropic SDK and of the ant CLI is at https://platfo
 
 The full documentation is available in the following languages on https://platform.claude.com/docs:
 
-- English (en) - 992 pages - /docs - Content included below
-- German (Deutsch) (de) - 370 pages - /docs/de - Visit website for content
-- Spanish (Español) (es) - 370 pages - /docs/es - Visit website for content
-- French (Français) (fr) - 370 pages - /docs/fr - Visit website for content
-- Italian (Italiano) (it) - 370 pages - /docs/it - Visit website for content
-- Japanese (日本語) (ja) - 370 pages - /docs/ja - Visit website for content
-- Korean (한국어) (ko) - 370 pages - /docs/ko - Visit website for content
-- Portuguese (Português) (pt-BR) - 370 pages - /docs/pt-BR - Visit website for content
-- Russian (Русский) (ru) - 370 pages - /docs/ru - Visit website for content
-- Chinese Simplified (简体中文) (zh-CN) - 370 pages - /docs/zh-CN - Visit website for content
-- Chinese Traditional (繁體中文) (zh-TW) - 370 pages - /docs/zh-TW - Visit website for content
-- Indonesian (Bahasa Indonesia) (id) - 370 pages - /docs/id - Visit website for content
+- English (en) - 993 pages - /docs - Content included below
+- German (Deutsch) (de) - 371 pages - /docs/de - Visit website for content
+- Spanish (Español) (es) - 371 pages - /docs/es - Visit website for content
+- French (Français) (fr) - 371 pages - /docs/fr - Visit website for content
+- Italian (Italiano) (it) - 371 pages - /docs/it - Visit website for content
+- Japanese (日本語) (ja) - 371 pages - /docs/ja - Visit website for content
+- Korean (한국어) (ko) - 371 pages - /docs/ko - Visit website for content
+- Portuguese (Português) (pt-BR) - 371 pages - /docs/pt-BR - Visit website for content
+- Russian (Русский) (ru) - 371 pages - /docs/ru - Visit website for content
+- Chinese Simplified (简体中文) (zh-CN) - 371 pages - /docs/zh-CN - Visit website for content
+- Chinese Traditional (繁體中文) (zh-TW) - 371 pages - /docs/zh-TW - Visit website for content
+- Indonesian (Bahasa Indonesia) (id) - 371 pages - /docs/id - Visit website for content
 
 ---
 
@@ -167,6 +167,7 @@ The full documentation is available in the following languages on https://platfo
 - [Build in Console](https://platform.claude.com/docs/en/managed-agents/onboarding.md)
 - [Call the API](https://platform.claude.com/docs/en/managed-agents/self-hosted/call-the-api.md) - Call the API on a self-hosted server
 - [Choose an environment](https://platform.claude.com/docs/en/managed-agents/choosing-an-environment.md) - Choosing an agent environment
+- [Amazon Bedrock](https://platform.claude.com/docs/en/managed-agents/amazon-bedrock.md) - Claude Managed Agents for Amazon Bedrock
 - [Cloud environment setup](https://platform.claude.com/docs/en/managed-agents/environments.md)
 - [Cloud sandbox reference](https://platform.claude.com/docs/en/managed-agents/cloud-sandboxes-reference.md)
 - [Configuration reference](https://platform.claude.com/docs/en/managed-agents/self-hosted/configuration-reference.md)

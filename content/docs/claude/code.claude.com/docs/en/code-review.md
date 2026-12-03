@@ -65,8 +65,8 @@ A review runs on Anthropic infrastructure in four stages:
 
 Each review leaves these on the pull request:
 
-* **Findings**: inline comments on the lines concerned, with a summary in the review body
-* **A check run**: named **Claude Code Review**, with the findings listed in its [details](./code-review-pull-requests.md#check-run-output). The check run doesn't conclude as a failure.
+* **Findings**: inline comments on the affected lines, with a summary in the review body
+* **A check run**: named **Claude Code Review**, with the findings listed in its [details](./code-review-pull-requests.md#check-run-output)
 * **A note in place of findings**: posted when the check run's title reads **Code review found no issues**
 
 Code Review chooses the Claude models that reviews run on, and its admin settings don't offer a model choice. To make reviews more or less thorough, change the [review level](#review-levels).
@@ -81,7 +81,7 @@ The review level sets how thorough each review is, and a more thorough review co
 * **Standard**: balanced depth, speed, and cost. The default level.
 * **Deep**: the most thorough pass. Takes the longest and costs the most.
 
-An Owner [chooses one level for the organization](./code-review-setup.md#set-the-default-review-level) and can give an individual repository its own, such as Quick for a routine codebase and Deep for a critical one. For what else drives the cost of each review, see [Code Review costs and usage](./code-review-costs.md).
+An Owner [chooses one level for the organization](./code-review-setup.md#set-the-default-review-level) and can override it for individual repositories, for example with Quick for a routine codebase and Deep for a critical one. For what else drives the cost of each review, see [Code Review costs and usage](./code-review-costs.md).
 
 ### What a review can access
 
@@ -102,7 +102,7 @@ To find the options open to you, check the **Who can use it** column against you
 
 | Option | What starts a review | Where it runs | Who can use it |
 | :- | :- | :- | :- |
-| [Code Review](#how-reviews-work) | Pull request activity, as each repository is set, or an `@claude review` comment | Anthropic infrastructure | Organizations on a Team or Enterprise plan with GitHub repositories, once an Owner turns it on |
+| [Code Review](#how-reviews-work) | Pull request activity, depending on the repository's setting, or an `@claude review` comment | Anthropic infrastructure | Organizations on a Team or Enterprise plan with GitHub repositories, once an Owner turns it on |
 | [`/code-review`](https://code.claude.com/docs/en/code-review-local) | You run the command on your branch | Your Claude Code session | Anyone, on any plan |
 | [Ultrareview](./ultrareview.md) | You start it from Claude Code | A cloud sandbox | Requires signing in with a claude.ai account. See [Ultrareview](./ultrareview.md) for availability |
 | Claude in your own CI, with [GitHub Actions](./github-actions.md) or [GitLab CI/CD](./gitlab-ci-cd.md) | Your pipeline's events, such as every pull request or merge request | Your own CI runners | Anyone with a Claude API key or cloud provider credentials, on GitHub or GitLab |

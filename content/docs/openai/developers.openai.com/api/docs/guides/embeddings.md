@@ -170,7 +170,7 @@ Usage is priced per input token. Below is an example of pricing pages of text pe
 
 ## Use cases
 
-The Java examples use `com.openai:openai-java:4.105.0`, `org.apache.commons:commons-csv:1.14.1`, and `com.fasterxml.jackson.core:jackson-databind:2.18.11`. For token counting, add `com.knuddels:jtokkit:1.1.0`. For visualization, clustering, classification, and regression, also add `com.github.haifengl:smile-core:3.1.1`; the examples use that version’s API. Keep imports at the top of your file and helper methods and records at class scope. Place the statements for each step inside a `main` method that declares checked exceptions. Use the same working directory for the CSV files shared by the steps.
+The Java examples use `com.openai:openai-java:4.116.0`, `org.apache.commons:commons-csv:1.14.1`, and `com.fasterxml.jackson.core:jackson-databind:2.18.11`. For token counting, add `com.knuddels:jtokkit:1.1.0`. For visualization, clustering, classification, and regression, also add `com.github.haifengl:smile-core:3.1.1`; the examples use that version’s API. Keep imports at the top of your file and helper methods and records at class scope. Place the statements for each step inside a `main` method that declares checked exceptions. Use the same working directory for the CSV files shared by the steps.
 
 Here we show some representative use cases, using the [Amazon fine-food reviews dataset](https://www.kaggle.com/snap/amazon-fine-food-reviews).
 

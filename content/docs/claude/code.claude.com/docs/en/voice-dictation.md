@@ -94,6 +94,8 @@ After the second tap, Claude Code inserts the transcript and submits the prompt 
 
 The three-word threshold counts words for languages written without spaces. Japanese, Chinese, and Thai transcripts count individual words, so they auto-submit in tap mode and in hold mode with `autoSubmit`.
 
+In [shell mode](./interactive-mode.md#shell-mode-with-prefix), Claude Code inserts the transcript and waits for you to press `Enter`, both in tap mode and with the `autoSubmit` setting on. Requires Claude Code v2.1.333 or later.
+
 You tap once to start or resume a recording, and it can stop without a second tap:
 
 * **Start**: the first tap starts recording when the prompt input is empty, so you can still type spaces normally while composing a message. To add to a recording that stopped by itself, [resume it](#resume-a-recording-that-stopped-by-itself).
@@ -122,7 +124,7 @@ To see what stopped the recording, find the part of the footer message that star
 
 With no panel, question, or permission prompt open, press `Esc` or `Ctrl+C` to cancel a dictation instead of finalizing it. Claude Code stops the microphone, discards the transcript, and restores the prompt to what it held before the recording started.
 
-At the prompt, both keys also cancel while a finished recording's transcript is still processing. A prompt you edited or submitted during processing stays as you left it.
+At the prompt, both keys also cancel while a finished recording's transcript is still processing. A prompt you edited or submitted during recording or processing stays as you left it.
 
 Neither key does anything else in the press that cancels: `Esc` doesn't interrupt Claude's response, and `Ctrl+C` doesn't clear the prompt or count as the first of the [two presses that exit Claude Code](./interactive-mode.md#general-controls).
 

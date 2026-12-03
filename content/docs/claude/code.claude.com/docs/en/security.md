@@ -26,11 +26,11 @@ You and your organization configure these permissions directly. For detailed per
 To mitigate risks in agentic systems:
 
 * **Sandboxed Bash tool**: [Sandbox](./sandboxing.md) Bash commands with filesystem and network isolation. Configure with `/sandbox`
-* **Working directory boundary**: In Manual mode, Claude Code asks you before its file tools read or write outside the folder where it was started and its subfolders. The boundary is a permission prompt, so a Bash command you approve can still write anywhere your user account can
+* **Working directory boundary**: In Manual mode, Claude Code asks you before its file tools read or write outside the folder where it was started and its subfolders. It reads and writes some of its own files, such as auto memory files, without asking. The boundary is a permission prompt, so a Bash command you approve can still write anywhere your user account can
   * To read a folder without the prompt, add it as an [additional directory](./permissions.md#working-directories)
   * To restrict Bash commands at the operating system level, turn on [sandboxing](./sandboxing.md#filesystem-isolation)
 * **Prompt fatigue mitigation**: Support for allowlisting frequently used safe commands per-user, per-codebase, or per-organization
-* **Accept Edits mode**: Auto-approves file edits and a fixed set of filesystem Bash commands like `mkdir`, `touch`, `rm`, `mv`, `cp`, and `sed` for paths in the working directory. Other Bash commands and out-of-scope paths still prompt
+* **Accept Edits mode**: Auto-approves file edits and a fixed set of filesystem Bash commands like `mkdir`, `touch`, `rm`, `mv`, `cp`, and `sed` for paths in the working directory. On your computer, other Bash commands that aren't read-only and out-of-scope paths still prompt. For a cloud session, see [permission modes](./permission-modes.md#switch-permission-modes)
 
 ### User responsibility
 
@@ -98,14 +98,14 @@ See [The built-in IDE MCP server](./vs-code.md#the-built-in-ide-mcp-server) for 
 
 When you use [cloud sessions](./claude-code-on-the-web.md), additional security controls are in place. By default, a session runs its shell commands and file edits in an isolated, Anthropic-managed VM. Sessions your organization routes to a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments) run on your own infrastructure, where isolation, network egress, and git credentials are your deployment's responsibility. In Anthropic-hosted environments:
 
-* **Network access controls**: Network access is limited by default and can be configured to be disabled or allow only specific domains
+* **Network access controls**: The session VM's network access is limited by default and can be configured to be disabled or allow only specific domains. See [Access levels](./cloud-environments.md#access-levels) for what sessions can reach at every level
 * **Credential protection**: GitHub credentials are stored encrypted on Anthropic's servers and never enter the session VM. The VM holds a short-lived credential scoped to that session, and GitHub traffic goes through an [Anthropic proxy](./cloud-environments.md#github-proxy) that attaches the GitHub credential on the server side. See [GitHub authentication options](./claude-code-on-the-web.md#github-authentication-options) for how you grant access
 * **Push restrictions**: The [GitHub proxy](./cloud-environments.md#github-proxy) rejects branch deletions and pushes of anything other than a branch, such as a tag. GitHub decides which branches a session can update by applying your repository's branch protection rules and rulesets to the GitHub access you connected. A rule that access can bypass doesn't block a session's push
 * **Audit logging**: All operations in cloud sessions are logged for compliance and audit purposes
 * **Automatic cleanup**: Session VMs are reclaimed after a period of inactivity
 * **Deletion**: You can [delete a session](./claude-code-on-the-web.md#delete-sessions) at any time. See [Cloud execution data flow](./data-usage.md#cloud-execution-data-flow-and-dependencies) for what Anthropic stores for a cloud session
 
-For more details on cloud execution, see [Use Claude Code in the cloud](./claude-code-on-the-web.md); to configure network access for cloud sessions, see [Configure cloud environments](./cloud-environments.md#network-access).
+For more details on cloud execution, see [Use Claude Code in the cloud](./claude-code-on-the-web.md).
 
 [Remote Control](./remote-control.md) sessions work differently: the web interface connects to a Claude Code process running on your local machine. All code execution and file access stays local, and session traffic travels through the Anthropic API over TLS; while connected, the session transcript is stored on Anthropic servers to sync the conversation across devices, as described in [Connection and security](./remote-control.md#connection-and-security). No cloud VMs or sandboxing are involved. The connection uses multiple short-lived, narrowly scoped credentials, each limited to a specific purpose and expiring independently, to limit the blast radius of any single compromised credential.
 

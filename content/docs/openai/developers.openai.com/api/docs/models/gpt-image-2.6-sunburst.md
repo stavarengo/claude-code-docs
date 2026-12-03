@@ -4,6 +4,8 @@
 
 > Image generation and editing for detailed visual work
 
+**Latest** · Detailed image editing
+
 Model ID: `gpt-image-2.6-sunburst`
 
 GPT-Image-2.6 Sunburst generates and edits images from text and image inputs. Use it for detailed compositions and image editing workflows. Learn about the complexity setting, markup-guided edits, SVG output, and animated GIF output in the [image generation guide](/api/docs/guides/image-generation#gpt-image-26).

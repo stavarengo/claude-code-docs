@@ -4,6 +4,8 @@
 
 > Our go-to model for everyday work, from coding to powering agents at scale.
 
+**Latest** · Price-performance balance
+
 Model ID: `gpt-6.2-sol`
 
 GPT-6.2 Sol accepts text and image inputs and produces text. Use it with the

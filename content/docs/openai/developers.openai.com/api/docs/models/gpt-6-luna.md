@@ -4,6 +4,8 @@
 
 > Our most efficient model for focused, high-volume tasks.
 
+**Latest** · Cost efficiency
+
 Model ID: `gpt-6-luna`
 
 GPT-6 Luna is our most efficient model for focused, high-volume tasks.

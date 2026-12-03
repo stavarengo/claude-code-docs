@@ -93,7 +93,7 @@ url: https://platform.claude.com/docs/en/api/cli/$shared
 
 ### Error Details
 
-- `error_details: AvailableToolsLimitExceededErrorDetails or ClaudeCodeKeyCreatorNotMemberErrorDetails or ClaudeCodeVersionTooOldErrorDetails or 134 more`
+- `error_details: AvailableToolsLimitExceededErrorDetails or ClaudeCodeKeyCreatorNotMemberErrorDetails or ClaudeCodeVersionTooOldErrorDetails or 135 more`
 
   - `available_tools_limit_exceeded_error_details: object`
 
@@ -330,6 +330,12 @@ url: https://platform.claude.com/docs/en/api/cli/$shared
     The workspace's customer-managed encryption key could not be reached. Retry the request; if this continues, check that the key is available in your key management service, or contact Anthropic support.
 
     - `error_code: "cmek_key_unreachable"`
+
+  - `storage_not_ready_error_details: object`
+
+    This workspace isn't ready yet: it's still being connected to its storage. Try again in a few minutes.
+
+    - `error_code: "storage_not_ready"`
 
   - `compaction_unavailable_error_details: object`
 
@@ -1491,6 +1497,12 @@ url: https://platform.claude.com/docs/en/api/cli/$shared
 
   - `error_code: "sandbox_egress_restricted"`
 
+### Storage Not Ready Error Details
+
+- `storage_not_ready_error_details: object`
+
+  - `error_code: "storage_not_ready"`
+
 ### Workspace Human Review Disabled Error Details
 
 - `workspace_human_review_disabled_error_details: object`
@@ -1728,3 +1740,15 @@ HTTP status 503
   - `details: object`
 
     - `error_code: "cmek_key_unreachable"`
+
+### storage_not_ready
+
+HTTP status 503
+
+- `"storage_not_ready"`
+
+  This workspace isn't ready yet: it's still being connected to its storage. Try again in a few minutes.
+
+  - `details: object`
+
+    - `error_code: "storage_not_ready"`

@@ -463,11 +463,13 @@ Files.write(
 ```
 
 ```csharp
+using System.ClientModel;
 using OpenAI.Responses;
 #pragma warning disable OPENAI001
 
 string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
-ResponsesClient client = new(key);
+ResponsesClientOptions clientOptions = new() { NetworkTimeout = TimeSpan.FromMinutes(5) };
+ResponsesClient client = new(new ApiKeyCredential(key), clientOptions);
 
 CreateResponseOptions options = new() { Model = "gpt-6.2-astra" };
 options.Tools.Add(ResponseTool.CreateImageGenerationTool(model: "gpt-image-2.5-sunburst"));
@@ -1105,7 +1107,8 @@ CreateResponseOptions options = new() { Model = "gpt-6.2-astra", StreamingEnable
 options.InputItems.Add(ResponseItem.CreateUserMessageItem("Draw a gorgeous image of a river made of white owl feathers, snaking its way through a serene winter landscape"));
 options.Tools.Add(new ImageGenerationTool { Model = "gpt-image-2.5-sunburst", PartialImageCount = 2 });
 bool completed = false;
-await foreach (StreamingResponseUpdate update in client.CreateResponseStreamingAsync(options))
+await using var stream = await client.CreateResponseStreamingAsync(options);
+await foreach (StreamingResponseUpdate update in stream)
 {
     if (update is StreamingResponseImageGenerationCallPartialImageUpdate partial)
         await File.WriteAllBytesAsync($"river-partial-{partial.PartialImageIndex}.png", partial.PartialImageBytes.ToArray());

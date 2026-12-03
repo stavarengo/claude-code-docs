@@ -4,6 +4,8 @@
 
 > A fast, efficient model for visual reasoning, precise computer use, and clear, natural writing.
 
+**Latest** · Fast responses
+
 Model ID: `gpt-6.1-terra`
 
 Use GPT-6.1 Terra to match product photos to catalog entries, interpret

@@ -219,6 +219,114 @@ Schema name: `WebhookResponseIncomplete`
 }
 ```
 
+<a id="health.alert.triggered"></a>
+
+## health.alert.triggered
+
+Sent when a health alert is triggered. Retrieve the notification using `data.id` and an organization Admin API key.
+
+### Schema
+
+Schema name: `WebhookHealthAlertTriggered`
+
+- `id: string`
+
+  The unique ID of the event.
+
+- `created_at: integer`
+
+  The Unix timestamp (in seconds) of when the event was created.
+
+  `format: unixtime`
+
+- `data: object { id }`
+
+  Event data payload.
+
+  - `id: string`
+
+    The ID of the immutable health alert notification.
+
+- `object: "event"`
+
+  The object of the event. Always `event`.
+
+  - `"event"`
+
+- `type: "health.alert.triggered"`
+
+  The type of the event. Always `health.alert.triggered`.
+
+  - `"health.alert.triggered"`
+
+### Example
+
+```json
+{
+  "id": "evt_abc123",
+  "object": "event",
+  "type": "health.alert.triggered",
+  "created_at": 1719168000,
+  "data": {
+    "id": "alertnotif_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
+}
+```
+
+<a id="health.alert.resolved"></a>
+
+## health.alert.resolved
+
+Sent when a health alert is resolved. Retrieve the notification using `data.id` and an organization Admin API key.
+
+### Schema
+
+Schema name: `WebhookHealthAlertResolved`
+
+- `id: string`
+
+  The unique ID of the event.
+
+- `created_at: integer`
+
+  The Unix timestamp (in seconds) of when the event was created.
+
+  `format: unixtime`
+
+- `data: object { id }`
+
+  Event data payload.
+
+  - `id: string`
+
+    The ID of the immutable health alert notification.
+
+- `object: "event"`
+
+  The object of the event. Always `event`.
+
+  - `"event"`
+
+- `type: "health.alert.resolved"`
+
+  The type of the event. Always `health.alert.resolved`.
+
+  - `"health.alert.resolved"`
+
+### Example
+
+```json
+{
+  "id": "evt_abc123",
+  "object": "event",
+  "type": "health.alert.resolved",
+  "created_at": 1719168000,
+  "data": {
+    "id": "alertnotif_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
+}
+```
+
 <a id="batch.completed"></a>
 
 ## batch.completed

@@ -36,6 +36,7 @@ Pricing is based on the number of tokens used, or other metrics based on the mod
 - The table shows Standard prices for requests with up to 272K input tokens.
 - For requests with more than 272K input tokens, Standard prices per 1M tokens are $40 for input, $4 for cached input, and $150 for output.
 - Short-context cache writes cost $25 per 1M tokens for 30 minutes or $50 per 1M tokens for 12 hours.
+- For requests with more than 272K input tokens, cache writes cost $50 per 1M tokens for 30 minutes or $100 per 1M tokens for 12 hours.
 
 ## Endpoints
 
