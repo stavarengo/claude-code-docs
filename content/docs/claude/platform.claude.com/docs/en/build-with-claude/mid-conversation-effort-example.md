@@ -92,11 +92,9 @@ The agent appends the user’s message first, then any system messages that are 
 
 <CodeGroup>
   ```bash CLI
-  # One orchestration-mode turn: the mode reminder rides in the messages array as a
-  # system-role entry placed after the user turn it applies to. The response stops
-  # at the first tool call. The agent loop that executes tool calls and fans out
-  # subagents is shown in the SDK tabs; the Workflow description is condensed here,
-  # the SDK examples carry the full standing-consent text.
+  # One turn with the mode on. The response stops at the first tool call. This request
+  # shortens the Workflow description and leaves out the agent loop that runs tool calls
+  # and fans out subagents. To run the full example, use the Anthropic SDK.
   ant messages create <<'YAML'
   model: claude-opus-5-5
   max_tokens: 64000

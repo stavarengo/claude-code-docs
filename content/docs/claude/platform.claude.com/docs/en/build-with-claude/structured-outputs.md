@@ -390,6 +390,7 @@ When combined, Claude can call tools with guaranteed-valid parameters AND return
       "tools": [
         {
           "name": "search_flights",
+          "description": "Search for available flights to a destination on a specific date",
           "strict": true,
           "input_schema": {
             "type": "object",

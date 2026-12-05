@@ -8,7 +8,7 @@ claude/code.claude.com/docs/en/agent-sdk:{agent-loop.md,claude-code-features.md,
 claude/code.claude.com/docs/en/plugins:{anthropic-marketplaces.md,cli-hints.md,cli-reference.md,code-intelligence.md,components.md,create-marketplace.md,create.md,dependencies.md,host-marketplace.md,install.md,loading.md,manifest-reference.md,marketplace-reference.md,measure.md,org.md,overview.md,publish.md,relevance.md,security.md,troubleshooting.md}
 claude/code.claude.com/docs/en/plugins/mods:{admin.md,api.md,create.md,events.md,gallery.md,interface.md,overview.md,reference.md,test.md,troubleshoot.md}
 claude/platform.claude.com:{llms.txt}
-claude/platform.claude.com/docs/en:{claude_api_primer.md,get-api-key.md,get-started.md,home.md,intro.md}
+claude/platform.claude.com/docs/en:{claude_api_primer.md,get-api-key.md,get-started.md,home.md}
 claude/platform.claude.com/docs/en/about-claude:{additional-resources.md,api-credits-for-subscribers.md,glossary.md,model-deprecations.md,pricing.md}
 claude/platform.claude.com/docs/en/about-claude/models:{choosing-a-model.md,migration-guide.md,model-ids-and-versions.md,optimizing-for-cost-and-intelligence.md}
 claude/platform.claude.com/docs/en/about-claude/use-case-guides:{commerce-agents.md,content-moderation.md,customer-support-chat.md,legal-summarization.md,overview.md,ticket-routing.md}
@@ -38,7 +38,7 @@ claude/platform.claude.com/docs/en/api/beta/messages:{batches.md,count_tokens.md
 claude/platform.claude.com/docs/en/api/beta/messages/batches:{cancel.md,create.md,delete.md,list.md,results.md,retrieve.md}
 claude/platform.claude.com/docs/en/api/beta/models:{list.md,retrieve.md}
 claude/platform.claude.com/docs/en/api/beta/organization:{analytics.md,api_keys.md,claude_code.md,claude_tag.md,compliance_settings.md,cost_report.md,external_keys.md,external_storage.md,federation.md,invites.md,mcp_tunnels.md,plugin_marketplaces.md,plugins.md,providers.md,rate_limits.md,rbac_groups.md,rbac_roles.md,retrieve.md,service_accounts.md,spend_limits.md,telemetry_destinations.md,usage_report.md,users.md,webhooks.md,workspaces.md}
-claude/platform.claude.com/docs/en/api/beta/organization/analytics:{apps.md,artifacts.md,connectors.md,cost.md,cost_report.md,plugins.md,skills.md,summaries.md,usage.md,usage_report.md,user_cost_report.md,user_usage_report.md,users.md}
+claude/platform.claude.com/docs/en/api/beta/organization/analytics:{apps.md,artifacts.md,connectors.md,cost.md,cost_report.md,plugins.md,projects.md,skills.md,summaries.md,usage.md,usage_report.md,user_cost_report.md,user_usage_report.md,users.md}
 claude/platform.claude.com/docs/en/api/beta/organization/analytics/apps:{chat.md}
 claude/platform.claude.com/docs/en/api/beta/organization/analytics/apps/chat:{projects.md}
 claude/platform.claude.com/docs/en/api/beta/organization/analytics/apps/chat/projects:{list.md}
@@ -47,6 +47,7 @@ claude/platform.claude.com/docs/en/api/beta/organization/analytics/connectors:{l
 claude/platform.claude.com/docs/en/api/beta/organization/analytics/cost:{list.md}
 claude/platform.claude.com/docs/en/api/beta/organization/analytics/cost_report:{list.md}
 claude/platform.claude.com/docs/en/api/beta/organization/analytics/plugins:{list.md}
+claude/platform.claude.com/docs/en/api/beta/organization/analytics/projects:{list.md}
 claude/platform.claude.com/docs/en/api/beta/organization/analytics/skills:{list.md}
 claude/platform.claude.com/docs/en/api/beta/organization/analytics/summaries:{list.md}
 claude/platform.claude.com/docs/en/api/beta/organization/analytics/usage:{list.md}
@@ -357,8 +358,9 @@ claude/platform.claude.com/docs/en/build-with-claude/prompt-engineering:{claude-
 claude/platform.claude.com/docs/en/cli-sdks-libraries:{middleware.md,overview.md}
 claude/platform.claude.com/docs/en/cli-sdks-libraries/cli:{apply.md,authentication.md,quickstart.md,scripting.md,sessions-connect.md,using.md}
 claude/platform.claude.com/docs/en/cli-sdks-libraries/libraries:{apple-foundation-models.md,openai-sdk.md}
-claude/platform.claude.com/docs/en/cli-sdks-libraries/sdks:{csharp.md,go.md,java.md,php.md,python.md,ruby.md,typescript.md}
-claude/platform.claude.com/docs/en/manage-claude:{access-transparency-log.md,access-transparency.md,admin-api-keys.md,admin-api.md,administering-claude.md,analytics-api.md,api-and-data-retention.md,api-keys.md,app-attest.md,authentication.md,claude-code-analytics-api.md,claude-tag-api.md,cmek-admin-api.md,cmek-aws-kms-workspaces.md,cmek-aws-kms.md,cmek-azure-key-vault.md,cmek-claude-platform-on-aws.md,cmek-coverage-claude-enterprise.md,cmek-coverage-claude-platform.md,cmek-data-retention.md,cmek-google-cloud-kms.md,cmek-how-it-works.md,cmek-key-lifecycle.md,cmek-troubleshooting.md,cmek.md,compliance-activity-feed.md,compliance-api-access.md,compliance-api.md,compliance-content-data.md,compliance-errors.md,compliance-faq.md,compliance-integration-patterns.md,compliance-org-data.md,compliance-sessions.md,data-residency.md,enterprise-admin-api-key-scopes.md,inference-hooks-configuration.md,inference-hooks-endpoint.md,inference-hooks.md,ip-allowlist.md,opentelemetry.md,organization-webhooks.md,plugins-api.md,rate-limits-api.md,spend-limits-api.md,usage-cost-analytics-api.md,usage-cost-api.md,user-management.md,user-profiles-verification-portal.md,user-profiles.md,wif-admin-api.md,wif-reference.md,workload-identity-federation.md,workspaces.md}
+claude/platform.claude.com/docs/en/cli-sdks-libraries/sdks:{csharp.md,go.md,java.md,php.md,python.md,ruby.md,terraform.md,typescript.md}
+claude/platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform:{authentication.md,behavior.md,operations.md}
+claude/platform.claude.com/docs/en/manage-claude:{access-transparency-log.md,access-transparency.md,admin-api-keys.md,admin-api.md,administering-claude.md,analytics-api.md,api-and-data-retention.md,api-keys.md,app-attest.md,authentication.md,claude-code-analytics-api.md,claude-tag-api.md,cmek-admin-api.md,cmek-aws-kms-workspaces.md,cmek-aws-kms.md,cmek-azure-key-vault.md,cmek-claude-platform-on-aws.md,cmek-coverage-claude-enterprise.md,cmek-coverage-claude-platform.md,cmek-data-retention.md,cmek-google-cloud-kms.md,cmek-how-it-works.md,cmek-key-lifecycle.md,cmek-troubleshooting.md,cmek.md,compliance-activity-feed.md,compliance-api-access.md,compliance-api.md,compliance-content-data.md,compliance-errors.md,compliance-faq.md,compliance-integration-patterns.md,compliance-org-data.md,compliance-sessions.md,data-residency.md,enterprise-admin-api-key-scopes.md,inference-hooks-configuration.md,inference-hooks-endpoint.md,inference-hooks-file-checks.md,inference-hooks.md,ip-allowlist.md,opentelemetry.md,organization-webhooks.md,plugins-api.md,rate-limits-api.md,spend-limits-api.md,usage-cost-analytics-api.md,usage-cost-api.md,user-management.md,user-profiles-verification-portal.md,user-profiles.md,wif-admin-api.md,wif-reference.md,workload-identity-federation.md,workspaces.md}
 claude/platform.claude.com/docs/en/manage-claude/compliance-security-posture:{check-events-against-results.md,detect-changes.md,events-reference.md,ocsf-mapping.md,overview.md,results-reference.md,send-events.md}
 claude/platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards:{customer-managed-keys.md,customer-owned-storage.md,external-storage-manage.md,external-storage.md,faq.md,flagged-cases.md,human-review-and-access-transparency.md,overview.md,safety-case-files.md,safety-cases-api.md,setup-amazon-bedrock.md,setup-claude-models-on-google-cloud-anthropic-managed.md,setup-claude-platform-on-aws.md,setup-console.md,setup-google-cloud-agent-platform.md}
 claude/platform.claude.com/docs/en/manage-claude/oauth-apps:{endpoints-and-parameters.md,linked-billing.md,overview.md}
@@ -402,7 +404,7 @@ openai/developers.openai.com/api/docs/guides/agents:{define-agents.md,guardrails
 openai/developers.openai.com/api/docs/guides/agents-api:{architecture.md,bedrock-managed-agents.md,configuration.md,errors.md,multi-agent.md,observability.md,overview.md,quickstart.md,sessions.md,tracing.md}
 openai/developers.openai.com/api/docs/guides/agents-api/environments:{files.md,lifecycle.md,openai-hosted.md,prewarmed.md,security.md,self-hosted.md}
 openai/developers.openai.com/api/docs/guides/agents-api/environments/providers:{aws.md,blaxel.md,cloudflare.md,databricks.md,daytona.md,digitalocean.md,e2b.md,modal.md,oci.md,vercel.md}
-openai/developers.openai.com/api/docs/guides/agents-api/sessions:{approvals.md,automations.md,events.md,manage.md,webhooks.md}
+openai/developers.openai.com/api/docs/guides/agents-api/sessions:{approvals.md,automations.md,events.md,manage.md,memory-and-history.md,webhooks.md}
 openai/developers.openai.com/api/docs/guides/agents-api/tools:{computer-use.md,functions.md,mcp.md,plugins.md,vaults.md,web-search.md}
 openai/developers.openai.com/api/docs/guides/latest-model:{gpt-4.1.md,gpt-5.1.md,gpt-5.2.md,gpt-5.3-codex.md,gpt-5.4.md,gpt-5.5.md,gpt-5.6.md,gpt-5.md,gpt-6-astra.md,gpt-6.2-astra.md}
 openai/developers.openai.com/api/docs/guides/prompt-caching:{diagnostics.md}

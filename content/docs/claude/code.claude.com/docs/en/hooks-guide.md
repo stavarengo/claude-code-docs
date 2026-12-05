@@ -338,9 +338,9 @@ You can replace the `echo` with any command that produces dynamic output, like `
 
 ### Audit configuration changes
 
-Track when settings or skills files change during a session. The `ConfigChange` event fires when an external process or editor modifies a configuration file, so you can log changes for compliance or block unauthorized modifications.
+To track when settings or skills files change during a session, use a [`ConfigChange` hook](https://code.claude.com/docs/en/hooks#configchange).
 
-This example appends each event to an audit log. Add this to `~/.claude/settings.json`:
+This example appends each `ConfigChange` event to an audit log. Add this to `~/.claude/settings.json`:
 
 ```json theme={null}
 {
@@ -360,7 +360,7 @@ This example appends each event to an audit log. Add this to `~/.claude/settings
 }
 ```
 
-The matcher filters by configuration type: `user_settings`, `project_settings`, `local_settings`, `policy_settings`, or `skills`. To block a change from taking effect, exit with code 2 or return `{"decision": "block"}`. See the [ConfigChange reference](./hooks.md#configchange) for the full input schema.
+The matcher filters by configuration type: `user_settings`, `project_settings`, `local_settings`, `policy_settings`, or `skills`. For the input schema and the changes that skip the hook, see the [ConfigChange reference](./hooks.md#configchange).
 
 To confirm the hook records changes, edit a settings file in another editor while a session is running, then open `~/claude-config-audit.log`: the hook appends one JSON line per change with the timestamp, source, and file path.
 
@@ -515,9 +515,9 @@ Each hook has a `type` that determines how it runs. Most hooks use `"type": "com
 
 ### Combine results from multiple hooks
 
-When multiple hooks match the same event, every hook's command runs to completion before Claude Code merges the results. One hook returning `deny` doesn't stop sibling hooks from executing. Don't rely on one hook's `deny` to suppress side effects in another hook.
+When multiple `PreToolUse` hooks return a permission decision for the same tool call, the most restrictive decision applies, in the order `deny`, `defer`, `ask`, `allow`.
 
-After all matching hooks finish, Claude Code combines their outputs. For `PreToolUse` permission decisions, the most restrictive answer applies, in the order `deny`, `defer`, `ask`, `allow`. Text from `additionalContext` is kept from every hook and passed to Claude together.
+Don't rely on one hook's `deny` to suppress side effects in another hook.
 
 The example below registers two `PreToolUse` hooks on `Bash`. The first appends every command to a log file and exits 0. The second runs a script that exits 2 to deny when the command contains `rm -rf`:
 
@@ -993,7 +993,7 @@ The hook is configured but never executes.
 
 ### Hook error in output
 
-You see a message like "PreToolUse hook error: ..." in the transcript.
+You see a message such as `PreToolUse:Bash hook failed` or `PreToolUse:Bash hook error: ...` in the transcript.
 
 * Your script exited with a non-zero code unexpectedly. Test it manually by piping sample JSON:
   ```bash theme={null}
@@ -1069,10 +1069,10 @@ When your hook returns `permissionDecision` or `additionalContext` at the top le
 
 Press `Ctrl+O` to open the transcript view and look for the hook's outcome:
 
-* **Success**: you see nothing, unless the hook's JSON surfaces something, such as `systemMessage` or Stop hook feedback.
+* **Success**: look for any `systemMessage` text from your hook on [events that show it](./hooks.md#json-output). For a `Stop` hook's `additionalContext` field, look for a `Stop hook says` line.
   * To confirm the hook ran, check for its effect, like a reformatted file
 * **Blocking error**: on most events you see the message that came with the block, for example `Blocked: rm commands are not allowed`. On a few events, such as `ConfigChange` and `Elicitation`, you see no message. [Exit code 2](./hooks.md#exit-code-2) covers where the message comes from.
-* **Non-blocking error**: a `<hook name> hook error` notice with `Failed with non-blocking status code:` means your hook didn't stop the action. You don't see this notice when a command hook on an event such as `Notification` fails.
+* **Non-blocking error**: if you see a `PreToolUse:<tool> hook failed` notice with your hook's stderr under it, your hook didn't stop the call. On some events, such as `Notification`, you see no notice when a command hook fails.
 
 To look up the outcome for a combination of exit code and stdout on an event such as `PreToolUse`, see [Exit code output](./hooks.md#exit-code-output) in the reference. Check the same section for events with their own exit code rules, such as `WorktreeCreate`.
 

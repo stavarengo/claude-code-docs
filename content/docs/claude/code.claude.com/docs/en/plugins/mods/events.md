@@ -27,7 +27,7 @@ on('tool.call', async ($, e, next) => {
 })
 ```
 
-Before each tool runs, a dim line such as `● my-mod: Claude is about to use Bash` appears in the transcript, where `my-mod` is your plugin's name. The tool runs as it would without the mod.
+Before each tool runs, a dim line such as `my-mod: Claude is about to use Bash` appears in the transcript, where `my-mod` is your plugin's name.
 
 To act after the event, `await next(e)`, do your work, and return the result. This hook logs each tool after it has run:
 
@@ -316,7 +316,7 @@ A turn is everything Claude does in answer to one prompt. Handle `turn.start`, `
 | :- | :- | :- |
 | `turn.start` | A turn begins. A subagent's turn fires it with `e.agentId` set, which requires Claude Code v2.1.299 or later. | Observe. `e.turnId` identifies the turn in the other two events. |
 | `turn.step` | Claude Code is about to send one request to the model. A turn with tool calls has several. `e.agentId` is set for a subagent's request. | Read each request's token usage, send it to a different model with `next({ ...e, model })`, or answer without calling the model |
-| `turn.complete` | The turn ended, including a turn the user interrupted, where `e.isAborted` is `true`. `e.answer` is Claude's final text, `e.durationMs` how long it took, and `e.usage` the turn's token totals. A subagent's turn fires it with `e.agentId` set. | Observe. In the main conversation, return an object with a `text` field, such as `{ text: 'Done in 12 seconds' }`, to show a line under the answer. |
+| `turn.complete` | The turn ended, including a turn the user interrupted, where `e.isAborted` is `true`. `e.reason` is `answer`, `aborted`, `refusal`, or `error`. `e.answer` is Claude's final text, `e.durationMs` how long it took, and `e.usage` the turn's token totals. A subagent's turn fires it with `e.agentId` set. | Observe. In the main conversation, return an object with a `text` field, such as `{ text: 'Done in 12 seconds' }`, to show a line under the answer. |
 
 Write a `turn.step` hook as an async generator, because the event streams. `yield* next(e)` forwards the response as it streams and evaluates to the finished result. This hook logs how much of each request the Claude API served from the [prompt cache](../../prompt-caching.md):
 

@@ -57,7 +57,7 @@ Turn on [prompt caching](https://platform.claude.com/docs/en/build-with-claude/p
 * Caching does not stop the resending, but each resend costs about a tenth as much (a twentieth on Claude Opus 5.5 and Claude Sonnet 5.5, a fortieth on Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, and Claude Mythos 5.1) and processes faster.
 * The prefix is billed at the [cache-read rate](https://platform.claude.com/docs/en/build-with-claude/prompt-caching?sdk_languages=cli#pricing) instead of the input price, and each turn pays the 1.25x cache-write rate only for what is new.
 
-[Message threads](https://platform.claude.com/docs/en/build-with-claude/message-threads?sdk_languages=cli), in beta, stop the resending while a thread lasts, until 5 minutes after its last request. They lower time to first token, not cost: the model still reads the whole conversation, so keep `cache_control` on every request. Threads don’t support compaction on demand or most context editing. On the Claude API, Claude Platform on AWS, and Claude in Microsoft Foundry, they accept one form of threshold compaction (see [Features that threads don’t support](https://platform.claude.com/docs/en/build-with-claude/message-threads?sdk_languages=cli#unsupported)).
+[Message threads](https://platform.claude.com/docs/en/build-with-claude/message-threads?sdk_languages=cli), in beta, stop the resending while a thread lasts. They lower time to first token, not cost: the model still reads the whole conversation, so keep `cache_control` on every request. Threads don’t support compaction on demand or most context editing. On the Claude API, Claude Platform on AWS, and Claude in Microsoft Foundry, they accept one form of threshold compaction (see [Features that threads don’t support](https://platform.claude.com/docs/en/build-with-claude/message-threads?sdk_languages=cli#unsupported)).
 
 **What good looks like.**
 
@@ -165,10 +165,8 @@ A `max_tokens: 0` request is rejected in the following cases:
 
 <CodeGroup exclude="shell:CLI, python, typescript, csharp, go, java, php, ruby">
   ```bash cURL
-  # Within 4 minutes of the last request's start (time spent generating counts
-  # against the cache's lifetime), re-send that request with max_tokens set to
-  # 0, dropping stream (a max_tokens: 0 request cannot stream). Send the same
-  # headers as the original request, including any anthropic-beta header.
+  # Drop stream, because a max_tokens: 0 request cannot stream.
+  # Send the same headers as the original request, including any anthropic-beta header.
   jq '.max_tokens = 0 | del(.stream)' last_request.json | \
     curl https://api.anthropic.com/v1/messages \
       -H "x-api-key: $ANTHROPIC_API_KEY" \

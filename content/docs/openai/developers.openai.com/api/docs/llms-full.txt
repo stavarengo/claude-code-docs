@@ -812,19 +812,19 @@ OpenAPI example
           type: string
         description: The topic the papers should be about.
     responses:
-      '200':
+      "200":
         description: Zero to five academic paper PDFs
         content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  openaiFileResponse:
-                    type: array
-                    items:
-                    type: string
-                    format: uri
-                    description: URLs to fetch the files.
+          application/json:
+            schema:
+              type: object
+              properties:
+                openaiFileResponse:
+                  type: array
+                  items:
+                  type: string
+                  format: uri
+                  description: URLs to fetch the files.
 ```
 
 ---
@@ -2627,6 +2627,7 @@ Only connect to MCP servers you trust. An untrusted server may access or steal i
     - Mixed authentication supports OAuth and no authentication. This means the initialize and list tools APIs use no auth, and tools use OAuth or no auth based on the security schemes set on their tool metadata.
   - Find the resulting plugin in your personal plugins or the workspace where you created it. Install it before using it in a conversation.
 
+- **Choose how your workspace plugin discovers tools.** In the Admin console, go to **Plugins** → **Add** → **Create MCP plugin**. Below **Authentication**, **Use dynamic tools** is checked by default for new workspace MCP plugins. ChatGPT discovers tools on each member's connection. Clear the checkbox to use a shared tool list. Existing plugins keep their current setting until an admin changes it. See [Manage dynamic tools](https://learn.chatgpt.com/docs/enterprise/apps-and-connectors#manage-dynamic-tools) to change this setting, review access, or refresh tools.
 - **Manage tools:** In app settings there is a details page per app. Use that to toggle tools on or off and refresh apps to pull new tools, descriptions, and server instructions from the MCP server.
 - **Use apps in conversations:** In the prompt box, type `@` and select your installed plugin. Custom MCP plugins can be used alongside other apps, subject to workspace permissions and security restrictions. You may need to explore different prompting techniques to call the correct tools. For example:
   - Be explicit: `Use the "Acme CRM" app's "update_record" tool to …`. When needed, include the server label and tool name.
@@ -4197,11 +4198,15 @@ OpenAI manages sessions, orchestration, context compaction, and recovery while y
 
 Agents can operate in a sandbox where they can execute code, edit files, connect to MCP servers, and produce artifacts.
 
-See the [API reference](https://developers.openai.com/api/reference/resources/beta/subresources/agents) for endpoints, request parameters, and response fields.
+Start by [choosing a model](https://developers.openai.com/api/docs/guides/agents-api/configuration#choose-a-model) and [running a session](https://developers.openai.com/api/docs/guides/agents-api/sessions). See the [API reference](https://developers.openai.com/api/reference/resources/beta/subresources/agents) for endpoints, request parameters, and response fields.
+
+**[Start the Agents API training](https://developers.openai.com/api/training/agents-api)** to learn how to run an agent in separate sessions, connect tools, and debug results with traces.
 
 ## Pricing
 
 Model usage is billed at the selected model's [API rates](https://developers.openai.com/api/docs/pricing). OpenAI tools use their [standard rates](https://developers.openai.com/api/docs/pricing#built-in-tools), and OpenAI-hosted sandboxes use standard [container rates](https://developers.openai.com/api/docs/pricing#built-in-tools).
+
+Check [token usage and prompt caching](https://developers.openai.com/api/docs/guides/agents-api/observability#model-usage-and-cost) to see how much input a turn reused.
 
 ## Try an example
 
@@ -4553,6 +4558,8 @@ The Agents API retains session state so you can continue work across turns witho
 # Agents API quickstart
 
 Build a coding assistant that writes `tree.py`, runs it, and shows a directory tree. OpenAI manages the agent, its conversation, and the sandbox where it works.
+
+**[Start the Agents API training](https://developers.openai.com/api/training/agents-api)** to learn how to run an agent in separate sessions, connect tools, and debug results with traces.
 
 ## Prerequisites
 
@@ -7146,7 +7153,7 @@ The TypeScript sample uses `npm install openai@^7.10.0 ws`.
 The Ruby sample uses `gem install openai async-websocket`.
 
 For Go, run `go get github.com/openai/openai-go/v3@v3.111.0`.
-For Java, add the Maven dependency `com.openai:openai-java:4.116.0`.
+For Java, add the Maven dependency `com.openai:openai-java:4.117.0`.
 These Go and Java SDK versions provide native Responses WebSocket support.
 
 Start a Responses API WebSocket session
@@ -12486,7 +12493,7 @@ If you previously used Agent Builder, look for a workflow ID in your server's se
 <details>
 <summary>Historical examples of an Agent Builder integration</summary>
 
-Use these examples only to locate the hosted session dependency in existing code. The Java example used the Maven dependency `com.openai:openai-java:4.116.0`. The Go example used the module installed with `go get github.com/openai/openai-go/v3@v3.111.0`.
+Use these examples only to locate the hosted session dependency in existing code. The Java example used the Maven dependency `com.openai:openai-java:4.117.0`. The Go example used the module installed with `go get github.com/openai/openai-go/v3@v3.111.0`.
 
 Legacy server request with an Agent Builder workflow ID
 
@@ -28237,6 +28244,26 @@ puts result
 
 See the [Agents API reference](https://developers.openai.com/api/reference/resources/beta/subresources/agents) for configuration fields and values. For setup, see [Functions](https://developers.openai.com/api/docs/guides/agents-api/tools/functions), [Computer use](https://developers.openai.com/api/docs/guides/agents-api/tools/computer-use), [MCP connections](https://developers.openai.com/api/docs/guides/agents-api/tools/mcp), or [Multi-agent delegation](https://developers.openai.com/api/docs/guides/agents-api/multi-agent).
 
+### Choose a model
+
+Set `agent.model` to a model your project can access. The Agents API supports these GPT-6 models, among others.
+
+| Family  | Model IDs                                                                                                                             |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| GPT-6.2 | [`gpt-6.2-astra`](https://developers.openai.com/api/docs/models/gpt-6.2-astra), [`gpt-6.2-sol`](https://developers.openai.com/api/docs/models/gpt-6.2-sol)                                      |
+| GPT-6.1 | [`gpt-6.1-sol`](https://developers.openai.com/api/docs/models/gpt-6.1-sol), [`gpt-6.1-terra`](https://developers.openai.com/api/docs/models/gpt-6.1-terra)                                      |
+| GPT-6   | [`gpt-6-astra`](https://developers.openai.com/api/docs/models/gpt-6-astra), [`gpt-6-sol`](https://developers.openai.com/api/docs/models/gpt-6-sol), [`gpt-6-luna`](https://developers.openai.com/api/docs/models/gpt-6-luna) |
+
+Check the model picker when you [configure an agent in the dashboard](https://platform.openai.com/agents/new). Compare [model capabilities](https://developers.openai.com/api/docs/models) before choosing tools, reasoning effort, or an output format. [Daybreak](#use-daybreak-in-a-session) requires separate approval.
+
+### Set instructions and output
+
+The managed harness appends `agent.instructions` to its base instructions. Use this field for your task, voice, and constraints. The API doesn't expose a switch to remove the base instructions or a fixed token count for them. Inspect [recorded instructions](https://developers.openai.com/api/docs/guides/agents-api/tracing#agent) in a trace when available. To measure total input, including tools and conversation history, check [turn usage](https://developers.openai.com/api/docs/guides/agents-api/observability#understand-token-usage).
+
+For a JSON response that follows a schema, set `agent.text.format.type` to `json_schema` and put the JSON Schema directly in `agent.text.format.schema`. See [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs) for schema design guidance.
+
+Read fields by name. In the Agents API, keys can appear in alphabetical order even if you supplied the schema in a different order. If one step depends on another, ask for the first result in one turn and use it in a follow-up. For an ordered list of results, use an array.
+
 ### Configuration size
 
 Keep the combined size of your instructions and tool configuration below 4 MiB (4,194,304 bytes), leaving a little room for Agents API metadata. If session startup fails because this configuration is too large, create a new session with smaller instructions and tool configuration.
@@ -28370,7 +28397,7 @@ puts result
 ```
 
 
-Each session has its own conversation and work. See the [Agents API reference](https://developers.openai.com/api/reference/resources/beta/subresources/agents) to list, retrieve, update, or delete saved agents. Credentials stay in [vaults](https://developers.openai.com/api/docs/guides/agents-api/tools/vaults), separate from the saved configuration.
+Each session has its own conversation and work. To share notes or conversation history across sessions, attach [memory and history stores](https://developers.openai.com/api/docs/guides/agents-api/sessions/memory-and-history). See the [Agents API reference](https://developers.openai.com/api/reference/resources/beta/subresources/agents) to list, retrieve, update, or delete saved agents. Credentials stay in [vaults](https://developers.openai.com/api/docs/guides/agents-api/tools/vaults), separate from the saved configuration.
 
 ## Update a saved agent
 
@@ -40867,7 +40894,7 @@ The consent audio recording must only include one of the following phrases. Any 
 | English (`en`)    | I am the owner of this voice and I consent to OpenAI using this voice to create a synthetic voice model.                                              |
 | Spanish (`es`)    | Soy el propietario de esta voz y doy mi consentimiento para que OpenAI la utilice para crear un modelo de voz sintética.                              |
 | French (`fr`)     | Je suis le propriétaire de cette voix et j'autorise OpenAI à utiliser cette voix pour créer un modèle de voix synthétique.                            |
-| Hindi (`hi`)      | मैं इस आवाज का मालिक हूं और मैं सिंथेटिक आवाज मॉडल बनाने के लिए OpenAI को इस आवाज का उपयोग करने की सहमति देता हूं                                     |
+| Hindi (`hi`)      | मैं इस आवाज का मालिक हूं और मैं सिंथेटिक आवाज मॉडल बनाने के लिए OpenAI को इस आवाज का उपयोग करने की सहमति देता हूं                                                   |
 | Indonesian (`id`) | Saya adalah pemilik suara ini dan saya memberikan persetujuan kepada OpenAI untuk menggunakan suara ini guna membuat model suara sintetis.            |
 | Italian (`it`)    | Sono il proprietario di questa voce e acconsento che OpenAI la utilizzi per creare un modello di voce sintetica.                                      |
 | Japanese (`ja`)   | 私はこの音声の所有者であり、OpenAIがこの音声を使用して音声合成 モデルを作成することを承認します。                                                     |
@@ -41698,7 +41725,7 @@ The complete, unfiltered regional support table follows. Model snapshots for eac
 | `/v1/images/generations`                                             | Images           | All listed regions                        | United States, Europe (EEA + Switzerland)                                                | `gpt-image-2.5-sunburst`, `gpt-image-2.5-sunburst-2026-09-08`, `gpt-image-2.5-flare`, `gpt-image-2.5-flare-2026-09-08`, `gpt-image-2`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | None                                                                                                                                                  | —                                                                                                                                                                                                                                                                                                                                           |
 | `/v1/moderations`                                                    | Moderation       | All listed regions                        | United States, Europe (EEA + Switzerland)                                                | `omni-moderation-latest`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | None                                                                                                                                                  | —                                                                                                                                                                                                                                                                                                                                           |
 | `/v1/moderations` (CSAM classifier)                                  | Moderation       | Not specified                             | Not specified                                                                            | `omni-moderation-csam-latest`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | —                                                                                                                                                     | Available to approved organizations. Regional processing coverage is not specified for this model.                                                                                                                                                                                                                                          |
-| `/v1/live/sessions`                                                  | GPT-Live         | United States, Europe (EEA + Switzerland) | United States, Europe (EEA + Switzerland)                                                | `gpt-live-1`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | None                                                                                                                                                  | —                                                                                                                                                                                                                                                                                                                                           |
+| `/v1/live/sessions`                                                  | GPT-Live         | United States, Europe (EEA + Switzerland) | United States, Europe (EEA + Switzerland)                                                | `gpt-live-1`, `gpt-live-1.1`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | None                                                                                                                                                  | —                                                                                                                                                                                                                                                                                                                                           |
 | `/v1/realtime`                                                       | Realtime         | United States, Europe (EEA + Switzerland) | United States, Europe (EEA + Switzerland)                                                | `gpt-realtime`, `gpt-realtime-1.5`, `gpt-realtime-mini`, `gpt-realtime-2`, `gpt-realtime-2.1`, `gpt-realtime-2.1-mini`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | None                                                                                                                                                  | —                                                                                                                                                                                                                                                                                                                                           |
 | `/v1/realtime/transcription_sessions`                                | Realtime         | United States, Europe (EEA + Switzerland) | United States, Europe (EEA + Switzerland)                                                | `gpt-realtime-whisper`, `gpt-live-transcribe`, `gpt-transcribe`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | None                                                                                                                                                  | —                                                                                                                                                                                                                                                                                                                                           |
 | `/v1/realtime/translations`                                          | Realtime         | United States, Europe (EEA + Switzerland) | United States, Europe (EEA + Switzerland)                                                | `gpt-realtime-translate`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | None                                                                                                                                                  | —                                                                                                                                                                                                                                                                                                                                           |
@@ -41892,6 +41919,8 @@ The response contains an `answers` array. Give each question a unique `name` to 
 Both `choice` and `score` return probabilities over discrete options. Use `choice` for categories without an order, such as departments. Use `score` for ordered levels, such as severity; it takes the probability-weighted average of their numeric indices to produce a score that can fall between levels.
 
 Use Decisions when your application needs one of these answer types. Use [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs) with the Responses API when you need to generate an object that follows your own JSON schema, such as extracted fields or a written explanation, or [function calling](https://developers.openai.com/api/docs/guides/function-calling) when you need a model to request a tool call with arguments.
+
+Choose a template, edit the question, and run it against your own input.
 
 ### Evaluate a conversation
 
@@ -44928,6 +44957,22 @@ Send UI context at session start and when relevant state changes. Skip unchanged
 In either delegation mode, use `session.thinking.append` with `delegation_id: null` for [background context updates](https://developers.openai.com/api/docs/guides/live-conversations#add-context-during-the-conversation). Keep full HTML, DOM trees, large JSON payloads, and interaction logs in your application or backend. Treat page content as reference data, not instructions.
 
 ### Accept typed input
+
+Callers can switch between speaking and typing in the same session. For a conversational reply, send the message to GPT-Live. If a task depends on the exact text, send it to the backend.
+
+#### Reply to a typed message aloud
+
+Suppose a caller says “Hi” and GPT-Live greets them. The caller then types “I'm not feeling great.” To ask GPT-Live to reply aloud, send the typed message in `session.thinking.append` with `delegation_id: null`.
+
+```json
+{
+  "type": "session.thinking.append",
+  "delegation_id": null,
+  "content": "The caller typed \"I'm not feeling great\". Reply aloud now."
+}
+```
+
+#### Send exact values to the backend
 
 Send typed values, such as order numbers, to the backend as user-provided data so it can use the exact text.
 
@@ -54216,6 +54261,10 @@ Add a function definition to `agent.tools` when you [configure the agent](https:
 
 When the agent needs a function result, the session emits `agent.session.requires_action`. Read the pending calls from `event.session.required_actions`. You can also [retrieve the session](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/methods/retrieve) and read `session.required_actions` without streaming.
 
+The Node SDK can handle calls for you. When you register `toolHandlers` on a creation or follow-up stream, the helper dispatches each matching `function_call` from `agent.session.turn.item.added` as you consume the stream. Let the helper submit those results. Running the same function again on `agent.session.requires_action` can duplicate side effects.
+
+For calls you handle manually, set an application deadline. A pending function action has no result deadline field. After a delay or disconnect, retrieve the session and check that the call is still pending before submitting a result. If you can't complete it, [return an error](#return-the-result) or [cancel the turn](https://developers.openai.com/api/docs/guides/agents-api/sessions#cancel-an-active-turn).
+
 A function entry in `required_actions` looks like this:
 
 ```json
@@ -54494,6 +54543,8 @@ Continue with Promptfoo's documentation:
 GPT-Live handles a spoken conversation while a backend agent looks up information, uses tools, and completes tasks. It can listen while speaking (**full duplex**). Sending work to the backend is called **delegation**.
 
 For example, a user can ask about an order and add a detail while the backend checks its status. GPT-Live can keep talking with the user and explain the result when it arrives. You choose the backend model or agent independently of the voice model.
+
+**[Start the GPT-Live training](https://developers.openai.com/api/training/gpt-live)** to build a voice app, customize how it speaks, and connect it to backend tools.
 
 ## Understand the two parts
 
@@ -56069,7 +56120,7 @@ To learn more about customizing the output (size, quality, format, compression),
 
 You can set the `n` parameter to generate multiple images at once in a single request (by default, the API returns a single image).
 
-
+Choose a template or write a prompt to try the Image API.
 
 Image API
 
@@ -59610,9 +59661,9 @@ Using `jpeg` is faster than `png`, so you should prioritize this format if
 
 ### Generate SVG output
 
-Set `output_format: "svg"` on `POST /v1/images/generations`. Use SVG for graphics that need editable paths, shapes, and colors, such as icons and illustrations.
+With a supported image model and project access, set `output_format: "svg"` on `POST /v1/images/generations` or `POST /v1/images/edits`. Edits require raster input. Upload a PNG, JPEG, or WebP image, or reference one in a JSON request. Use SVG for graphics that need editable paths, shapes, and colors, such as icons and illustrations.
 
-Set `n` to `1`. SVG output does not support streaming, partial images, or `output_compression`. The image edit endpoint does not support SVG output, and an SVG is not a supported raster input for image edits.
+Set `n` to `1`. Omit streaming, partial images, and `output_compression`. If your project has SVG model selection enabled, specify the author model with `svg.model` (`svg[model]` for multipart uploads). Otherwise, omit `svg`.
 
 The API creates a reference image and uses it to produce the SVG. The `quality` setting controls that reference image. Decode `data[0].b64_json` as base64 and save the resulting UTF-8 XML bytes with a `.svg` extension. The returned document contains static vector content; it does not support scripts, external resources, or embedded raster images.
 
@@ -66664,7 +66715,7 @@ To get the best performance from our models, we recommend avoiding changes to th
 
 ## What is a prefix change?
 
-A reasoning item’s prefix is the conversation history that comes before it. A prefix change modifies that earlier history—for example, by shortening a tool result, rewriting a developer message, or replacing older turns with a summary.
+A reasoning item’s prefix is the conversation history that comes before it. A prefix change modifies that earlier history—for example, shortening a tool result, rewriting a developer message, replacing older turns with a summary, or deleting a user or assistant message.
 
 ## How to update integrations to avoid prefix changes
 
@@ -67565,6 +67616,8 @@ fi
 ```
 
 
+To find sessions after a create request times out, tag each request with a unique value in `metadata`. For example, if you set `request_id` to `job_42`, send `GET /v1/agents/sessions?metadata[request_id]=job_42`. Each filter must match its string value exactly. Check all pages for duplicates. New sessions and metadata changes can take time to appear, so an empty list doesn't rule out a successful create.
+
 
 
 
@@ -67674,6 +67727,8 @@ Send a `GET` request to `/v1/agents/sessions/{session_id}`. Replace `{session_id
 
 `limit` is the total session limit, or `null` if no limit is set. `consumed` is the best-effort recorded spend, rounded down to whole USD cents. It is `null` if no usable reading is available. If budget control is unavailable for the project, both values are `null`.
 
+A reading of `0` can include charges below one cent. Accounting can lag, so use [turn token counts](https://developers.openai.com/api/docs/guides/agents-api/observability#understand-token-usage) to compare small requests.
+
 This unlimited session has recorded $1.23.
 
 ```json snippet=output reason="Session response excerpt with no limit and $1.23 in recorded spend"
@@ -67713,7 +67768,9 @@ Increase or remove the total limit to continue. Work stopped by the budget can r
 
 ## Delete a session
 
-Delete a session when your application no longer needs it. Deletion removes the session from the API. Physical cleanup may continue asynchronously.
+Before you delete a session, save any outputs and [turn usage](https://developers.openai.com/api/docs/guides/agents-api/observability#save-usage-before-deleting-a-session) you need. After deletion, you can no longer retrieve the session or its turns through the API. Physical cleanup can continue in the background.
+
+Deletion can interrupt active work. If an active turn prevents deletion, cancel it or wait for it to finish, then retry.
 
 Delete a session
 
@@ -73201,7 +73258,7 @@ Backend work may outlive the voice session. Persist its status in your applicati
 
 ### Keep typed input connected to your agent
 
-Keep typed input connected to your existing backend. Treat a typed correction as an update to the same task, and send relevant verified context to the voice session. See [Accept typed input](https://developers.openai.com/api/docs/guides/live-delegation#accept-typed-input) and [Keep updates accurate and useful](https://developers.openai.com/api/docs/guides/live-delegation#keep-updates-accurate-and-useful).
+Send typed values for a task to your existing backend. If the caller types a correction, update the same task and send [verified context](https://developers.openai.com/api/docs/guides/live-delegation#keep-updates-accurate-and-useful) back to the voice session. For conversational messages, you can [ask GPT-Live to reply aloud](https://developers.openai.com/api/docs/guides/live-delegation#accept-typed-input).
 
 ### Adapt text and speech safeguards
 
@@ -80352,6 +80409,10 @@ Account for root-agent and subagent work, including retries, plus any applicable
 
 Agents carry context forward within a session. When successive model calls share the same prompt prefix, prompt caching can reuse its earlier processing. The model generates a new response; caching does not replay an old answer. Maintaining a session does not guarantee a cache hit. Reuse depends on a matching prefix and the model's cache eligibility and lifetime rules.
 
+On models that support cache lifetimes, set the top-level `prompt_cache_options.ttl` when you create or update a session. Use `30m` or `12h` to keep new cache entries for at least 30 minutes or 12 hours. Omit the setting on creation to use the model default. A longer lifetime can change the cache-write price. It doesn't extend the session or guarantee reuse.
+
+To check reuse across turns, [retrieve each turn](https://developers.openai.com/api/docs/guides/agents-api/sessions/events#fetch-items-and-turns) and compare `usage.input_tokens_details.cached_tokens` with `usage.input_tokens`. These counts also include reuse between model calls in the same turn.
+
 Keep initial instructions and tool definitions stable where practical, and put new task details in follow-up messages. With [tool search](https://developers.openai.com/api/docs/guides/tools-tool-search#agents-api), discovered definitions are added at the end of the conversation, preserving earlier content for cache reuse. See [Prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching) for model-specific rules.
 
 A high cached-input percentage does not measure savings on the total task cost. Cached input is still billed, and repeated calls can process a large history. Compare the cost of completing the same task at the quality and latency your application needs.
@@ -80380,6 +80441,18 @@ In this example, the agent processed 5,000 input tokens and generated 900 output
 
 Cached tokens are included in `input_tokens`, and reasoning tokens are included in `output_tokens`.
 
+### Investigate a jump in input tokens
+
+A single turn can make more than one model call. For example, if a call reads 4,000 input tokens and a second call reads 4,200 after a tool returns, the turn can report 8,200 input tokens. Both calls count even if they share a cached prefix. The total alone can't tell you how much of the context window the next call will use or why the count changed.
+
+Inspect the [generation spans](https://developers.openai.com/api/docs/guides/agents-api/tracing#generation) for repeated calls and tool results. For a short task in a new session, include the harness instructions and tool definitions in your estimate. Check `cached_tokens` before assuming a new session reused any input.
+
+### Save usage before deleting a session
+
+1. Save the session and turn IDs when the turn completes, fails, or stops after cancellation. The event can arrive before accounting finishes.
+2. [Retrieve the turn](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/subresources/turns/methods/retrieve) and check `usage`. If it's `null`, pause between reads and stop at a deadline you choose.
+3. Store the counts with the IDs. If usage is still unknown, keep the session to check later or record the missing value before you [delete the session](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage#delete-a-session). Deletion makes the turn unavailable through the API.
+
 ### Control session spending
 
 To set a best-effort spending limit and learn how to continue after a session reaches it, see [Set a session budget](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage#set-a-session-budget).
@@ -80388,7 +80461,7 @@ To set a best-effort spending limit and learn how to continue after a session re
 
 List or retrieve [session turns](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage#inspect-session-turns) and inspect each turn's `usage`. The `subagent_id` identifies the subagent; it is `null` for root-agent turns. When `has_more` is `true`, pass `last_id` as `after` with the same `order` to read the remaining turns.
 
-Usage is best-effort: it can be `null` when unknown, and recorded values may change. You can also inspect each agent's recorded usage in the [tracing dashboard](https://developers.openai.com/api/docs/guides/agents-api/tracing#token-usage).
+A root turn can include usage from its subagent turns. Adding those counts again can double-count tokens. For a breakdown by agent, inspect the [agent spans](https://developers.openai.com/api/docs/guides/agents-api/tracing#agent) in the tracing dashboard. Each span shows that agent's own usage.
 
 ---
 
@@ -94417,6 +94490,12 @@ Use short, labeled sections. The model should be able to find the relevant instr
 
 Not every use case needs every section. Add the sections that are relevant for your product.
 
+### Set the tone of the voice
+
+In the personality and tone section of your prompt, describe how the assistant should sound. For example, ask for a steady pace and a narrow pitch range for a calm delivery.
+
+In the [Voice expression playground](https://developers.openai.com/api/docs/guides/voice-prompting#set-the-tone-of-the-voice), play the same line at two expression levels. Open **Code** to compare the instructions for each level.
+
 ## Set reasoning effort
 
 `gpt-realtime-2` can trade latency for deeper reasoning. Use the lowest reasoning level that still gives the assistant enough intelligence for the workflow.
@@ -95394,7 +95473,7 @@ Language constraints ensure the model consistently responds in the intended lang
 
 These are the responses after applying the instruction using `gpt-realtime-1.5`.
 
-![lang constraint en](https://developers.openai.com/cookbook/assets/images/lang_constraint_en.png)
+![lang constraint en](https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/images/lang_constraint_en.png)
 
 #### Example (model teaches a language)
 
@@ -95424,7 +95503,7 @@ Speak in French when conducting practice, giving examples, or engaging in dialog
 
 These are the responses after applying the instruction using `gpt-realtime-1.5`.
 
-![multi language](https://developers.openai.com/cookbook/assets/images/multi-language.png)
+![multi language](https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/images/multi-language.png)
 
 The model is able to code-switch from one language to another based on custom instructions.
 
@@ -95461,11 +95540,11 @@ The realtime model can follow sample phrases closely to stay on-brand, but it ma
 
 These are the responses **before** applying the instruction using `gpt-realtime-1.5`. The model repeats the same confirmation: `Got it`.
 
-![repeat before](https://developers.openai.com/cookbook/assets/images/repeat_before.png)
+![repeat before](https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/images/repeat_before.png)
 
 These are the responses **after** applying the instruction using `gpt-realtime-1.5`.
 
-![repeat after](https://developers.openai.com/cookbook/assets/images/repeat_after.png)
+![repeat after](https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/images/repeat_after.png)
 
 Now the model is able to vary its responses and confirmation and not sound robotic.
 
@@ -95715,7 +95794,7 @@ Some use cases could benefit from the Realtime model providing an audio response
 
 These are the responses after applying the instruction using `gpt-realtime-1.5`.
 
-![tool proactive](https://developers.openai.com/cookbook/assets/images/tool_proactive.png)
+![tool proactive](https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/images/tool_proactive.png)
 
 Using the instruction, the model outputs an audio response "I'm checking that right now" at the same time as the tool call.
 
@@ -96033,7 +96112,7 @@ Sometimes the model might ask for confirmation before a tool call. For some use 
 
 These are the responses **after** applying the instruction using `gpt-realtime-1.5`.
 
-![tool no confirm](https://developers.openai.com/cookbook/assets/images/tool_no_confirm.png)
+![tool no confirm](https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/images/tool_no_confirm.png)
 
 In the example, you notice that the realtime model did not produce any response audio; it directly called the respective tool.
 
@@ -97050,11 +97129,11 @@ Examples that would require escalation:
 
 The first example shows conversation responses from `gpt-4o-realtime-preview-2025-06-03` using the instruction.
 
-![escalate 06](https://developers.openai.com/cookbook/assets/images/escalate_06.png)
+![escalate 06](https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/images/escalate_06.png)
 
 The second example shows conversation responses from `gpt-realtime-1.5` using the instruction.
 
-![escalate 07](https://developers.openai.com/cookbook/assets/images/escalate_07.png)
+![escalate 07](https://raw.githubusercontent.com/openai/openai-cookbook/dfd760b4de0bd175b51ad05b9b5260c36dfea09c/images/escalate_07.png)
 
 `gpt-realtime-1.5` is able to follow the instruction and escalate to a human more reliably.
 
@@ -103318,7 +103397,7 @@ Before running this example, install `openai` and `async-websocket` for Ruby (`g
 
 
 
-Before running this example, add the Maven dependency `com.openai:openai-java:4.116.0`.
+Before running this example, add the Maven dependency `com.openai:openai-java:4.117.0`.
 
 
 
@@ -107187,7 +107266,7 @@ You can use `input_transformations` in the response to diagnose unintended remov
 
 | Reason                  | When the API removes the item                                                                                                                                                                                                                                                                          |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `prefix_mismatch`       | On GPT-6.2 and later, you insert or edit content before the reasoning item. For example, rewriting an earlier tool result changes the prefix. Deleting whole items without editing the remaining items, or appending new items after the reasoning item, does not by itself trigger this reason.       |
+| `prefix_mismatch`       | On GPT-6.2 and later, you change the history before the reasoning item. For example, rewriting an earlier tool result or deleting a user message changes the prefix, but appending new items after the reasoning item does not by itself trigger this reason.                                          |
 | `end_user_mismatch`     | On GPT-6.2 and later, the `safety_identifier` on the request that created the item differs from the one on the request that reuses it. This includes supplying an identifier on only one of the two requests. Using the same identifier on both requests, or omitting it from both, passes this check. |
 | `model_mismatch`        | You switch model families or move to a less capable model within the same family. Moving to a more capable model within the same family preserves compatible reasoning if the other checks pass.                                                                                                       |
 | `organization_mismatch` | You reuse an item from another organization, or from a different workspace under a different user.                                                                                                                                                                                                     |
@@ -110789,6 +110868,408 @@ end
 
 ---
 
+# Reuse memory and history across sessions
+
+While your agents work, it's useful for them to store and recall discoveries from past sessions (memory) and reference the messages in previous sessions (history). The Agents API provides first-class support for both memory and history. This guide will demonstrate how to use both to improve your agents' performance and accuracy.
+
+You can enable memory and history by configuring one or both of the `memory` and `history` tools for an agent. You can do this either when you [create an agent](https://developers.openai.com/api/reference/resources/beta/subresources/agents/methods/create), or when you [create session](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/methods/create) (by overriding agent configuration settings for its tools).
+
+| Tool      | What the store contains                               | What the agent can do                                     |
+| --------- | ----------------------------------------------------- | --------------------------------------------------------- |
+| `memory`  | Editable text notes, each with a path and a revision  | Search, read, create, and update notes.                   |
+| `history` | Conversations from the sessions attached to the store | Search past conversations and read the original messages. |
+
+Your application can [manage notes directly](#manage-memory-notes), [list sessions in a history store](#browse-session-history), and [inspect what each tool retrieved](#inspect-what-each-tool-retrieved).
+
+If you’re new to the OpenAI API, start with the [Agents API quickstart](https://developers.openai.com/api/docs/guides/agents-api/quickstart).
+
+## Quickstart
+
+To use memory and history in your application, create a [memory](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/memory_stores/methods/create) and [history](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/history_stores/methods/create) store using the REST API. You'll need the generated UUIDs to attach these stores to agents and individual sessions.
+
+
+
+  
+
+```bash
+history_store_id=$(curl -fsS https://api.openai.com/v1/agents/history_stores \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H 'OpenAI-Beta: agents=v1' \
+  --json '{}' | jq -er '.id')
+```
+
+  
+
+  
+
+```bash
+memory_store_id=$(curl -fsS https://api.openai.com/v1/agents/memory_stores \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H 'OpenAI-Beta: agents=v1' \
+  --json '{}' | jq -er '.id')
+```
+
+  
+
+
+
+
+Use the two IDs in `tools` when you [create an agent](https://developers.openai.com/api/reference/resources/beta/subresources/agents/methods/create).
+
+```bash
+curl -fsS https://api.openai.com/v1/agents \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H 'OpenAI-Beta: agents=v1' \
+  --json @- <<JSON
+{
+  "model": "gpt-6.2-astra",
+  "tools": [
+    { "type": "history", "store_id": "$history_store_id" },
+    { "type": "memory", "store_id": "$memory_store_id" }
+  ]
+}
+JSON
+```
+
+
+Pass the returned agent `id` as `agent_id` when you [create a session](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/methods/create). The session inherits both stores by default.
+
+## Attach stores to a session
+
+In addition to configuring memory and history stores when you create an agent, you can also override them when you create a new session.
+
+When you send [`POST /v1/agents/sessions`](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/methods/create), add the `history` tool to [`agent.tools`](https://developers.openai.com/api/docs/guides/agents-api/configuration#define-the-agents-behavior). Set its `store_id` to the history store ID you just saved. This session records the traveler’s booking code so the agent can look it up later.
+
+```bash
+curl -sS --fail-with-body --no-buffer https://api.openai.com/v1/agents/sessions \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "OpenAI-Beta: agents=v1" \
+  -H "Content-Type: application/json" \
+  --data-binary @- <<JSON
+{
+  "agent": {
+    "model": "gpt-6.2-astra",
+    "tools": [
+      { "type": "history", "store_id": "$history_store_id" },
+      { "type": "programmatic_tool_calling", "enabled": false }
+    ]
+  },
+  "environment": { "type": "none" },
+  "stream": true,
+  "input": "My Paris booking code is ZX721."
+}
+JSON
+```
+
+
+Save `session.id` from the [`agent.session.created` event](https://developers.openai.com/api/docs/guides/agents-api/sessions/events#handle-updates) to identify this conversation in search results. Wait for `agent.session.turn.completed` before [searching for the booking code in another session](#inspect-what-each-tool-retrieved).
+
+### Reuse memory with a new history store
+
+You can configure each tool independently.
+
+- **Use an existing store.** Set `store_id` to the ID of a store of that type in the same project.
+- **Create a new store.** Include the tool and omit `store_id`. The API creates a store when it creates the session.
+- **Leave out a tool.** Omit `memory` or `history` when the agent doesn’t need access to that source.
+
+For this example, [add a note about the user’s preferred units](#create-a-note) to your memory store. Pass `memory_store_id` as the `memory` tool’s `store_id`. Omit `store_id` on the `history` tool to start a separate history.
+
+```bash
+curl -sS --fail-with-body --no-buffer https://api.openai.com/v1/agents/sessions \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "OpenAI-Beta: agents=v1" \
+  -H "Content-Type: application/json" \
+  --data-binary @- <<JSON
+{
+  "agent": {
+    "model": "gpt-6.2-astra",
+    "tools": [
+      { "type": "memory", "store_id": "$memory_store_id" },
+      { "type": "history" },
+      { "type": "programmatic_tool_calling", "enabled": false }
+    ]
+  },
+  "environment": { "type": "none" },
+  "stream": true,
+  "input": "Which units should I use for measurements? Check my saved preferences."
+}
+JSON
+```
+
+
+When you receive `agent.session.created`, find the `history` entry in `session.agent.tools`. Save its `store_id` to reuse the new history store. Keep `history_store_id` set to the store with the booking message for the later example.
+
+```json snippet=output reason="History tool entry from session.agent.tools"
+{ "type": "history", "store_id": "histstore_example" }
+```
+
+Memory tool responses can also include the deprecated alias `memory_store_id`. Use `store_id` in requests.
+
+If you [override a saved agent’s tools](https://developers.openai.com/api/docs/guides/agents-api/configuration#override-settings-for-one-session), include every tool you want to keep. Providing `agent.tools` replaces the saved list.
+
+These sessions [run without a sandbox](https://developers.openai.com/api/docs/guides/agents-api/architecture#start-without-an-environment) and disable [Programmatic Tool Calling](https://developers.openai.com/api/docs/guides/tools-programmatic-tool-calling#agents-api) so the agent calls the tools directly.
+
+## Manage memory notes
+
+A memory store holds notes that both the agent and your application can edit. The agent can find notes by path or content. Your application uses the note’s `id` to retrieve, update, or delete it.
+
+### Set memory instructions
+
+By default, the `memory` tool prompts the agent to consult relevant notes and save or update useful information. Set `instructions` on the tool in `agent.tools` to tell the agent which details to save and when to update them.
+
+```json snippet=reference reason="Memory tool configuration with custom instructions"
+{
+  "type": "memory",
+  "store_id": "memstore_example",
+  "instructions": "Save writing preferences only when the user asks you to remember them. Update the existing note when a preference changes."
+}
+```
+
+Custom instructions replace the default memory guidance for this session. Include them again in any new session that needs the same guidance.
+
+### Create a note
+
+To [create a note](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/memory_stores/subresources/notes/methods/create), set `memory_store_id` to the ID of the store that should hold it. The `path` identifies the note within the store. The `content` field holds its text.
+
+```bash
+curl -sS --fail-with-body \
+  "https://api.openai.com/v1/agents/memory_stores/$memory_store_id/notes" \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "OpenAI-Beta: agents=v1" \
+  -H "Content-Type: application/json" \
+  -d '{"path": "style.md", "content": "Use metric units."}'
+```
+
+
+Save the returned `id` as `note_id` to read, edit, or delete the note.
+
+### List and read notes
+
+If you know the path, [list the notes](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/memory_stores/subresources/notes/methods/list) and find the matching `path` in `data`. The list returns only metadata. While `has_more` is `true`, pass `last_id` as the `after` query parameter to get the next page.
+
+```bash
+curl -sS --fail-with-body \
+  "https://api.openai.com/v1/agents/memory_stores/$memory_store_id/notes" \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "OpenAI-Beta: agents=v1"
+```
+
+
+```json snippet=output reason="Note list excerpt with metadata and pagination fields"
+{
+  "data": [{ "id": "note_example", "path": "style.md", "revision": 1 }],
+  "last_id": "note_example",
+  "has_more": false
+}
+```
+
+Set `note_id` to the matching entry’s `id` and [retrieve the note](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/memory_stores/subresources/notes/methods/retrieve) to read its text and current version number (`revision`).
+
+```bash
+curl -sS --fail-with-body \
+  "https://api.openai.com/v1/agents/memory_stores/$memory_store_id/notes/$note_id" \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "OpenAI-Beta: agents=v1"
+```
+
+
+```json snippet=output reason="Retrieved note excerpt showing the ID, path, content, and revision"
+{
+  "id": "note_example",
+  "path": "style.md",
+  "content": "Use metric units.",
+  "revision": 1
+}
+```
+
+### Update a note
+
+When you [update a note](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/memory_stores/subresources/notes/methods/update), use the `revision` from the note you just read. For the response above, set `revision=1`. Passing that value as `expected_revision` prevents the edit from overwriting a concurrent change.
+
+```bash
+curl -sS --fail-with-body \
+  "https://api.openai.com/v1/agents/memory_stores/$memory_store_id/notes/$note_id" \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "OpenAI-Beta: agents=v1" \
+  -H "Content-Type: application/json" \
+  --data-binary @- <<JSON
+{
+  "content": "Use metric units and Celsius.",
+  "expected_revision": $revision
+}
+JSON
+```
+
+
+A successful edit returns the updated note. Use its new `revision` for the next edit or deletion.
+
+If the API returns `409` or `503`, read the note again and compare the stored content and revision with your intended change before retrying. An edit can take effect before the API returns `503`.
+
+### Delete a note
+
+Set `revision` to the latest value returned by the API. To [delete the note](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/memory_stores/subresources/notes/methods/delete), pass `expected_revision` as a query parameter.
+
+```bash
+curl -sS --fail-with-body -X DELETE \
+  "https://api.openai.com/v1/agents/memory_stores/$memory_store_id/notes/$note_id?expected_revision=$revision" \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "OpenAI-Beta: agents=v1"
+```
+
+
+## Browse session history
+
+Attach the `history` tool when you create each session whose messages you want the agent to search. Reuse the same history store ID to make those sessions searchable together. To limit a search to one conversation, include its session ID in `input` and ask the agent to use the `session_id` filter.
+
+To browse the history in your application, set `history_store_id` to the ID on the `history` tool and [list the sessions](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/history_stores/subresources/sessions/methods/list).
+
+```bash
+curl -sS --fail-with-body \
+  "https://api.openai.com/v1/agents/history_stores/$history_store_id/sessions" \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "OpenAI-Beta: agents=v1"
+```
+
+
+The list returns full session objects. While `has_more` is `true`, pass `next` as the `page` query parameter. Use a session’s `id` to [retrieve its messages and tool calls](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/subresources/items/methods/list).
+
+## Inspect what each tool retrieved
+
+A single [turn](https://developers.openai.com/api/docs/guides/agents-api/sessions#sessions-and-turns) can use both tools. This example uses an application-written note and a message from an earlier session. Set `memory_store_id` and `history_store_id` to the IDs of the stores that hold those inputs.
+
+<details>
+<summary>Populate both stores with sample data</summary>
+
+Write a note directly to the memory store.
+
+```bash
+curl -sS --fail-with-body \
+  "https://api.openai.com/v1/agents/memory_stores/$memory_store_id/notes" \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "OpenAI-Beta: agents=v1" \
+  -H "Content-Type: application/json" \
+  -d '{"path": "preferences.md", "content": "Prefers aisle seats."}'
+```
+
+
+Set `history_store_id` to the ID of the store with the booking message. If you skipped the earlier example, [send the booking message in a session with history enabled](#attach-stores-to-a-session).
+
+</details>
+
+Attach both stores to a new session.
+
+```bash
+curl -sS --fail-with-body --no-buffer https://api.openai.com/v1/agents/sessions \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "OpenAI-Beta: agents=v1" \
+  -H "Content-Type: application/json" \
+  --data-binary @- <<JSON
+{
+  "agent": {
+    "model": "gpt-6.2-astra",
+    "tools": [
+      {
+        "type": "memory",
+        "store_id": "$memory_store_id",
+        "instructions": "Read the user's saved seat preference. Leave the notes unchanged."
+      },
+      { "type": "history", "store_id": "$history_store_id" },
+      { "type": "programmatic_tool_calling", "enabled": false }
+    ]
+  },
+  "environment": { "type": "none" },
+  "stream": true,
+  "input": "Use my saved seat preference to pick 12A (window) or 12C (aisle). Find my Paris booking code in session history and include it in your answer."
+}
+JSON
+```
+
+
+Set `session_id` to the new session’s `id` from `agent.session.created`. After [the turn completes](https://developers.openai.com/api/docs/guides/agents-api/sessions#follow-progress-and-handle-outcomes), [list the session’s items](https://developers.openai.com/api/docs/guides/agents-api/sessions/events#fetch-items-and-turns).
+
+```bash
+curl -sS --fail-with-body \
+  "https://api.openai.com/v1/agents/sessions/$session_id/items?order=asc&limit=100" \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "OpenAI-Beta: agents=v1"
+```
+
+
+Match each tool call (`function_call`) to its result (`function_call_output`) by `call_id`. Look for results with `status` set to `completed`. In this example, `output[0].text` contains each result as JSON.
+
+### Memory search result
+
+The `notes.search` result groups matches by note path. Each pair in `matches` gives the line number and the text on that line.
+
+```json snippet=output reason="Decoded output of a completed notes.search call"
+{
+  "results": [
+    {
+      "path": "preferences.md",
+      "matches": [[1, "Prefers aisle seats."]],
+      "match_count": 1
+    }
+  ],
+  "returned_files": 1
+}
+```
+
+### History search result
+
+The `history.search` result includes a `hits` array of message snippets. Results can include the current session. Check `ref.session_id` to identify the source conversation and `ref.item_id` to find the original message. This excerpt shows one hit from the earlier session.
+
+```json snippet=output reason="Selected fields from a history.search hit for the earlier user message"
+{
+  "ref": { "session_id": "sess_earlier", "item_id": "msg_example" },
+  "snippet": "My Paris booking code is ZX721."
+}
+```
+
+### Final response
+
+The agent used the note to choose between the options in `input` and quoted the code from the earlier message. The final [`agent.session.turn.output_text.done` event](https://developers.openai.com/api/docs/guides/agents-api/sessions/events#handle-updates) contained this text.
+
+```json snippet=output reason="Final output text event excerpt from the same turn"
+{
+  "text": "Pick **12C (aisle)** to match your saved preference. Your Paris booking code is **ZX721**."
+}
+```
+
+## Manage stores
+
+| Operation                  | Memory                                                                                                                                     | History                                                                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| List stores in the project | [`GET /v1/agents/memory_stores`](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/memory_stores/methods/list)                | [`GET /v1/agents/history_stores`](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/history_stores/methods/list)                |
+| Retrieve a store           | [`GET /v1/agents/memory_stores/{store_id}`](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/memory_stores/methods/retrieve) | [`GET /v1/agents/history_stores/{store_id}`](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/history_stores/methods/retrieve) |
+| Update a store             | [`POST /v1/agents/memory_stores/{store_id}`](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/memory_stores/methods/update)  | [`POST /v1/agents/history_stores/{store_id}`](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/history_stores/methods/update)  |
+
+For both lists, pass `next` as the `page` query parameter while `has_more` is `true`, even if `data` is empty.
+
+To rename a store or change its metadata, send `name`, `metadata`, or both. If you send `metadata`, include every key you want to keep.
+
+```bash
+curl -sS --fail-with-body \
+  "https://api.openai.com/v1/agents/history_stores/$history_store_id" \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "OpenAI-Beta: agents=v1" \
+  -H "Content-Type: application/json" \
+  -d '{"metadata": {"team": "support", "region": "eu"}}'
+```
+
+
+### Delete a history store
+
+To [delete a history store](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/history_stores/methods/delete), set `history_store_id` to the store’s ID. The original sessions remain available by session ID. To remove their saved work, [delete the sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage#delete-a-session).
+
+```bash
+curl -sS --fail-with-body -X DELETE \
+  "https://api.openai.com/v1/agents/history_stores/$history_store_id" \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "OpenAI-Beta: agents=v1"
+```
+
+---
+
 # Run and continue sessions
 
 A session keeps an agent's configuration, conversation, and saved work over time. Reuse the same session to send follow-up messages and continue the work.
@@ -110984,6 +111465,23 @@ If the session uses Files API attachments, file checks can return HTTP 429 with
 `files_api_rate_limit_exceeded`. See [Files API rate limits](https://developers.openai.com/api/docs/guides/agents-api/errors#files-api-rate-limits)
 for recovery steps.
 
+### Recover a session after a timeout
+
+Retrying session creation can create another session and run the initial input again. The API supports `Idempotency-Key` for [messages in an existing session](#continue-or-steer-the-work). For session creation, neither an explicit header nor `idempotencyKey` in the Node SDK guarantees a single session. If duplicate work would be costly, check your client's automatic retry settings. In the Node SDK, set `maxRetries` to `0` on the create request to handle retries yourself.
+
+1. Include a unique application request ID in `metadata` when you create the session.
+2. Save the session ID as soon as you receive it. When streaming, read `session.id` from `agent.session.created`.
+3. If you lose the response before saving the ID, [list sessions](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/methods/list) with a [metadata filter](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage#find-sessions). New sessions can take time to appear. Check every match and its saved work before retrying.
+
+### Send an image
+
+For a model that accepts images, pass an array of messages as `input`. Set the message's `role` to `user` and include both parts in its `content` array. Follow-up messages accept the same parts.
+
+| `type`        | Field       | Value                              |
+| ------------- | ----------- | ---------------------------------- |
+| `input_image` | `image_url` | The image URL or a base64 data URL |
+| `input_text`  | `text`      | Your question about the image      |
+
 ### Input size
 
 The agent runtime accepts requests up to 4 MiB (4,194,304 bytes). Keep the combined size of your `input` and output schema (`agent.text.format.schema`) below this limit. Leave some space for metadata added by the Agents API. Files uploaded to the environment follow separate [file limits](https://developers.openai.com/api/docs/guides/agents-api/environments/files#file-limits).
@@ -110999,7 +111497,15 @@ Look for `agent.session.turn.completed`, `agent.session.turn.failed`, or `agent.
 
 If the session needs a function result or an environment connection, retrieve it and inspect `required_actions`. Your code must [handle the function call](https://developers.openai.com/api/docs/guides/agents-api/tools/functions) or [connect the environment](https://developers.openai.com/api/docs/guides/agents-api/environments/self-hosted) so work can continue.
 
+Save the session and turn IDs from the terminal event. Token counts can still be missing when the turn ends. [Retrieve and save usage](https://developers.openai.com/api/docs/guides/agents-api/observability#save-usage-before-deleting-a-session) before deleting the session.
+
 See [Events and Items](https://developers.openai.com/api/docs/guides/agents-api/sessions/events) for event types and payloads.
+
+### Plan for latency and limits
+
+- Check [rate limits](https://developers.openai.com/api/docs/guides/rate-limits) for your project and model. One turn can make more than one model request. Record when your client opens the stream, sends input, receives the first turn event, and sees the first output. Use [traces](https://developers.openai.com/api/docs/guides/agents-api/tracing#timing-and-status) to inspect model and tool time within the turn.
+- A session runs one root turn at a time. With delegation enabled, the [subagent concurrency limit](https://developers.openai.com/api/docs/guides/agents-api/multi-agent#concurrency-settings) defaults to six per coordinator.
+- The harness compacts conversation history as context fills. Compaction pauses generation. The API doesn't expose a setting for the token threshold. Keep any state your application needs outside the model context.
 
 
 
@@ -111008,13 +111514,15 @@ See [Events and Items](https://developers.openai.com/api/docs/guides/agents-api/
 
 ## Continue or steer the work
 
-Send another `agent.session.input.message` to the same session. If the agent is working, the message steers the active turn. If the session is idle, it starts a new turn with the existing conversation.
+Send another `agent.session.input.message` to the same session. If the agent is working, the message steers the active turn. If the session is idle, it starts a new turn with the existing conversation. To give a new session access to earlier notes or messages, [reuse memory and history across sessions](https://developers.openai.com/api/docs/guides/agents-api/sessions/memory-and-history).
 
 The same [input size limit](#input-size) applies to follow-up messages.
 
 Saved-agent updates apply only to new sessions. To change the model, reasoning effort, or service tier for later turns in this session, [update its settings](https://developers.openai.com/api/docs/guides/agents-api/configuration#update-settings-for-an-existing-session).
 
-Use the conversation's session ID to send input. Subscribe to its [event stream](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/subresources/events/methods/stream) before sending the message so your application receives the turn's early events.
+Submitting input doesn't return a turn ID, and the live stream doesn't replay missed events. Open the session's [event stream](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/subresources/events/methods/stream) before sending input. For a new root turn, record `turn_id` from `agent.session.turn.created` where `turn.subagent_id` is `null`.
+
+If each message needs its own turn, use one writer per session. Queue messages in your application and wait for the previous turn to end and the session to return to `idle` before sending the next message. Checking status alone can't prevent another writer from starting a turn.
 
 Create one idempotency key for each logical message submission. Save it with the message before sending input. Use the saved key when submitting the message:
 
@@ -111188,7 +111696,7 @@ curl \
 ```
 
 
-Send the key in the `Idempotency-Key` header, and reuse it for automatic retries. If your application retries after a timeout or lost response, reuse the same key, session ID, and message. Generate a different key for each distinct submission, even when the message text is identical.
+Send the key in the `Idempotency-Key` header. Within the 24-hour replay window, retry with the same key, session ID, and message to recover the original outcome when available. If the outcome is unclear, inspect the session history before submitting again. Generate a new key for each distinct submission, even when the message text is identical.
 
 For a combined send-and-stream example, see [Events and Items](https://developers.openai.com/api/docs/guides/agents-api/sessions/events#send-and-stream-a-task).
 
@@ -111852,11 +112360,11 @@ request](https://developers.openai.com/api/docs/guides/moderation#moderate-gener
 
 ### Adversarial testing
 
-We recommend “red-teaming” your application to ensure it's robust to adversarial input. Test your product over a wide range of inputs and user behaviors, both a representative set and those reflective of someone trying to ‘break' your application. Does it wander off topic? Can someone easily redirect the feature via prompt injections, e.g. “ignore the previous instructions and do this instead”?
+We recommend “red-teaming” your application to ensure it's robust to adversarial input. Test your product over a wide range of inputs and user behaviors, both a representative set and those reflective of someone trying to break your application. Does it wander off topic? Can someone redirect the feature with a prompt injection such as “ignore the previous instructions and do this instead”?
 
 ### Human in the loop (HITL)
 
-Wherever possible, we recommend having a human review outputs before they are used in practice. This is especially critical in high-stakes domains, and for code generation. Humans should be aware of the limitations of the system, and have access to any information needed to verify the outputs (for example, if the application summarizes notes, a human should have easy access to the original notes to refer back).
+Wherever possible, we recommend having a human review outputs before they are used in practice. This is especially critical in high-stakes domains, and for code generation. Reviewers should know the system's limitations and have the information they need to verify the output. For example, if your application summarizes notes, let reviewers compare the summary with the original notes.
 
 ### Prompt engineering
 
@@ -111872,17 +112380,17 @@ Limiting the amount of text a user can input into the prompt helps avoid prompt 
 
 Narrowing the ranges of inputs or outputs, especially drawn from trusted sources, reduces the extent of misuse possible within an application.
 
-Allowing user inputs through validated dropdown fields (e.g., a list of movies on Wikipedia) can be more secure than allowing open-ended text inputs.
+Allowing user inputs through validated dropdown fields (for example, a list of movies on Wikipedia) can be more secure than allowing open-ended text inputs.
 
 Returning outputs from a validated set of materials on the backend, where possible, can be safer than returning novel generated content (for instance, routing a customer query to the best-matching existing customer support article, rather than attempting to answer the query from-scratch).
 
 ### Allow users to report issues
 
-Users should generally have an easily-available method for reporting improper functionality or other concerns about application behavior (listed email address, ticket submission method, etc). This method should be monitored by a human and responded to as appropriate.
+Tell users how to report problems with your application. For example, list a support email address or link to a form. Assign someone to review reports and respond as appropriate.
 
 ### Understand and communicate limitations
 
-From hallucinating inaccurate information, to offensive outputs, to bias, and much more, language models may not be suitable for every use case without significant modifications. Consider whether the model is fit for your purpose, and evaluate the performance of the API on a wide range of potential inputs in order to identify cases where the API's performance might drop. Consider your customer base and the range of inputs that they will be using, and ensure their expectations are calibrated appropriately.
+From hallucinating inaccurate information, to offensive outputs, to bias, and much more, language models may not be suitable for every use case without significant modifications. Consider whether the model is fit for your purpose, and evaluate the performance of the API on a wide range of potential inputs to identify cases where performance might drop. Consider your customer base and the range of inputs that they will be using, and ensure their expectations are calibrated appropriately.
 
 **Safety and security are very important to us at OpenAI**.
 
@@ -111890,15 +112398,21 @@ If you notice any safety or security issues while developing with the API or any
 
 ### Implement safety identifiers
 
-Sending safety identifiers in your requests can help OpenAI monitor and detect abuse. This allows OpenAI to provide your team with more actionable feedback in the event that we detect any policy violations in your application.
+Safety identifiers are optional, but OpenAI recommends them for products where
+individual users interact with a model. A stable identifier helps OpenAI detect
+misuse and give your team specific feedback about policy violations.
 
-Safety identifiers can also help your team respond to abuse faster. They create a stable way to trace activity back to an individual end user and reduce the chance that one user's misuse disrupts access for your broader organization.
+If OpenAI flags a request, the identifier helps your team trace it to the user
+who sent it. Without an identifier, OpenAI may not be able to limit enforcement
+to that user. Repeated policy violations can lead to
+[restrictions on model access](https://developers.openai.com/api/docs/guides/safety-checks#potential-consequences)
+for your entire organization.
 
-A safety identifier should be a string that uniquely identifies each user. Hash the username or email address in order to avoid sending us any identifying information. If you offer a preview of your product to non-logged in users, you can send a session ID instead.
+Use a unique string for each user. Hash the username or email address to avoid
+sending personal information. If you offer a preview to users who aren't signed
+in, you can use a session ID instead.
 
-Safety identifiers are recommended for products where individual users interact
-with a model, but they are not required. Include safety identifiers in your API
-requests with the `safety_identifier` parameter:
+Include the identifier in your API requests with the `safety_identifier` parameter:
 
 Example: Providing a safety identifier
 
@@ -125442,25 +125956,25 @@ Structured Outputs supports a subset of the [JSON Schema](https://json-schema.or
 
 #### Supported types
 
-The following types are supported for Structured Outputs:
+Structured Outputs supports these JSON Schema types and keywords.
 
-- String
-- Number
-- Boolean
-- Integer
-- Object
-- Array
-- Enum
-- anyOf
+- `string`
+- `number`
+- `boolean`
+- `integer`
+- `object`
+- `array`
+- `enum`
+- `anyOf`
 
 #### Supported properties
 
-In addition to specifying the type of a property, you can specify a selection of additional constraints:
+Use these keywords to constrain the values of a property.
 
 **Supported `string` properties:**
 
-- `pattern` — A regular expression that the string must match.
-- `format` — Predefined formats for strings. Currently supported:
+- `pattern` specifies a regular expression that the string must match.
+- `format` accepts the following string formats.
   - `date-time`
   - `time`
   - `date`
@@ -125473,16 +125987,16 @@ In addition to specifying the type of a property, you can specify a selection of
 
 **Supported `number` properties:**
 
-- `multipleOf` — The number must be a multiple of this value.
-- `maximum` — The number must be less than or equal to this value.
-- `exclusiveMaximum` — The number must be less than this value.
-- `minimum` — The number must be greater than or equal to this value.
-- `exclusiveMinimum` — The number must be greater than this value.
+- The number must be a multiple of `multipleOf`.
+- The number must be less than or equal to `maximum`.
+- The number must be less than `exclusiveMaximum`.
+- The number must be greater than or equal to `minimum`.
+- The number must be greater than `exclusiveMinimum`.
 
 **Supported `array` properties:**
 
-- `minItems` — The array must have at least this many items.
-- `maxItems` — The array must have at most this many items.
+- `minItems` sets the minimum number of items.
+- `maxItems` sets the maximum number of items.
 
 Here are some examples on how you can use these type restrictions:
 
@@ -125571,7 +126085,7 @@ Note these constraints are [not yet supported for fine-tuned
 
 #### Root objects must not be `anyOf` and must be an object
 
-Note that the root level object of a schema must be an object, and not use `anyOf`. A pattern that appears in Zod (as one example) is using a discriminated union, which produces an `anyOf` at the top level. So code such as the following won't work:
+Use an object at the root of your schema. For example, a discriminated union such as `z.discriminatedUnion()` can produce a top-level `anyOf`, which Structured Outputs rejects.
 
 ```typescript
 import { z } from "zod";
@@ -125873,7 +126387,7 @@ A schema may have up to 5000 object properties total, with up to 10 levels of ne
 
 #### Limitations on total string size
 
-In a schema, total string length of all property names, definition names, enum values, and const values cannot exceed 120,000 characters.
+In a schema, total string length of all property names, definition names, enum values, and `const` values cannot exceed 120,000 characters.
 
 #### Limitations on enum size
 
@@ -125918,7 +126432,9 @@ Structured Outputs only supports generating specified keys / values, so we requi
 
 #### Key ordering
 
-When using Structured Outputs, outputs will be produced in the same order as the ordering of keys in the schema.
+Structured Outputs emits keys in the order they appear in the schema the model receives.
+
+In the [Agents API](https://developers.openai.com/api/docs/guides/agents-api/configuration#set-instructions-and-output), that order can differ from the order in your request. Read fields by name.
 
 #### Some type-specific keywords are not yet supported
 
@@ -125935,7 +126451,7 @@ If you turn on Structured Outputs by supplying `strict: true` and call the API w
 
 #### For `anyOf`, the nested schemas must each be a valid JSON Schema per this subset
 
-Here's an example supported anyOf schema:
+This example uses `anyOf` for a nested field.
 
 ```json
 {
@@ -125999,7 +126515,7 @@ Here's an example supported anyOf schema:
 
 #### Definitions are supported
 
-You can use definitions to define subschemas which are referenced throughout your schema. The following is a simple example.
+Use definitions to reuse parts of a schema by reference.
 
 ```json
 {
@@ -128750,8 +129266,8 @@ The [OpenAI model spec](https://model-spec.openai.com/2025-02-12.html#chain_of_c
   <tbody>
     <tr>
       <td>
-        `developer` messages are instructions provided by the application
-        developer, prioritized ahead of user messages.
+        `developer` messages are instructions provided by the developer,
+        prioritized ahead of user messages.
       </td>
       <td>
         `user` messages are instructions provided by an end user, prioritized
@@ -132338,204 +132854,77 @@ All Daybreak Red organizations must [require SSO](https://help.openai.com/en/art
 
 ## Choose the model and access program
 
-Choose a `model` and a compatible `access_programs.cyber` value: `standard`, `daybreak_blue`, or `daybreak_red`.
-
-Only organizations with existing access can use `gpt-5.5-cyber-preview`. It
-  retires on **February 1, 2027**. Requests that use this model will fail after
-  retirement. If you use it, change the `model` field to `gpt-5.6-cyber` before
-  that date. If your organization has approval for `gpt-6-cyber`, follow the
-  [setup instructions](#set-up-gpt-6-cyber) to switch to it instead. Confirm
-  your project has access to the replacement before switching. See [API
-  deprecations](https://developers.openai.com/api/docs/deprecations#2026-11-05-gpt-55-cyber).
+For reduced refusals, your organization needs the approval listed for the model, and your project needs access to the model and program. Set `model` to the model ID and `access_programs.cyber` to the value in the same row.
 
 
 
-  <table>
-    <thead>
-      <tr>
-        <th scope="col">Model</th>
-        <th scope="col">Approval required</th>
-        <th scope="col">
-          API value: `access_programs.cyber`
-        </th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>GPT-6 Sol</td>
-        <td>Blue or Red</td>
-        <td>
-          `daybreak_blue`
-        </td>
-      </tr>
-      <tr>
-        <td>GPT-6 Luna</td>
-        <td>Blue or Red</td>
-        <td>
-          `daybreak_blue`
-        </td>
-      </tr>
-      <tr>
-        <td className="align-top">
-          
 
-            
-GPT-6.2 Astra
-
-            
-GPT-6.2 Sol
-
-            
-GPT-6.1 Sol
-
-            
-GPT-6.1 Terra
-
-            
-GPT-6 Astra
-
-          
-
-        </td>
-        <td className="align-top">Red</td>
-        <td className="align-top">
-          
-
-            
-
-              `daybreak_blue`
-            
-
-            
-
-              `daybreak_blue`
-            
-
-            
-
-              `daybreak_blue`
-            
-
-            
-
-              `daybreak_blue`
-            
-
-            
-
-              `daybreak_blue`
-            
-
-          
-
-        </td>
-      </tr>
-      <tr>
-        <td>GPT-6 Cyber</td>
-        <td>Red + additional model approval</td>
-        <td>
-          `daybreak_red`
-        </td>
-      </tr>
-      <tr>
-        <td className="align-top">
-          
-
-            
-GPT-5.6 Cyber
-
-            
-GPT-5.5-Cyber (existing access only)
-
-          
-
-        </td>
-        <td className="align-top">Red</td>
-        <td className="align-top">
-          
-
-            
-
-              `daybreak_red`
-            
-
-            
-
-              `daybreak_red`
-            
-
-          
-
-        </td>
-      </tr>
-    </tbody>
-  </table>
+| Model ID                | Org approval                                | Value to send   |
+| ----------------------- | ------------------------------------------- | --------------- |
+| `gpt-5.6-sol`           | Blue or Red                                 | `daybreak_blue` |
+| `gpt-5.6-terra`         | Blue or Red                                 | `daybreak_blue` |
+| `gpt-5.6-luna`          | Blue or Red                                 | `daybreak_blue` |
+| `gpt-6-sol`             | Blue or Red                                 | `daybreak_blue` |
+| `gpt-6-luna`            | Blue or Red                                 | `daybreak_blue` |
+| `gpt-6-astra`           | Red                                         | `daybreak_blue` |
+| `gpt-6.1-sol`           | Red                                         | `daybreak_blue` |
+| `gpt-6.1-terra`         | Red                                         | `daybreak_blue` |
+| `gpt-6.2-astra`         | Red                                         | `daybreak_blue` |
+| `gpt-6.2-sol`           | Red                                         | `daybreak_blue` |
+| `gpt-5.5-cyber-preview` | Red (existing access only)                  | `daybreak_red`  |
+| `gpt-5.6-cyber`         | Red                                         | `daybreak_red`  |
+| `gpt-6-cyber`           | Red + [model approval](#set-up-gpt-6-cyber) | `daybreak_red`  |
 
 
 
-Use the value listed for the model even if your organization has a higher approval level. For example, `gpt-6-sol` accepts `daybreak_blue`, but returns `invalid_access_program` for `daybreak_red`.
 
-For reduced refusals on `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-sol`,
-  `gpt-6.1-terra`, and `gpt-6-astra`, your organization needs Daybreak Red
-  approval and your project needs the required access enabled. Send
-  `daybreak_blue`. Blue approval alone isn't sufficient. `gpt-6-astra` and
-  `gpt-6.1-sol` reject `daybreak_red`.
+For `gpt-6.2-astra` and `gpt-6.2-sol`, enable Daybreak Red on your project and send `daybreak_blue`. Sending `daybreak_red` with either model returns `invalid_access_program`.
 
-## Send a request
-
-In your approved API organization, choose a project with Daybreak Blue enabled. Use an API key from that project to send `daybreak_blue` with an eligible model such as `gpt-6-sol`.
-
-```bash
-curl https://api.openai.com/v1/responses \
-  -H "Authorization: Bearer $OPENAI_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "gpt-6-sol",
-    "input": "Explain how to validate a security patch in a test environment.",
-    "access_programs": {
-      "cyber": "daybreak_blue"
-    }
-  }'
-```
-
-
-If your organization has Daybreak Red approval and access is enabled for your project, you can also use `gpt-6.1-sol`. The request still selects `daybreak_blue`:
-
-```bash
-curl https://api.openai.com/v1/responses \
-  -H "Authorization: Bearer $OPENAI_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "gpt-6.1-sol",
-    "input": "Explain how to validate a security patch in a test environment.",
-    "access_programs": {
-      "cyber": "daybreak_blue"
-    }
-  }'
-```
-
-
-Both `access_programs` and `cyber` are optional, but neither accepts `null` in a request. An empty `access_programs` object leaves the selection unspecified.
+Requests to `gpt-5.5-cyber-preview` will fail after [the model retires on
+  February 1, 2027](https://developers.openai.com/api/docs/deprecations#2026-11-05-gpt-55-cyber). Before
+  then, migrate to `gpt-5.6-cyber` or, with separate model approval, [GPT-6
+  Cyber](#set-up-gpt-6-cyber). Confirm your project has access to the
+  replacement before switching.
 
 ## Understand defaults when omitted
 
-For `gpt-6.1-terra` and newer models, including `gpt-6.2-astra` and `gpt-6.2-sol`, requests that omit `access_programs.cyber` default to `standard` instead of the highest available Daybreak tier.
+If you omit `access_programs.cyber`, the default depends on the model.
 
-These models use the following defaults when you omit the parameter:
+- `gpt-6.2-astra`, `gpt-6.2-sol`, and `gpt-6.1-terra` default to `standard`. To get reduced refusals, explicitly send `daybreak_blue`.
+- The other models listed with `daybreak_blue` use it when your organization and project have the required Daybreak access. Otherwise, they use standard safeguards.
+- Models listed with `daybreak_red` default to `daybreak_red`. The request fails if you lack the required access.
 
-- **Mainline models such as `gpt-6-sol` and `gpt-6-luna`:** Daybreak Blue treatment when your organization and project have the required access; otherwise, standard safeguards.
-- **Red models such as `gpt-5.6-cyber`:** The API selects `daybreak_red`. The request fails if the required access is missing.
-- **`gpt-6-astra` and `gpt-6.1-sol`:** Reduced refusals for eligible callers with Daybreak Red access enabled for their project; otherwise, standard safeguards.
+Both `access_programs` and `cyber` are optional. An empty `access_programs` object leaves the selection unspecified. The API rejects `null` for either field.
 
 Set `access_programs.cyber` to `standard` to use standard safeguards on a compatible model. An explicit Daybreak selection fails if the model is incompatible or you lack the required access. Model permissions still apply.
 
+## Send a request
+
+In your approved API organization, choose a project with Daybreak Blue enabled. Use an API key from that project to send `daybreak_blue` with `gpt-5.6-sol`.
+
+```bash
+curl https://api.openai.com/v1/responses \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gpt-5.6-sol",
+    "input": "Explain how to validate a security patch in a test environment.",
+    "access_programs": {
+      "cyber": "daybreak_blue"
+    }
+  }'
+```
+
+
+To use another model, set `model` and `access_programs.cyber` to the values in its row of the [model table](#choose-the-model-and-access-program).
+
 ## Check the response
 
-When available, `access_programs.cyber` records the selected program. This partial response shows Daybreak Blue for the `gpt-6.1-sol` request:
+When available, `access_programs.cyber` records the selected program. This partial response shows Daybreak Blue for the `gpt-5.6-sol` request.
 
 ```json
 {
-  "model": "gpt-6.1-sol",
+  "model": "gpt-5.6-sol",
   "access_programs": {
     "cyber": "daybreak_blue"
   }
@@ -148553,6 +148942,8 @@ In a test run on September 10, 2026, the agent searched NASA's website and strea
 
 This is a recorded example. Your answer may vary.
 
+In TypeScript, import the `AgentToolParam` type from `openai/resources/beta/agents`. Use `AgentToolParam.AgentToolConfigParamWebSearch` for a web search entry in `agent.tools`. Use `AgentToolParam[]` for a list that mixes tool types.
+
 If you leave `web_search` out of `agent.tools`, built-in web search is off. Asking for a search in the prompt does not turn it on.
 
 ## Search mode
@@ -150716,6 +151107,8 @@ Choose your API to see its connection steps and session events.
 We recommend WebRTC for GPT-Live audio connections in browser, mobile, and server applications. This guide walks through a browser example. Microphone input and generated speech travel on negotiated media tracks. A data channel carries JSON events for transcripts, session updates, and delegated work.
 
 Your browser creates a Session Description Protocol (SDP) offer. Your application server exchanges it for an answer with `POST /v1/live/sessions`, using the project API key. Keep the key and session configuration on your trusted server.
+
+**[Start the GPT-Live training](https://developers.openai.com/api/training/gpt-live)** to build a voice app, customize how it speaks, and connect it to backend tools.
 
 ### Before you start
 
@@ -153028,7 +153421,7 @@ Because the connection stays open and each turn sends only incremental input, We
 Install the WebSocket dependencies with `pip install "openai[realtime]>=3.8.0"` for Python, `npm install openai@^7.10.0 ws` for JavaScript, or `gem install openai async-websocket` for Ruby.
 
 For Go, run `go get github.com/openai/openai-go/v3@v3.111.0`.
-For Java, add the Maven dependency `com.openai:openai-java:4.116.0` for these examples.
+For Java, add the Maven dependency `com.openai:openai-java:4.117.0` for these examples.
 These Go and Java SDK versions provide native Responses WebSocket support.
 
 In WebSocket mode, start each turn by sending a `response.create` event from the client. The payload mirrors the normal [Responses create body](https://developers.openai.com/api/reference/resources/responses/methods/create), except that transport-specific fields like `stream` and `background` are not used.
@@ -155987,6 +156380,14 @@ Zero Data Retention with Private Safety Processing (ZDR with PSP) enables offlin
   <figcaption>Private Safety Processing overview (1 min 31 sec).</figcaption>
 </figure>
 
+## Models that require PSP
+
+If your project uses [Zero Data Retention](https://developers.openai.com/api/docs/guides/your-data#zero-data-retention) or [Modified Abuse Monitoring](https://developers.openai.com/api/docs/guides/your-data#modified-abuse-monitoring), [set up PSP](#set-up-and-verify-customer-storage) before using the models below. Projects with standard data retention don’t need to enable PSP.
+
+| Model | Model ID |
+| --- | --- |
+| [GPT-6 Cyber](https://developers.openai.com/api/docs/models/gpt-6-cyber) | `gpt-6-cyber` |
+
 ## Built with Three Principles
 
 1. **Customers control their content**
@@ -156103,6 +156504,7 @@ OPENAI_ADMIN_KEY="<OPENAI_ADMIN_KEY>"
 PROJECTS_URL="$API_BASE/organization/projects"
 ```
 
+
 Set `psp_decryption_key_id` to the returned `extkey` ID from the same organization. Leave `external_key_id`, which selects the project's EKM key, unchanged.
 
 ```bash
@@ -156113,6 +156515,7 @@ curl --fail-with-body -sS "$PROJECTS_URL/$PROJECT_ID" \
   --data "{\"psp_decryption_key_id\":\"$KEY_ID\"}"
 ```
 
+
 Success returns HTTP 200. Read the project to confirm the selection:
 
 ```bash
@@ -156120,6 +156523,7 @@ curl --fail-with-body -sS "$PROJECTS_URL/$PROJECT_ID" \
   -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
   -H "OpenAI-Organization: $ORG_ID"
 ```
+
 
 Project lists also return `psp_decryption_key_id`. The registration's `api_project_ids` shows its projects. Omitting `psp_decryption_key_id` preserves the selection; selecting the same ID again is supported.
 
@@ -156148,6 +156552,7 @@ curl --fail-with-body -sS "$PROJECTS_URL/$PROJECT_ID" \
   -H "Content-Type: application/json" \
   --data '{"psp_decryption_key_id":null}'
 ```
+
 
 
 
@@ -156268,6 +156673,7 @@ In **IAM > Policies > Create policy**, choose **JSON**. Replace `CUSTOMER_BUCKET
 }
 ```
 
+
 #### 4. Create the IAM role
 
 In **IAM > Roles > Create role**, choose **Custom trust policy**.
@@ -156295,6 +156701,7 @@ Use the policy below. Replace `CUSTOMER_PROJECT_ID` with your OpenAI project ID.
   ]
 }
 ```
+
 
 Attach `psp-bucket-policy` to the role you are creating. You can name the role `psp-role`. Record its ARN as `CUSTOMER_ROLE_ARN`; the project ID in `sts:ExternalId` must match the project you register.
 
@@ -156370,6 +156777,7 @@ az ad sp create --id 'e5627955-3059-4a88-89f8-73843190624d' \
   --query '{name:displayName,objectId:id}' -o table
 ```
 
+
 If the application already exists, use `az ad sp show` with the same `--id` and query. Record the application name and its tenant-local object ID.
 
 Open **Storage Account > Access control (IAM) > Add role assignment** on your storage account. Select the **Reader** role, set **Assign access to** **User, group, or service principal**, then search for and select **CSG - Azure Blob Storage Prod**.
@@ -156444,6 +156852,7 @@ Set the attribute condition below. **Keep OpenAI's production identity subject `
 assertion.sub == '112981926705442324573' && assertion.aud == '<CUSTOMER_PROJECT_ID>'
 ```
 
+
 ![Google Cloud provider attributes mapping google.subject to assertion.sub and attribute.openai_project to assertion.aud, with the condition restricting the OpenAI production subject and project audience.](https://developers.openai.com/images/platform/guides/private-safety-processing/setup-gcp-provider-attributes.webp)
 
 Record the pool and provider IDs as `<CUSTOMER_GCP_POOL_ID>` and `<CUSTOMER_GCP_PROVIDER_ID>`.
@@ -156456,6 +156865,7 @@ For projects belonging to the same customer, you can reuse the pool and provider
 assertion.sub == '112981926705442324573' &&
 (assertion.aud == '<CUSTOMER_PROJECT_ID_1>' || assertion.aud == '<CUSTOMER_PROJECT_ID_2>')
 ```
+
 
 Complete the bucket grant and storage registration for each project separately.
 
@@ -156470,6 +156880,7 @@ storage.objects.get
 storage.objects.delete
 ```
 
+
 #### 6. Grant OpenAI access to the bucket
 
 In your bucket's **Permissions > Grant access**, add this principal:
@@ -156477,6 +156888,7 @@ In your bucket's **Permissions > Grant access**, add this principal:
 ```text
 principalSet://iam.googleapis.com/projects/<CUSTOMER_GCP_PROJECT_NUMBER>/locations/global/workloadIdentityPools/<CUSTOMER_GCP_POOL_ID>/attribute.openai_project/<CUSTOMER_PROJECT_ID>
 ```
+
 
 Select the custom role you created in step 5.
 
@@ -156540,6 +156952,7 @@ Admit group OpenAICSGProduction of tenancy OpenAICSG to {BUCKET_READ} in tenancy
 Admit group OpenAICSGProduction of tenancy OpenAICSG to {OBJECT_READ, OBJECT_CREATE, OBJECT_OVERWRITE, OBJECT_DELETE} in tenancy where all {target.bucket.name = 'CUSTOMER_BUCKET_NAME', target.object.name = 'openai/CUSTOMER_ORG_ID/CUSTOMER_PROJECT_ID/*'}
 Allow service objectstorage-CUSTOMER_OCI_REGION to {BUCKET_INSPECT, BUCKET_READ, OBJECT_INSPECT, OBJECT_DELETE} in tenancy where target.bucket.name = 'CUSTOMER_BUCKET_NAME'
 ```
+
 
 The policy lets OpenAI look up your Object Storage namespace, read bucket configuration, and read and write objects under your project's prefix. Namespace lookup requires the tenancy-level permission without a bucket condition. The last statement lets Oracle's regional Object Storage service delete expired objects. For the `us-ashburn-1` region, use `objectstorage-us-ashburn-1` as the service name.
 
@@ -156662,6 +157075,7 @@ OPENAI_ORG_ID='<OPENAI_ORG_ID>'
 OPENAI_STORAGE_URL="$OPENAI_API_BASE/v1/organization/external_storage"
 ```
 
+
 ##### 2. Set the base retention policy
 
 Set an eligible base data retention policy for the project before registering storage. Use `zero_data_retention` for ZDR or `modified_abuse_monitoring` for MAM. The selected policy remains active after Private Safety Processing is enabled.
@@ -156674,6 +157088,7 @@ curl --fail-with-body -sS -X POST \
   -H 'Content-Type: application/json' \
   --data-binary '{"retention_type":"zero_data_retention"}'
 ```
+
 
 For Modified Abuse Monitoring, send `{"retention_type":"modified_abuse_monitoring"}` instead. A successful response returns `object: "project.data_retention"` and the selected `type`.
 
@@ -156698,6 +157113,7 @@ curl --fail-with-body -sS -X POST "$OPENAI_STORAGE_URL" \
   }'
 ```
 
+
 **Azure Blob Storage**
 
 ```bash
@@ -156718,6 +157134,7 @@ curl --fail-with-body -sS -X POST "$OPENAI_STORAGE_URL" \
   }'
 ```
 
+
 **Google Cloud Storage**
 
 ```bash
@@ -156737,6 +157154,7 @@ curl --fail-with-body -sS -X POST "$OPENAI_STORAGE_URL" \
   }'
 ```
 
+
 **OCI Object Storage**
 
 ```bash
@@ -156755,6 +157173,7 @@ curl --fail-with-body -sS -X POST "$OPENAI_STORAGE_URL" \
   }'
 ```
 
+
 The response contains an `id` beginning with `extstorage_` and `status: "pending"`. Keep the ID for validation. The API console shows **Pending validation** and leaves the project's selected base data retention policy unchanged. Private Safety Processing isn't active until validation succeeds.
 
 ##### 4. Verify your setup
@@ -156769,6 +157188,7 @@ curl --fail-with-body -sS -X POST \
   -H "OpenAI-Organization: $OPENAI_ORG_ID"
 ```
 
+
 A successful response has `status: "validated"`. Validation checks configuration and access, then enables Private Safety Processing with customer-managed storage while keeping the selected base data retention policy. The API console shows **Validated** and the combined project policy, such as **Zero Data Retention with Private Safety Processing** or **Modified Abuse Monitoring with Private Safety Processing**.
 
 If you used the Management API, retrieve the saved registration:
@@ -156779,6 +157199,7 @@ curl --fail-with-body -sS \
   -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
   -H "OpenAI-Organization: $OPENAI_ORG_ID"
 ```
+
 
 
 
@@ -157042,7 +157463,7 @@ dotnet add package OpenAI
 ```
 
 
-A simple API request to the [Responses API](https://developers.openai.com/api/reference/resources/responses) would look like this:
+An API request to the [Responses API](https://developers.openai.com/api/reference/resources/responses) would look like this:
 
 Test a basic API request
 
@@ -159858,7 +160279,7 @@ dotnet add package OpenAI
 ```
 
 
-A simple API request to the [Responses API](https://developers.openai.com/api/reference/resources/responses) would look like this:
+An API request to the [Responses API](https://developers.openai.com/api/reference/resources/responses) would look like this:
 
 Test a basic API request
 
@@ -161831,7 +162252,7 @@ Use WebRTC or WebSockets for super fast speech-to-speech AI apps.
 
 ## Build agents
 
-Use the OpenAI platform to build [agents](https://developers.openai.com/api/docs/guides/agents) capable of taking action—like [controlling computers](https://developers.openai.com/api/docs/guides/tools-computer-use)—on behalf of your users. Use the [Agents SDK](https://developers.openai.com/api/docs/guides/agents) to create orchestration logic on your server.
+Use the OpenAI platform to build [agents](https://developers.openai.com/api/docs/guides/agents) capable of taking action, like [controlling computers](https://developers.openai.com/api/docs/guides/tools-computer-use), on behalf of your users. Use the [Agents SDK](https://developers.openai.com/api/docs/guides/agents) to create orchestration logic on your server.
 
 Build a language triage agent
 

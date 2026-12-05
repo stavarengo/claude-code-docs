@@ -109,7 +109,7 @@ If you previously used Agent Builder, look for a workflow ID in your server's se
 <details>
 <summary>Historical examples of an Agent Builder integration</summary>
 
-Use these examples only to locate the hosted session dependency in existing code. The Java example used the Maven dependency `com.openai:openai-java:4.116.0`. The Go example used the module installed with `go get github.com/openai/openai-go/v3@v3.111.0`.
+Use these examples only to locate the hosted session dependency in existing code. The Java example used the Maven dependency `com.openai:openai-java:4.117.0`. The Go example used the module installed with `go get github.com/openai/openai-go/v3@v3.111.0`.
 
 Legacy server request with an Agent Builder workflow ID
 

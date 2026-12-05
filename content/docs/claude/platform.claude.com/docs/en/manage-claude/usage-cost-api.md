@@ -14,7 +14,7 @@ If your company has a Claude Console organization, you can use the Admin API wit
   The Usage and Cost API (`/v1/organizations/usage_report/messages` and `/v1/organizations/cost_report`) is a legacy API and is supported for Claude Console organizations. For new integrations, use the [Usage and Cost Analytics API](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api?sdk_languages=cli), which reports usage and cost with more grouping and filtering dimensions. To move an existing integration, see [Migrate from the Usage and Cost API](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api?sdk_languages=cli#migrate-from-usage-cost-api).
 </Note>
 
-The Usage and Cost API provides programmatic and granular access to historical API usage and cost data for your organization. This data is similar to what the Claude Console shows on the [Usage](https://platform.claude.com/usage) page (`platform.claude.com/usage`) and the [Cost](https://platform.claude.com/cost) page (`platform.claude.com/cost`).
+The Usage and Cost API provides programmatic and granular access to historical API usage and cost data for your organization. This data is similar to what the Claude Console shows on the [Usage](https://platform.claude.com/spending/api-usage) page (`platform.claude.com/spending/api-usage`) and the [Cost](https://platform.claude.com/spending/cost) page (`platform.claude.com/spending/cost`).
 
 This API allows you to better monitor, analyze, and optimize your Claude implementations:
 
@@ -46,7 +46,7 @@ The APIs you can call, and the key each one takes, depend on which Claude produc
 | Usage and Cost API (legacy), which this page documents | Admin API key or another Admin API credential | Not available |
 | [Claude Enterprise Analytics API](https://platform.claude.com/docs/en/api/beta/organization/analytics?sdk_languages=cli) cost and usage endpoints (legacy) | Not available | Analytics API key |
 
-Claude Enterprise parent organizations do not appear in Claude Console and carry no Admin API keys, so for them the Analytics API key is the only path to this data. See [Analytics APIs](https://platform.claude.com/docs/en/manage-claude/analytics-api?sdk_languages=cli) for how to create each key type and which plans the Claude Enterprise cost data applies to.
+Claude Enterprise parent organizations do not appear in Claude Console and carry no Admin API keys, so for them the Analytics API key is the only path to this data. With Centralized Management, which is in beta, an API key with the `read:analytics` scope created at the parent organization level can also read usage and cost across the parent’s child organizations in one report, through the Usage and Cost Analytics API; see [Report across a parent organization](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api?sdk_languages=cli#report-across-a-parent-organization). See [Analytics APIs](https://platform.claude.com/docs/en/manage-claude/analytics-api?sdk_languages=cli) for how to create each key type and which plans the Claude Enterprise cost data applies to.
 
 ## Partner solutions
 

@@ -39,7 +39,7 @@ You need a [client SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/o
         For Linux environments, download the release binary directly.
 
         ```bash
-        VERSION=2.15.0
+        VERSION=2.16.0
         OS=$(uname -s | tr '[:upper:]' '[:lower:]')
         case $(uname -m) in
           x86_64) ARCH=amd64 ;;
@@ -114,7 +114,7 @@ To run the CLI examples, install the CLI:
     For Linux environments, download the release binary directly.
 
     ```bash
-    VERSION=2.15.0
+    VERSION=2.16.0
     OS=$(uname -s | tr '[:upper:]' '[:lower:]')
     case $(uname -m) in
       x86_64) ARCH=amd64 ;;
@@ -219,7 +219,7 @@ The presentation was created in the code execution container and saved as a file
 
 <CodeGroup>
   ```bash CLI
-  # Extract the file ID. The code execution tool runs the Skill's code through
+  # Extract the file ID. The code execution tool runs the Skill code through
   # its Bash sub-tool, and generated files appear as bash_code_execution_output
   # items inside the bash_code_execution_tool_result block.
   file_id=$(jq -r '

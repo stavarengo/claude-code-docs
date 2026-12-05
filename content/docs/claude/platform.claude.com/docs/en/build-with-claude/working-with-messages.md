@@ -55,7 +55,6 @@ For complete API specifications, see the [Messages API reference](https://platfo
 
 <CodeGroup>
   ```bash cURL
-  #!/bin/sh
   curl https://api.anthropic.com/v1/messages \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
@@ -101,7 +100,6 @@ Earlier `assistant` messages don’t have to come from Claude. You can write the
 
 <CodeGroup>
   ```bash cURL
-  #!/bin/sh
   curl https://api.anthropic.com/v1/messages \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
@@ -139,7 +137,7 @@ Earlier `assistant` messages don’t have to come from Claude. You can write the
 }
 ```
 
-With [message threads](https://platform.claude.com/docs/en/build-with-claude/message-threads?sdk_languages=curl), in beta, the API can keep the conversation, so that each later request sends only the new messages. A thread expires 5 minutes after its last request and is deleted no more than 1 hour after its last use.
+With [message threads](https://platform.claude.com/docs/en/build-with-claude/message-threads?sdk_languages=curl), in beta, the API can keep the conversation so that each later request sends only the new messages. A thread is best-effort and short-lived, so your application still keeps the whole conversation. Plan for a thread to expire 5 minutes after the last response that the API stored. The API deletes every thread no more than 1 hour after its last use (see [How long a thread lasts](https://platform.claude.com/docs/en/build-with-claude/message-threads?sdk_languages=curl#lifetime)).
 
 ### System role in messages
 
@@ -168,7 +166,6 @@ The following example runs on Claude Opus 4.5 and sets the format of a multiple-
 
 <CodeGroup>
   ```bash cURL
-  #!/bin/sh
   curl https://api.anthropic.com/v1/messages \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
@@ -237,7 +234,6 @@ Thinking is on for the example’s model even though the request has no `thinkin
 
 <CodeGroup>
   ```bash cURL
-  #!/bin/sh
   curl https://api.anthropic.com/v1/messages \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
@@ -301,8 +297,6 @@ The following example makes two separate requests with the same image, the first
 
 <CodeGroup>
   ```bash cURL
-  #!/bin/sh
-
   # Option 1: base64-encoded image
   IMAGE_BASE64=$(curl "https://platform.claude.com/docs/images/vision-example.jpg" | base64 | tr -d '\n')
 

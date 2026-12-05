@@ -10,7 +10,7 @@ description: Query token usage and cost for your Claude Console or Claude Enterp
 
 If your company has a Claude Console organization, you can use the Admin API with that organization; see the [Admin API keys and tokens](https://platform.claude.com/docs/en/manage-claude/admin-api-keys?sdk_languages=cli) page. An individual Console account must first set up an organization on the [Organization settings](https://platform.claude.com/settings/organization) page (`platform.claude.com/settings/organization`) in the Claude Console.
 
-The Usage and Cost Analytics API reports historical token usage and cost for your organization, broken down by the dimensions you choose, such as model, workspace, API key, or the user or service account behind each request. For Claude Console organizations, this data is similar to what the [Usage](https://platform.claude.com/usage) and [Cost](https://platform.claude.com/cost) pages of the Claude Console show.
+The Usage and Cost Analytics API reports historical token usage and cost for your organization, broken down by the dimensions you choose, such as model, workspace, API key, or the user or service account behind each request. For Claude Console organizations, this data is similar to what the [Usage](https://platform.claude.com/spending/api-usage) and [Cost](https://platform.claude.com/spending/cost) pages of the Claude Console show.
 
 The API has two endpoints:
 
@@ -29,6 +29,8 @@ Use this API to:
 The credential you send depends on your organization type. Claude Console organizations use a [Console Admin API key](https://platform.claude.com/docs/en/manage-claude/admin-api-keys?sdk_languages=cli#create-a-key-for-a-claude-console-organization) or another [Admin API credential](https://platform.claude.com/docs/en/manage-claude/admin-api?sdk_languages=cli#authentication), such as an OAuth token with the `org:admin` scope. To get such a token, see the Admin API page’s [OAuth bearer token](https://platform.claude.com/docs/en/manage-claude/admin-api?sdk_languages=cli#oauth-bearer-token) section.
 
 Claude Enterprise organizations use a key with the `read:analytics` scope. The primary owner turns on the Analytics API in claude.ai, then creates the key there. See the Analytics APIs page’s [Get access to the Claude Enterprise Analytics API](https://platform.claude.com/docs/en/manage-claude/analytics-api?sdk_languages=cli#get-access-to-the-claude-enterprise-analytics-api) section.
+
+To report across a parent organization’s child organizations, use a `read:analytics` key created at the parent organization level. See the [Report across a parent organization](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api?sdk_languages=cli#report-across-a-parent-organization) section.
 
 On Claude Models on Google Cloud (Anthropic managed) and Claude Platform on AWS, requests use the platform’s own credentials instead. See [On a cloud platform](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api?sdk_languages=cli#on-a-cloud-platform).
 
@@ -121,7 +123,7 @@ If you call these endpoints with an Admin API key, give the service that collect
 * **Ranked by default:** The `order_by` metric ranks rows across the whole range, largest first by default. `order=asc` reverses the order. To build a time series, set `time_bucket_width` and `order_by=time`. Rows then come back one time bucket after another, newest bucket first by default. `order=asc` puts the oldest first. Within each bucket, the largest rows come first. A recent bucket might also have no rows because its data hasn’t arrived (see [Data freshness](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api?sdk_languages=cli#data-freshness)).
 * **Filters work alongside grouping:** Most dimensions you can group by have a matching list filter in bracket notation, such as `models[]=claude-opus-5-5`. Repeat the parameter to pass several values, up to 100. Multiple values for the same filter are combined with OR, and different filters are combined with AND. Filters and `group_by[]` are independent; you can filter by any dimension with or without grouping by it, or the reverse.
 
-Dimensions such as `model` and `actor` apply to every organization. Some, such as `api_key_id`, apply only to Claude Console organizations, and others, such as `slack_channel_id`, apply only to Claude Enterprise organizations. A dimension that doesn’t apply to your organization is `null` on every row and its filter matches nothing; the exception is `rbac_group_id`, which returns an error instead when teams aren’t available to your organization. The [usage](https://platform.claude.com/docs/en/api/beta/organization/analytics/usage/list?sdk_languages=cli) and [cost](https://platform.claude.com/docs/en/api/beta/organization/analytics/cost/list?sdk_languages=cli) API reference lists every dimension, filter, and value.
+Dimensions such as `model` and `actor` apply to every organization. Some, such as `api_key_id`, apply only to Claude Console organizations, and others, such as `slack_channel_id`, apply only to Claude Enterprise organizations. A dimension that doesn’t apply to your organization is `null` on every row and its filter matches nothing; the exception is `rbac_group_id`, which returns an error instead when teams aren’t available to your organization. `organization_id` and its `organization_ids[]` filter also return an error instead, for any caller except a parent organization’s key; see [Report across a parent organization](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api?sdk_languages=cli#report-across-a-parent-organization). The [usage](https://platform.claude.com/docs/en/api/beta/organization/analytics/usage/list?sdk_languages=cli) and [cost](https://platform.claude.com/docs/en/api/beta/organization/analytics/cost/list?sdk_languages=cli) API reference lists every dimension, filter, and value.
 
 ### Actors
 
@@ -234,6 +236,29 @@ On Claude Platform on AWS, these dimensions are `null` on every row:
 * The Claude Managed Agents dimensions: `agent_id`, `environment_id`, `deployment_id`, and `session_id`
 
 **Claude Models on Google Cloud (Anthropic managed):** Both endpoints are available. Call them through the [organization-level base URL](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed?sdk_languages=cli#making-requests) with Google Cloud credentials instead of an Admin API key. The `/usage` endpoint needs the `usageAnalytics.list` [IAM permission](https://platform.claude.com/docs/en/api/claude-models-on-google-cloud-anthropic-managed-iam-permissions?sdk_languages=cli#usage-reports), and the `/cost` endpoint needs `costAnalytics.list`.
+
+## Report across a parent organization
+
+Both endpoints can report across a parent organization’s child organizations (the organizations linked under it). Use a `read:analytics` [key created at the parent organization level](https://platform.claude.com/docs/en/manage-claude/admin-api-keys?sdk_languages=cli#create-a-key-for-a-parent-organization).
+
+By default, each row sums usage or cost across the child organizations. Two parameters, which only a parent organization’s key can use, change that:
+
+* **Split by organization:** `group_by[]=organization_id` gives each child organization its own rows.
+* **Choose organizations:** `organization_ids[]` limits the report to the child organizations whose IDs you list. An ID that isn’t one of the parent’s child organizations matches nothing.
+
+This request gets October’s cost for each child organization:
+
+<CodeGroup>
+  ```bash CLI
+  ant beta:organization:analytics:cost list \
+    --starting-at 2026-10-01T00:00:00Z \
+    --ending-at 2026-11-01T00:00:00Z \
+    --group-by organization_id \
+    --limit 100
+  ```
+</CodeGroup>
+
+A report covers the child organizations at the time of the request. It includes their usage from before they joined and leaves out all usage of organizations that have left. It also leaves out child organizations with [HIPAA readiness](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention?sdk_languages=cli#hipaa-readiness) enabled, and nothing in the response says so.
 
 ## Migrate from the Usage and Cost API
 

@@ -137,7 +137,7 @@ When `status` reaches `completed`, the `memory_store` entry in `outputs` referen
 
 <CodeGroup>
   ```bash CLI
-  # $output_store_id is the memory_store_id of the completed dream's memory_store output
+  # Retrieve the completed dream, then set output_store_id to the memory_store_id in its outputs
   ant beta:sessions create <<YAML
   agent: $agent_id
   environment_id: $environment_id

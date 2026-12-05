@@ -55,7 +55,7 @@ These require signing in with a claude.ai account and are not reachable with an 
 * [Claude Approvals](./approvals.md): Team and Enterprise plans
 * [Remote Control](./remote-control.md)
 * [Chrome extension](./chrome.md)
-* [Computer use](./computer-use.md): Pro, Max, and Ultra plans
+* [Computer use](./computer-use.md)
 * [Artifacts](./artifacts.md): Pro, Max, Ultra, Team, and Enterprise plans
 * [Voice dictation](./voice-dictation.md)
 * The [`/access` command](https://code.claude.com/docs/en/commands#all-commands)
@@ -347,7 +347,7 @@ In Enterprise organizations with the [HIPAA configuration](./hipaa-setup.md) app
 | [Remote Control](./remote-control.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | [Channels](./channels.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | [Skills from MCP servers](./mcp.md#requirements-for-skills-from-mcp-servers) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
-| Computer use ([CLI](./computer-use.md)) | ✓ | ✓ | ✓ | ✗ | ✗ |
+| Computer use ([CLI](./computer-use.md)) | ✓ | ✓ | ✓ | Owner-enabled | Owner-enabled |
 | Dispatch ([Desktop](./desktop.md#sessions-from-dispatch)) | Not available to new users | Not available to new users | Not available to new users | Not available to new users | Not available to new users |
 | [Code Review](./code-review.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [PR Steward](./pr-steward.md) | ✗ | ✗ | ✗ | ✓ | ✓ |

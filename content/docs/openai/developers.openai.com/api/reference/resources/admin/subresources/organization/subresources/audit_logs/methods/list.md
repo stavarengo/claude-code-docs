@@ -922,7 +922,7 @@ List user actions and configuration changes within this organization.
 
         The OpenAI geography derived from the storage region.
 
-      - `provider: optional AwsExternalStorageProvider or AzureExternalStorageProvider or GcpExternalStorageProvider or OciExternalStorageProvider`
+      - `provider: optional AwsExternalStorageProvider or AzureExternalStorageProvider or GcpExternalStorageProvider or 2 more`
 
         The external storage provider configuration.
 
@@ -989,6 +989,14 @@ List user actions and configuration changes within this organization.
           - `type: "oci" (default: "oci")`
 
             - `"oci"`
+
+        - `CustomEndpoint object { type }`
+
+          Registration of a custom endpoint. The audit event records only the provider type.
+
+          - `type: "custom_endpoint"`
+
+            - `"custom_endpoint"`
 
   - `"external_storage.removed": optional object { id }`
 

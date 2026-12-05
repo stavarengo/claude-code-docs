@@ -19,6 +19,7 @@ Your organization needs Daybreak Red access and approval to use GPT-6 Cyber. You
 - Maximum input tokens: 922,000
 - 128,000 max output tokens
 - Reasoning token support
+- [PSP required for ZDR](/api/docs/guides/private-safety-processing#models-that-require-psp)
 
 ## Pricing
 

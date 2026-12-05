@@ -26113,6 +26113,16 @@ Content type: `application/json`
 
   - `"ultrafast"`
 
+- `storage_routing: optional object { routing_key }  or null`
+
+  Routing for customer-hosted PSP storage.
+
+  - `routing_key: optional string or null`
+
+    Customer-provided routing key for PSP storage.
+
+    `minLength: 1`, `maxLength: 128`
+
 - `store: optional boolean or null (default: true)`
 
   Whether to store the generated model response for later retrieval via
@@ -161942,11 +161952,11 @@ curl https://api.openai.com/v1/responses/resp_123 \
 
 ### Responses Client Event
 
-- `ResponsesClientEvent = ResponseCreate { type, access_programs, background, 34 more }  or ResponseSteerEvent`
+- `ResponsesClientEvent = ResponseCreate { type, access_programs, background, 35 more }  or ResponseSteerEvent`
 
   Client events accepted by the Responses WebSocket server.
 
-  - `ResponseCreate object { type, access_programs, background, 34 more }`
+  - `ResponseCreate object { type, access_programs, background, 35 more }`
 
     Client event for creating a response over a persistent WebSocket connection.
     This payload uses the same top-level fields as `POST /v1/responses`, plus
@@ -167416,6 +167426,16 @@ curl https://api.openai.com/v1/responses/resp_123 \
       - `"fast"`
 
       - `"ultrafast"`
+
+    - `storage_routing: optional object { routing_key }  or null`
+
+      Routing for customer-hosted PSP storage.
+
+      - `routing_key: optional string or null`
+
+        Customer-provided routing key for PSP storage.
+
+        `minLength: 1`, `maxLength: 128`
 
     - `store: optional boolean or null (default: true)`
 

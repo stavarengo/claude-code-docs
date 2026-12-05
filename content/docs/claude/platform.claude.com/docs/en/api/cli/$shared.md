@@ -93,7 +93,7 @@ url: https://platform.claude.com/docs/en/api/cli/$shared
 
 ### Error Details
 
-- `error_details: AvailableToolsLimitExceededErrorDetails or ClaudeCodeKeyCreatorNotMemberErrorDetails or ClaudeCodeVersionTooOldErrorDetails or 135 more`
+- `error_details: AvailableToolsLimitExceededErrorDetails or ClaudeCodeKeyCreatorNotMemberErrorDetails or ClaudeCodeVersionTooOldErrorDetails or 137 more`
 
   - `available_tools_limit_exceeded_error_details: object`
 
@@ -194,6 +194,12 @@ url: https://platform.claude.com/docs/en/api/cli/$shared
     - `error_code: "organization_on_hold"`
 
     - `appeal_url: optional string`
+
+  - `organization_url_fetch_disabled_error_details: object`
+
+    Anthropic has turned off URL image and document sources, the `web_fetch` tool and `mcp_servers` for the organization, so the request cannot use them.
+
+    - `error_code: "organization_url_fetch_disabled"`
 
   - `request_body_encoding_invalid_error_details: object`
 
@@ -333,7 +339,7 @@ url: https://platform.claude.com/docs/en/api/cli/$shared
 
   - `storage_not_ready_error_details: object`
 
-    This workspace isn't ready yet: it's still being connected to its storage. Try again in a few minutes.
+    This workspace isn't ready yet: it's still being connected to its storage. Try again in a minute.
 
     - `error_code: "storage_not_ready"`
 
@@ -909,6 +915,16 @@ url: https://platform.claude.com/docs/en/api/cli/$shared
 
     - `error_code: "human_review_on_with_external_storage"`
 
+  - `beta_storage_capacity_reached_error_details: object`
+
+    Anthropic has no room for this External Storage at the moment. Contact your Anthropic account team.
+
+    - `error_code: "storage_capacity_reached"`
+
+    - `field: string`
+
+      The request field at fault.
+
   - `beta_storage_not_attachable_error_details: object`
 
     This External Storage can't be attached to the setting named in `field`. The error's `message` says why.
@@ -1425,6 +1441,12 @@ url: https://platform.claude.com/docs/en/api/cli/$shared
 
   - `error_code: "organization_type_not_supported"`
 
+### Organization URL Fetch Disabled Error Details
+
+- `organization_url_fetch_disabled_error_details: object`
+
+  - `error_code: "organization_url_fetch_disabled"`
+
 ### Overloaded Error Object
 
 - `overloaded_error_object: object`
@@ -1584,6 +1606,18 @@ HTTP status 400
   - `details: object`
 
     - `error_code: "organization_type_not_supported"`
+
+### organization_url_fetch_disabled
+
+HTTP status 400
+
+- `"organization_url_fetch_disabled"`
+
+  Anthropic has turned off URL image and document sources, the `web_fetch` tool and `mcp_servers` for the organization, so the request cannot use them.
+
+  - `details: object`
+
+    - `error_code: "organization_url_fetch_disabled"`
 
 ### parent_organization_required
 
@@ -1747,7 +1781,7 @@ HTTP status 503
 
 - `"storage_not_ready"`
 
-  This workspace isn't ready yet: it's still being connected to its storage. Try again in a few minutes.
+  This workspace isn't ready yet: it's still being connected to its storage. Try again in a minute.
 
   - `details: object`
 

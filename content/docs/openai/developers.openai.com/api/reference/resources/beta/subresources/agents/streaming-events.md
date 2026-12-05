@@ -941,6 +941,48 @@ Schema name: `SessionEventAgentSessionCreated`
 
           - `"automations"`
 
+      - `Memory object { instructions, store_id, type, memory_store_id }`
+
+        Enables notes in a project-owned memory store.
+
+        - `instructions: string or null`
+
+          Additional instructions for this memory store.
+
+          `minLength: 0`
+
+        - `store_id: string or null`
+
+          Share an existing store in this project, or omit to create a store for the session.
+
+          `minLength: 0`
+
+        - `type: "memory" (default: "memory")`
+
+          The type of the object. Always `memory`.
+
+          - `"memory"`
+
+        - `memory_store_id: optional string or null`
+
+          Deprecated response alias for `store_id`.
+
+          `minLength: 0`
+
+      - `History object { store_id, type }`
+
+        Search, list, and read indexed session history.
+
+        - `store_id: string or null`
+
+          `minLength: 0`
+
+        - `type: "history" (default: "history")`
+
+          The type of the object. Always `history`.
+
+          - `"history"`
+
     - `compaction: optional object { async }`
 
       The effective context compaction settings.
@@ -4954,6 +4996,48 @@ Schema name: `SessionEventAgentSessionIdle`
 
           - `"automations"`
 
+      - `Memory object { instructions, store_id, type, memory_store_id }`
+
+        Enables notes in a project-owned memory store.
+
+        - `instructions: string or null`
+
+          Additional instructions for this memory store.
+
+          `minLength: 0`
+
+        - `store_id: string or null`
+
+          Share an existing store in this project, or omit to create a store for the session.
+
+          `minLength: 0`
+
+        - `type: "memory" (default: "memory")`
+
+          The type of the object. Always `memory`.
+
+          - `"memory"`
+
+        - `memory_store_id: optional string or null`
+
+          Deprecated response alias for `store_id`.
+
+          `minLength: 0`
+
+      - `History object { store_id, type }`
+
+        Search, list, and read indexed session history.
+
+        - `store_id: string or null`
+
+          `minLength: 0`
+
+        - `type: "history" (default: "history")`
+
+          The type of the object. Always `history`.
+
+          - `"history"`
+
     - `compaction: optional object { async }`
 
       The effective context compaction settings.
@@ -6151,6 +6235,48 @@ Schema name: `SessionEventAgentSessionBudgetReached`
           The type of the object. Always `automations`.
 
           - `"automations"`
+
+      - `Memory object { instructions, store_id, type, memory_store_id }`
+
+        Enables notes in a project-owned memory store.
+
+        - `instructions: string or null`
+
+          Additional instructions for this memory store.
+
+          `minLength: 0`
+
+        - `store_id: string or null`
+
+          Share an existing store in this project, or omit to create a store for the session.
+
+          `minLength: 0`
+
+        - `type: "memory" (default: "memory")`
+
+          The type of the object. Always `memory`.
+
+          - `"memory"`
+
+        - `memory_store_id: optional string or null`
+
+          Deprecated response alias for `store_id`.
+
+          `minLength: 0`
+
+      - `History object { store_id, type }`
+
+        Search, list, and read indexed session history.
+
+        - `store_id: string or null`
+
+          `minLength: 0`
+
+        - `type: "history" (default: "history")`
+
+          The type of the object. Always `history`.
+
+          - `"history"`
 
     - `compaction: optional object { async }`
 
@@ -7350,6 +7476,48 @@ Schema name: `SessionEventAgentSessionInProgress`
 
           - `"automations"`
 
+      - `Memory object { instructions, store_id, type, memory_store_id }`
+
+        Enables notes in a project-owned memory store.
+
+        - `instructions: string or null`
+
+          Additional instructions for this memory store.
+
+          `minLength: 0`
+
+        - `store_id: string or null`
+
+          Share an existing store in this project, or omit to create a store for the session.
+
+          `minLength: 0`
+
+        - `type: "memory" (default: "memory")`
+
+          The type of the object. Always `memory`.
+
+          - `"memory"`
+
+        - `memory_store_id: optional string or null`
+
+          Deprecated response alias for `store_id`.
+
+          `minLength: 0`
+
+      - `History object { store_id, type }`
+
+        Search, list, and read indexed session history.
+
+        - `store_id: string or null`
+
+          `minLength: 0`
+
+        - `type: "history" (default: "history")`
+
+          The type of the object. Always `history`.
+
+          - `"history"`
+
     - `compaction: optional object { async }`
 
       The effective context compaction settings.
@@ -8548,6 +8716,48 @@ Schema name: `SessionEventAgentSessionRequiresAction`
 
           - `"automations"`
 
+      - `Memory object { instructions, store_id, type, memory_store_id }`
+
+        Enables notes in a project-owned memory store.
+
+        - `instructions: string or null`
+
+          Additional instructions for this memory store.
+
+          `minLength: 0`
+
+        - `store_id: string or null`
+
+          Share an existing store in this project, or omit to create a store for the session.
+
+          `minLength: 0`
+
+        - `type: "memory" (default: "memory")`
+
+          The type of the object. Always `memory`.
+
+          - `"memory"`
+
+        - `memory_store_id: optional string or null`
+
+          Deprecated response alias for `store_id`.
+
+          `minLength: 0`
+
+      - `History object { store_id, type }`
+
+        Search, list, and read indexed session history.
+
+        - `store_id: string or null`
+
+          `minLength: 0`
+
+        - `type: "history" (default: "history")`
+
+          The type of the object. Always `history`.
+
+          - `"history"`
+
     - `compaction: optional object { async }`
 
       The effective context compaction settings.
@@ -9745,6 +9955,48 @@ Schema name: `SessionEventAgentSessionFailed`
           The type of the object. Always `automations`.
 
           - `"automations"`
+
+      - `Memory object { instructions, store_id, type, memory_store_id }`
+
+        Enables notes in a project-owned memory store.
+
+        - `instructions: string or null`
+
+          Additional instructions for this memory store.
+
+          `minLength: 0`
+
+        - `store_id: string or null`
+
+          Share an existing store in this project, or omit to create a store for the session.
+
+          `minLength: 0`
+
+        - `type: "memory" (default: "memory")`
+
+          The type of the object. Always `memory`.
+
+          - `"memory"`
+
+        - `memory_store_id: optional string or null`
+
+          Deprecated response alias for `store_id`.
+
+          `minLength: 0`
+
+      - `History object { store_id, type }`
+
+        Search, list, and read indexed session history.
+
+        - `store_id: string or null`
+
+          `minLength: 0`
+
+        - `type: "history" (default: "history")`
+
+          The type of the object. Always `history`.
+
+          - `"history"`
 
     - `compaction: optional object { async }`
 

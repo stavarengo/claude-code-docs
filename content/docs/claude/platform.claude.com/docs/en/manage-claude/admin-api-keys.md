@@ -47,7 +47,7 @@ Before you start:
 
 <Steps>
   <Step title="Open Admin keys settings">
-    Sign in to the Claude Console and go to the [Admin keys](https://platform.claude.com/settings/admin-keys) page (`platform.claude.com/settings/admin-keys`).
+    Sign in to the Claude Console and go to the [Admin keys](https://platform.claude.com/keys/admin-keys) page (`platform.claude.com/keys/admin-keys`).
   </Step>
 
   <Step title="Create the key">
@@ -100,7 +100,7 @@ You need the latest version of the `ant` CLI. To check yours, compare the output
     For Linux environments, download the release binary directly.
 
     ```bash
-    VERSION=2.15.0
+    VERSION=2.16.0
     OS=$(uname -s | tr '[:upper:]' '[:lower:]')
     case $(uname -m) in
       x86_64) ARCH=amd64 ;;
@@ -232,6 +232,12 @@ When you select a Compliance API scope in claude.ai, the key form can show **Key
   </Step>
 </Steps>
 
+## Create a key for a parent organization
+
+A `read:analytics` key at the parent organization level is only available with Centralized Management, which is in beta. The parent organization also needs at least one organization on the Claude Enterprise plan.
+
+A parent organization owner or admin creates the key under **Identity and access** on the [API keys](https://admin.claude.com/api-keys) page of admin.claude.com. Click **Create key**, name the key, and select the `read:analytics` scope to [report usage and cost across the parent organization](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api?sdk_languages=cli#report-across-a-parent-organization).
+
 ## Use the key or access token
 
 Send a key or a token in the `Authorization` header as `Bearer <credential>`. A key also works in the `x-api-key` header. Each API’s page has complete request examples.
@@ -248,5 +254,5 @@ An Enterprise Admin API key doesn’t expire. To replace a key of either kind, f
 
 3. **Delete the old key.** Where you delete it depends on its kind:
 
-   * **Console Admin API key:** Delete it on the [Admin keys](https://platform.claude.com/settings/admin-keys) page in the Claude Console.
+   * **Console Admin API key:** Delete it on the [Admin keys](https://platform.claude.com/keys/admin-keys) page in the Claude Console.
    * **Enterprise Admin API key:** Delete it in your organization’s [API settings](https://claude.ai/admin-settings/api-access) in claude.ai, at **Organization settings** > **API**.

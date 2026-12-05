@@ -12,6 +12,8 @@ We recommend WebRTC for GPT-Live audio connections in browser, mobile, and serve
 
 Your browser creates a Session Description Protocol (SDP) offer. Your application server exchanges it for an answer with `POST /v1/live/sessions`, using the project API key. Keep the key and session configuration on your trusted server.
 
+**[Start the GPT-Live training](https://developers.openai.com/api/training/gpt-live)** to build a voice app, customize how it speaks, and connect it to backend tools.
+
 ### Before you start
 
 You need:

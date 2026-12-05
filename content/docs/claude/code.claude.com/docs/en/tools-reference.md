@@ -116,7 +116,7 @@ Which tools a non-fork subagent can use depends on the `tools` and `disallowedTo
 
 * **Neither field set**: the subagent inherits every [tool available to subagents](./sub-agents.md#available-tools).
 * **`tools` only**: the subagent gets the listed tools. With [`memory`](https://code.claude.com/docs/en/sub-agents#enable-persistent-memory) enabled, it also gets Read, Write, and Edit.
-* **`disallowedTools` only**: the subagent gets every parent tool except the listed ones.
+* **`disallowedTools` only**: the subagent can't use the listed tools.
 * **Both set**: `disallowedTools` takes precedence. A tool listed in both is removed.
 
 In every case, the resolved set is limited to the [tools available to subagents](./sub-agents.md#available-tools): a tool that isn't available to subagents is never granted, even when listed in `tools`. Where the conditions in the `SubagentHandback` tools-table entry hold, Claude Code also gives the subagent that tool, even if you leave it out of `tools` or list it in `disallowedTools`.
@@ -195,7 +195,7 @@ For long-running processes such as dev servers or watch builds, Claude can set `
 
 A command that a [foreground subagent](./sub-agents.md#run-subagents-in-foreground-or-background) started stops when that subagent's run ends, whether it finished, failed, or was interrupted. A command that the main conversation or a background subagent started keeps running after a final response, until it exits, is stopped, or reaches its [time limit](#time-limit-for-background-commands).
 
-While a command that the main conversation started is still running, a run in non-interactive mode with the `-p` flag [stays open after its result](./headless.md#background-tasks-at-exit) until that command exits or reaches its time limit. A command that a background subagent started is stopped when the run exits.
+When you run Claude Code in non-interactive mode with the `-p` flag, it [can wait after the result](./headless.md#background-tasks-at-exit) for a command that the main conversation started. When that `-p` run exits, Claude Code stops the commands that a background subagent started.
 
 #### Time limit for background commands
 
@@ -703,7 +703,7 @@ To apply a `WebFetch` rule to your organization, put it in [managed settings](./
 
 ### Fix unexpected WebFetch prompts and denials
 
-If a fetch is blocked or denied, or you see a permission prompt you didn't expect or none at all, find what you see in the first column.
+The following table has fixes for a fetch that's blocked or denied, and for a permission prompt you didn't expect or didn't get.
 
 | Symptom | Fix |
 | :- | :- |
@@ -717,7 +717,7 @@ If a fetch is blocked or denied, or you see a permission prompt you didn't expec
 
 ### Fix a failed WebFetch request
 
-If Claude says it couldn't fetch a page, find what happened in the first column.
+These fixes cover cases where Claude says it couldn't fetch a page.
 
 | Symptom | Fix |
 | :- | :- |

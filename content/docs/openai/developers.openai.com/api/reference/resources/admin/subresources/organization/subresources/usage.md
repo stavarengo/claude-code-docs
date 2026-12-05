@@ -78,9 +78,9 @@ Get audio speeches usage details for the organization.
 
     - `"bucket"`
 
-  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
       The aggregated completions usage details of the specific time bucket.
 
@@ -115,6 +115,14 @@ Get audio speeches usage details for the organization.
       - `batch: optional boolean or null`
 
         When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+      - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+        - `"2h"`
+
+        - `"8h"`
+
+        - `"unlabeled"`
 
       - `input_audio_tokens: optional integer`
 
@@ -658,9 +666,9 @@ Get audio transcriptions usage details for the organization.
 
     - `"bucket"`
 
-  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
       The aggregated completions usage details of the specific time bucket.
 
@@ -695,6 +703,14 @@ Get audio transcriptions usage details for the organization.
       - `batch: optional boolean or null`
 
         When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+      - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+        - `"2h"`
+
+        - `"8h"`
+
+        - `"unlabeled"`
 
       - `input_audio_tokens: optional integer`
 
@@ -1220,9 +1236,9 @@ Get code interpreter sessions usage details for the organization.
 
     - `"bucket"`
 
-  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
       The aggregated completions usage details of the specific time bucket.
 
@@ -1257,6 +1273,14 @@ Get code interpreter sessions usage details for the organization.
       - `batch: optional boolean or null`
 
         When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+      - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+        - `"2h"`
+
+        - `"8h"`
+
+        - `"unlabeled"`
 
       - `input_audio_tokens: optional integer`
 
@@ -1754,9 +1778,9 @@ Get completions usage details for the organization.
 
   End time (Unix seconds) of the query time range, exclusive.
 
-- `group_by: optional array of "project_id" or "user_id" or "api_key_id" or 4 more`
+- `group_by: optional array of "project_id" or "user_id" or "api_key_id" or 5 more`
 
-  Group the usage data by the specified fields. Support fields include `project_id`, `user_id`, `api_key_id`, `model`, `batch`, `service_tier`, `api_source` or any combination of them. When grouped by `api_source`, results use `agents_api` for attributed Agents API activity and `unlabeled` for all other activity. Without source grouping, `api_source` is null.
+  Group the usage data by the specified fields. Supported fields include `project_id`, `user_id`, `api_key_id`, `model`, `batch`, `service_tier`, `api_source`, `completion_window` or any combination of them. When grouped by `api_source`, results use `agents_api` for attributed Agents API activity and `unlabeled` for all other activity. Without source grouping, `api_source` is null. When grouped by `completion_window`, results use `2h`, `8h`, or `unlabeled` when no known or applicable window is available. Without window grouping, `completion_window` is null. Unlabeled does not imply Standard traffic. The field may be omitted when completion-window reporting is unavailable. Completion window is separate from `service_tier`; Batch's 24h window and legacy Flex scheduling are not included. Keep the same grouping and filters when following `next_page`.
 
   - `"project_id"`
 
@@ -1771,6 +1795,8 @@ Get completions usage details for the organization.
   - `"service_tier"`
 
   - `"api_source"`
+
+  - `"completion_window"`
 
 - `limit: optional integer`
 
@@ -1806,9 +1832,9 @@ Get completions usage details for the organization.
 
     - `"bucket"`
 
-  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
       The aggregated completions usage details of the specific time bucket.
 
@@ -1843,6 +1869,14 @@ Get completions usage details for the organization.
       - `batch: optional boolean or null`
 
         When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+      - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+        - `"2h"`
+
+        - `"8h"`
+
+        - `"unlabeled"`
 
       - `input_audio_tokens: optional integer`
 
@@ -2353,9 +2387,9 @@ Get costs details for the organization.
 
   End time (Unix seconds) of the query time range, exclusive.
 
-- `group_by: optional array of "project_id" or "user_id" or "line_item" or 2 more`
+- `group_by: optional array of "project_id" or "user_id" or "line_item" or 3 more`
 
-  Group the costs by the specified fields. Supported fields include `project_id`, `user_id`, `line_item`, `api_key_id`, and `api_source`. Support for combining `user_id` with `project_id` grouping or the `project_ids` filter depends on the organization and requested time range. Unsupported combinations return HTTP 400. When grouped by `api_source`, results use `agents_api` for attributed Agents API activity and `unlabeled` for all other activity. Without source grouping, `api_source` is null.
+  Group the costs by the specified fields. Supported fields include `project_id`, `user_id`, `line_item`, `api_key_id`, `api_source`, and `completion_window`. Support for combining `user_id` with `project_id` grouping or the `project_ids` filter depends on the organization and requested time range. Unsupported combinations return HTTP 400. When grouped by `api_source`, results use `agents_api` for attributed Agents API activity and `unlabeled` for all other activity. Without source grouping, `api_source` is null. When grouped by `completion_window`, results use `2h`, `8h`, or `unlabeled` when no known or applicable window is available. Without window grouping, `completion_window` is null. Unlabeled does not imply Standard traffic. The field may be omitted when completion-window reporting is unavailable. Batch's 24h window and legacy Flex scheduling are not included. Existing line item names and exact-name filters are unchanged. Keep the same grouping and filters when following `next_page`.
 
   - `"project_id"`
 
@@ -2366,6 +2400,8 @@ Get costs details for the organization.
   - `"api_key_id"`
 
   - `"api_source"`
+
+  - `"completion_window"`
 
 - `limit: optional integer (default: 7)`
 
@@ -2393,7 +2429,7 @@ Get costs details for the organization.
 
     - `"bucket"`
 
-  - `results: array of object { amount, line_item, object, 8 more }`
+  - `results: array of object { amount, line_item, object, 9 more }`
 
     - `amount: object { currency, value }`
 
@@ -2414,6 +2450,16 @@ Get costs details for the organization.
     - `api_source: optional string or null`
 
       API source (agents_api or unlabeled) when grouped by api_source; otherwise null. Unlabeled includes records without published source attribution.
+
+    - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+      The background completion window for this result. When group_by includes completion_window, the value is 2h, 8h, or unlabeled if the window is unknown or does not apply. Otherwise, the value is null.
+
+      - `"2h"`
+
+      - `"8h"`
+
+      - `"unlabeled"`
 
     - `model: optional string or null`
 
@@ -2462,49 +2508,45 @@ Get costs details for the organization.
 ### Example
 
 ```http
-curl "https://api.openai.com/v1/organization/costs?start_time=0" \
+curl "https://api.openai.com/v1/organization/costs?start_time=1796256000" \
     -H "Authorization: Bearer $OPENAI_ADMIN_KEY"
 ```
 
-#### 200 — Example
+#### 200 — default
 
 ```json
 {
+  "object": "page",
   "data": [
     {
-      "end_time": 0,
       "object": "bucket",
+      "start_time": 1796256000,
+      "end_time": 1796342400,
       "results": [
         {
-          "amount": {
-            "currency": "currency",
-            "value": 0
-          },
-          "line_item": "line_item",
           "object": "organization.costs.result",
-          "project_id": "project_id",
-          "api_key_id": "api_key_id",
-          "api_source": "api_source",
-          "model": "model",
-          "quantity": 0,
-          "quantity_unit": "tokens",
-          "token_type": "token_type",
-          "user_id": "user_id"
+          "amount": {
+            "value": 0.06,
+            "currency": "usd"
+          },
+          "line_item": null,
+          "model": null,
+          "token_type": null,
+          "completion_window": null,
+          "project_id": null
         }
-      ],
-      "start_time": 0
+      ]
     }
   ],
-  "has_more": true,
-  "next_page": "next_page",
-  "object": "page"
+  "has_more": false,
+  "next_page": null
 }
 ```
 
-### Costs by line item
+### Costs by line item and completion window
 
 ```http
-curl "https://api.openai.com/v1/organization/costs?start_time=1730419200&limit=1&group_by=line_item" \
+curl "https://api.openai.com/v1/organization/costs?start_time=1796256000&end_time=1796342400&group_by=line_item&group_by=completion_window" \
   -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
   -H "Content-Type: application/json"
 ```
@@ -2517,8 +2559,8 @@ curl "https://api.openai.com/v1/organization/costs?start_time=1730419200&limit=1
     "data": [
         {
             "object": "bucket",
-            "start_time": 1730419200,
-            "end_time": 1730505600,
+            "start_time": 1796256000,
+            "end_time": 1796342400,
             "results": [
                 {
                     "object": "organization.costs.result",
@@ -2529,6 +2571,7 @@ curl "https://api.openai.com/v1/organization/costs?start_time=1730419200&limit=1
                     "line_item": "gpt-6.2-astra, input_tokens",
                     "model": "gpt-6.2-astra",
                     "token_type": "input",
+                    "completion_window": "2h",
                     "project_id": null,
                     "api_key_id": null,
                     "quantity": 10000,
@@ -2545,7 +2588,7 @@ curl "https://api.openai.com/v1/organization/costs?start_time=1730419200&limit=1
 ### Total costs
 
 ```http
-curl "https://api.openai.com/v1/organization/costs?start_time=1730419200&limit=1" \
+curl "https://api.openai.com/v1/organization/costs?start_time=1796256000&end_time=1796342400" \
 -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
 -H "Content-Type: application/json"
 ```
@@ -2558,8 +2601,8 @@ curl "https://api.openai.com/v1/organization/costs?start_time=1730419200&limit=1
     "data": [
         {
             "object": "bucket",
-            "start_time": 1730419200,
-            "end_time": 1730505600,
+            "start_time": 1796256000,
+            "end_time": 1796342400,
             "results": [
                 {
                     "object": "organization.costs.result",
@@ -2570,6 +2613,7 @@ curl "https://api.openai.com/v1/organization/costs?start_time=1730419200&limit=1
                     "line_item": null,
                     "model": null,
                     "token_type": null,
+                    "completion_window": null,
                     "project_id": null,
                     "api_key_id": null,
                     "quantity": null,
@@ -2905,9 +2949,9 @@ Get embeddings usage details for the organization.
 
     - `"bucket"`
 
-  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
       The aggregated completions usage details of the specific time bucket.
 
@@ -2942,6 +2986,14 @@ Get embeddings usage details for the organization.
       - `batch: optional boolean or null`
 
         When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+      - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+        - `"2h"`
+
+        - `"8h"`
+
+        - `"unlabeled"`
 
       - `input_audio_tokens: optional integer`
 
@@ -3485,9 +3537,9 @@ Get file search calls usage details for the organization.
 
     - `"bucket"`
 
-  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
       The aggregated completions usage details of the specific time bucket.
 
@@ -3522,6 +3574,14 @@ Get file search calls usage details for the organization.
       - `batch: optional boolean or null`
 
         When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+      - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+        - `"2h"`
+
+        - `"8h"`
+
+        - `"unlabeled"`
 
       - `input_audio_tokens: optional integer`
 
@@ -4092,9 +4152,9 @@ Get images usage details for the organization.
 
     - `"bucket"`
 
-  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
       The aggregated completions usage details of the specific time bucket.
 
@@ -4129,6 +4189,14 @@ Get images usage details for the organization.
       - `batch: optional boolean or null`
 
         When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+      - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+        - `"2h"`
+
+        - `"8h"`
+
+        - `"unlabeled"`
 
       - `input_audio_tokens: optional integer`
 
@@ -4674,9 +4742,9 @@ Get moderations usage details for the organization.
 
     - `"bucket"`
 
-  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
       The aggregated completions usage details of the specific time bucket.
 
@@ -4711,6 +4779,14 @@ Get moderations usage details for the organization.
       - `batch: optional boolean or null`
 
         When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+      - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+        - `"2h"`
+
+        - `"8h"`
+
+        - `"unlabeled"`
 
       - `input_audio_tokens: optional integer`
 
@@ -5236,9 +5312,9 @@ Get vector stores usage details for the organization.
 
     - `"bucket"`
 
-  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
       The aggregated completions usage details of the specific time bucket.
 
@@ -5273,6 +5349,14 @@ Get vector stores usage details for the organization.
       - `batch: optional boolean or null`
 
         When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+      - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+        - `"2h"`
+
+        - `"8h"`
+
+        - `"unlabeled"`
 
       - `input_audio_tokens: optional integer`
 
@@ -5826,9 +5910,9 @@ Get web search calls usage details for the organization.
 
     - `"bucket"`
 
-  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+  - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+    - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
       The aggregated completions usage details of the specific time bucket.
 
@@ -5863,6 +5947,14 @@ Get web search calls usage details for the organization.
       - `batch: optional boolean or null`
 
         When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+      - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+        - `"2h"`
+
+        - `"8h"`
+
+        - `"unlabeled"`
 
       - `input_audio_tokens: optional integer`
 
@@ -6373,9 +6465,9 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
 
       - `"bucket"`
 
-    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
         The aggregated completions usage details of the specific time bucket.
 
@@ -6410,6 +6502,14 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
         - `batch: optional boolean or null`
 
           When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+        - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+          - `"2h"`
+
+          - `"8h"`
+
+          - `"unlabeled"`
 
         - `input_audio_tokens: optional integer`
 
@@ -6853,9 +6953,9 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
 
       - `"bucket"`
 
-    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
         The aggregated completions usage details of the specific time bucket.
 
@@ -6890,6 +6990,14 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
         - `batch: optional boolean or null`
 
           When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+        - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+          - `"2h"`
+
+          - `"8h"`
+
+          - `"unlabeled"`
 
         - `input_audio_tokens: optional integer`
 
@@ -7333,9 +7441,9 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
 
       - `"bucket"`
 
-    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
         The aggregated completions usage details of the specific time bucket.
 
@@ -7370,6 +7478,14 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
         - `batch: optional boolean or null`
 
           When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+        - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+          - `"2h"`
+
+          - `"8h"`
+
+          - `"unlabeled"`
 
         - `input_audio_tokens: optional integer`
 
@@ -7813,9 +7929,9 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
 
       - `"bucket"`
 
-    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
         The aggregated completions usage details of the specific time bucket.
 
@@ -7850,6 +7966,14 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
         - `batch: optional boolean or null`
 
           When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+        - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+          - `"2h"`
+
+          - `"8h"`
+
+          - `"unlabeled"`
 
         - `input_audio_tokens: optional integer`
 
@@ -8291,7 +8415,7 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
 
     - `"bucket"`
 
-  - `results: array of object { amount, line_item, object, 8 more }`
+  - `results: array of object { amount, line_item, object, 9 more }`
 
     - `amount: object { currency, value }`
 
@@ -8312,6 +8436,16 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
     - `api_source: optional string or null`
 
       API source (agents_api or unlabeled) when grouped by api_source; otherwise null. Unlabeled includes records without published source attribution.
+
+    - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+      The background completion window for this result. When group_by includes completion_window, the value is 2h, 8h, or unlabeled if the window is unknown or does not apply. Otherwise, the value is null.
+
+      - `"2h"`
+
+      - `"8h"`
+
+      - `"unlabeled"`
 
     - `model: optional string or null`
 
@@ -8489,9 +8623,9 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
 
       - `"bucket"`
 
-    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
         The aggregated completions usage details of the specific time bucket.
 
@@ -8526,6 +8660,14 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
         - `batch: optional boolean or null`
 
           When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+        - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+          - `"2h"`
+
+          - `"8h"`
+
+          - `"unlabeled"`
 
         - `input_audio_tokens: optional integer`
 
@@ -8969,9 +9111,9 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
 
       - `"bucket"`
 
-    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
         The aggregated completions usage details of the specific time bucket.
 
@@ -9006,6 +9148,14 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
         - `batch: optional boolean or null`
 
           When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+        - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+          - `"2h"`
+
+          - `"8h"`
+
+          - `"unlabeled"`
 
         - `input_audio_tokens: optional integer`
 
@@ -9449,9 +9599,9 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
 
       - `"bucket"`
 
-    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
         The aggregated completions usage details of the specific time bucket.
 
@@ -9486,6 +9636,14 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
         - `batch: optional boolean or null`
 
           When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+        - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+          - `"2h"`
+
+          - `"8h"`
+
+          - `"unlabeled"`
 
         - `input_audio_tokens: optional integer`
 
@@ -9929,9 +10087,9 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
 
       - `"bucket"`
 
-    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
         The aggregated completions usage details of the specific time bucket.
 
@@ -9966,6 +10124,14 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
         - `batch: optional boolean or null`
 
           When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+        - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+          - `"2h"`
+
+          - `"8h"`
+
+          - `"unlabeled"`
 
         - `input_audio_tokens: optional integer`
 
@@ -10409,9 +10575,9 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
 
       - `"bucket"`
 
-    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
         The aggregated completions usage details of the specific time bucket.
 
@@ -10446,6 +10612,14 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
         - `batch: optional boolean or null`
 
           When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+        - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+          - `"2h"`
+
+          - `"8h"`
+
+          - `"unlabeled"`
 
         - `input_audio_tokens: optional integer`
 
@@ -10889,9 +11063,9 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
 
       - `"bucket"`
 
-    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 22 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
+    - `results: array of OrganizationUsageCompletionsResult { input_tokens, num_model_requests, object, 23 more }  or OrganizationUsageEmbeddingsResult { input_tokens, num_model_requests, object, 4 more }  or OrganizationUsageModerationsResult { input_tokens, num_model_requests, object, 4 more }  or 8 more`
 
-      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 22 more }`
+      - `OrganizationUsageCompletionsResult object { input_tokens, num_model_requests, object, 23 more }`
 
         The aggregated completions usage details of the specific time bucket.
 
@@ -10926,6 +11100,14 @@ curl "https://api.openai.com/v1/organization/usage/web_search_calls?start_time=1
         - `batch: optional boolean or null`
 
           When `group_by=batch`, this field tells whether the grouped usage result is batch or not.
+
+        - `completion_window: optional "2h" or "8h" or "unlabeled" or null`
+
+          - `"2h"`
+
+          - `"8h"`
+
+          - `"unlabeled"`
 
         - `input_audio_tokens: optional integer`
 

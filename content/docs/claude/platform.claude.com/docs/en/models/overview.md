@@ -127,8 +127,8 @@ Current Claude models excel in:
 Whether you’re a developer looking to integrate Claude into your applications or a user wanting to experience the power of AI firsthand, the following resources can help.
 
 <CardGroup cols={3}>
-  <Card title="Intro to Claude" icon="check" href="https://platform.claude.com/docs/en/intro?sdk_languages=curl">
-    Explore Claude’s capabilities and development flow.
+  <Card title="Start building with Claude" icon="check" href="https://platform.claude.com/docs/en/home?sdk_languages=curl">
+    Choose a model, pick how you build, and install an SDK.
   </Card>
 
   <Card title="Quickstart" icon="lightning" href="https://platform.claude.com/docs/en/get-started?sdk_languages=curl">

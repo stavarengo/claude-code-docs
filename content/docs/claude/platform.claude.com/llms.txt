@@ -20,18 +20,18 @@ The latest version of each Anthropic SDK and of the ant CLI is at https://platfo
 
 The full documentation is available in the following languages on https://platform.claude.com/docs:
 
-- English (en) - 993 pages - /docs - Content included below
-- German (Deutsch) (de) - 371 pages - /docs/de - Visit website for content
-- Spanish (Español) (es) - 371 pages - /docs/es - Visit website for content
-- French (Français) (fr) - 371 pages - /docs/fr - Visit website for content
-- Italian (Italiano) (it) - 371 pages - /docs/it - Visit website for content
-- Japanese (日本語) (ja) - 371 pages - /docs/ja - Visit website for content
-- Korean (한국어) (ko) - 371 pages - /docs/ko - Visit website for content
-- Portuguese (Português) (pt-BR) - 371 pages - /docs/pt-BR - Visit website for content
-- Russian (Русский) (ru) - 371 pages - /docs/ru - Visit website for content
-- Chinese Simplified (简体中文) (zh-CN) - 371 pages - /docs/zh-CN - Visit website for content
-- Chinese Traditional (繁體中文) (zh-TW) - 371 pages - /docs/zh-TW - Visit website for content
-- Indonesian (Bahasa Indonesia) (id) - 371 pages - /docs/id - Visit website for content
+- English (en) - 999 pages - /docs - Content included below
+- German (Deutsch) (de) - 375 pages - /docs/de - Visit website for content
+- Spanish (Español) (es) - 375 pages - /docs/es - Visit website for content
+- French (Français) (fr) - 375 pages - /docs/fr - Visit website for content
+- Italian (Italiano) (it) - 375 pages - /docs/it - Visit website for content
+- Japanese (日本語) (ja) - 375 pages - /docs/ja - Visit website for content
+- Korean (한국어) (ko) - 375 pages - /docs/ko - Visit website for content
+- Portuguese (Português) (pt-BR) - 375 pages - /docs/pt-BR - Visit website for content
+- Russian (Русский) (ru) - 375 pages - /docs/ru - Visit website for content
+- Chinese Simplified (简体中文) (zh-CN) - 375 pages - /docs/zh-CN - Visit website for content
+- Chinese Traditional (繁體中文) (zh-TW) - 375 pages - /docs/zh-TW - Visit website for content
+- Indonesian (Bahasa Indonesia) (id) - 375 pages - /docs/id - Visit website for content
 
 ---
 
@@ -39,7 +39,7 @@ The full documentation is available in the following languages on https://platfo
 
 ### Docs home
 
-- [Documentation](https://platform.claude.com/docs/en/home.md)
+- [Start building with Claude](https://platform.claude.com/docs/en/home.md)
 
 ### Messages
 
@@ -48,7 +48,6 @@ The full documentation is available in the following languages on https://platfo
 - [Features overview](https://platform.claude.com/docs/en/build-with-claude/overview.md)
 - [Quickstart](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/quickstart.md) - Get started with Agent Skills in the API
 - [Quickstart](https://platform.claude.com/docs/en/get-started.md) - Get started with Claude
-- [Intro to Claude](https://platform.claude.com/docs/en/intro.md)
 - [Overview](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/overview.md) - MCP tunnels
 - [Quickstart](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/quickstart.md) - MCP tunnels quickstart
 - [Overview](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview.md) - Tool use with Claude
@@ -243,6 +242,7 @@ The full documentation is available in the following languages on https://platfo
 - [FAQ](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/faq.md) - Enterprise Frontier Safeguards FAQ
 - [Amazon Bedrock](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/setup-amazon-bedrock.md) - Enterprise Frontier Safeguards on Amazon Bedrock
 - [Google Cloud's Agent Platform](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/setup-google-cloud-agent-platform.md) - Enterprise Frontier Safeguards on Google Cloud's Agent Platform
+- [File checks (beta)](https://platform.claude.com/docs/en/manage-claude/inference-hooks-file-checks.md)
 - [Errors](https://platform.claude.com/docs/en/manage-claude/compliance-errors.md) - Handle Compliance API errors
 - [How it works](https://platform.claude.com/docs/en/manage-claude/cmek-how-it-works.md) - How CMEK works
 - [How user profiles work](https://platform.claude.com/docs/en/manage-claude/user-profiles/how-user-profiles-work.md)
@@ -397,18 +397,22 @@ The full documentation is available in the following languages on https://platfo
 - [Quickstart](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart.md) - CLI quickstart
 - [Overview](https://platform.claude.com/docs/en/cli-sdks-libraries/overview.md) - SDKs, CLI, and libraries
 - [Apple Foundation Models](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/apple-foundation-models.md)
+- [Authentication](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform/authentication.md) - Authenticate the Terraform provider
 - [C#](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/csharp.md) - C# SDK
 - [Authentication options](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication.md) - CLI authentication options
 - [Scripting and automation](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/scripting.md) - CLI scripting and automation
 - [Connect to a Managed Agents session](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/sessions-connect.md) - Connect to a Managed Agents session from your terminal
 - [Go](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/go.md) - Go SDK
+- [How the provider behaves](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform/behavior.md) - How the Terraform provider behaves
 - [Java](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/java.md) - Java SDK
 - [Manage resources as code](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/apply.md) - Manage resources as code with ant apply
 - [OpenAI SDK compatibility](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk.md)
+- [Operations](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform/operations.md) - Operate the Terraform provider
 - [PHP](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/php.md) - PHP SDK
 - [Python](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python.md) - Python SDK
 - [Ruby](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/ruby.md) - Ruby SDK
 - [Middleware](https://platform.claude.com/docs/en/cli-sdks-libraries/middleware.md) - SDK middleware
+- [Get started](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform.md) - Terraform provider
 - [TypeScript](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/typescript.md) - TypeScript SDK
 - [Using the CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/using.md)
 
@@ -695,6 +699,7 @@ The full documentation is available in the following languages on https://platfo
 - [Get project details](https://platform.claude.com/docs/en/api/compliance/apps/projects/retrieve.md)
 - [Get project document content](https://platform.claude.com/docs/en/api/compliance/apps/projects/documents/retrieve.md)
 - [Get project document metadata](https://platform.claude.com/docs/en/api/compliance/apps/projects/documents/metadata.md)
+- [Get Project Usage (Beta)](https://platform.claude.com/docs/en/api/beta/organization/analytics/projects/list.md)
 - [Get Queue Statistics (Beta)](https://platform.claude.com/docs/en/api/beta/environments/work/stats.md)
 - [Get RBAC Group](https://platform.claude.com/docs/en/api/organization/rbac_groups/retrieve.md)
 - [Get RBAC Group (Beta)](https://platform.claude.com/docs/en/api/beta/organization/rbac_groups/retrieve.md)
@@ -889,6 +894,7 @@ The full documentation is available in the following languages on https://platfo
 - [Projects](https://platform.claude.com/docs/en/api/compliance/apps/projects.md)
 - [Projects (Beta)](https://platform.claude.com/docs/en/api/beta/organization/providers/google/projects.md)
 - [Projects (Beta)](https://platform.claude.com/docs/en/api/beta/organization/analytics/apps/chat/projects.md)
+- [Projects (Beta)](https://platform.claude.com/docs/en/api/beta/organization/analytics/projects.md)
 - [Providers (Beta)](https://platform.claude.com/docs/en/api/beta/user_profiles/providers.md)
 - [Providers (Beta)](https://platform.claude.com/docs/en/api/beta/organization/providers.md)
 - [Query compliance activities](https://platform.claude.com/docs/en/api/compliance/activities/list.md)

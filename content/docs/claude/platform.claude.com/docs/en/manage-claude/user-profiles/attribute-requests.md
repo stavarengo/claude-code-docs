@@ -148,7 +148,11 @@ These rules apply to a credential that creates or manages user profiles. If the 
 
 ### If a workspace has a user profile attached
 
-Once a workspace has a user profile attached, every inference request through it must carry that user profile’s ID. The API rejects a request with a different ID or none. You attach a user profile by setting `user_profile_id` in [Create Workspace](https://platform.claude.com/docs/en/api/organization/workspaces/create?sdk_languages=cli) or [Update Workspace](https://platform.claude.com/docs/en/api/organization/workspaces/update?sdk_languages=cli). Only deleting the user profile clears the attachment.
+Once a workspace has a user profile attached, every inference request through it must carry that user profile’s ID. The API rejects a request with a different ID or none.
+
+To [delete the user profile](https://platform.claude.com/docs/en/manage-claude/user-profiles/manage-profiles?sdk_languages=cli#delete-a-profile), you first have to archive the workspace, and archiving can’t be undone. See [If the user profile is attached to a workspace](https://platform.claude.com/docs/en/manage-claude/user-profiles/manage-profiles?sdk_languages=cli#if-the-user-profile-is-attached-to-a-workspace).
+
+You attach a user profile by setting `user_profile_id` in [Create Workspace](https://platform.claude.com/docs/en/api/organization/workspaces/create?sdk_languages=cli) or [Update Workspace](https://platform.claude.com/docs/en/api/organization/workspaces/update?sdk_languages=cli).
 
 ### If a request returns a `400`
 
