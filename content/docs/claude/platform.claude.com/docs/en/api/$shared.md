@@ -1647,7 +1647,7 @@ url: https://platform.claude.com/docs/en/api/$shared
 
 HTTP status 400
 
-- `"claude_code_key_creator_not_member"`
+- `error_code: "claude_code_key_creator_not_member"`
 
   The API key belongs to the Claude Code workspace, and the user who created it is no longer a member of the organization or of that workspace.
 
@@ -1659,7 +1659,7 @@ HTTP status 400
 
 HTTP status 400
 
-- `"claude_code_version_too_old"`
+- `error_code: "claude_code_version_too_old"`
 
   The request comes from a Claude Code version older than the minimum that the requested model or the organization requires. Update Claude Code, then retry.
 
@@ -1671,7 +1671,7 @@ HTTP status 400
 
 HTTP status 400
 
-- `"cmek_key_disabled"`
+- `error_code: "cmek_key_disabled"`
 
   The workspace's customer-managed encryption key is disabled or revoked. Re-enable the key, then retry.
 
@@ -1683,7 +1683,7 @@ HTTP status 400
 
 HTTP status 400
 
-- `"cmek_key_network_blocked"`
+- `error_code: "cmek_key_network_blocked"`
 
   The key management service's network access controls blocked the request to the workspace's customer-managed encryption key. The key itself may be healthy.
 
@@ -1695,7 +1695,7 @@ HTTP status 400
 
 HTTP status 400
 
-- `"organization_on_hold"`
+- `error_code: "organization_on_hold"`
 
   Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
 
@@ -1709,7 +1709,7 @@ HTTP status 400
 
 HTTP status 400
 
-- `"organization_type_not_supported"`
+- `error_code: "organization_type_not_supported"`
 
   The endpoint does not support the organization's type. Each endpoint's description says which organization types it supports.
 
@@ -1721,7 +1721,7 @@ HTTP status 400
 
 HTTP status 400
 
-- `"organization_url_fetch_disabled"`
+- `error_code: "organization_url_fetch_disabled"`
 
   Anthropic has turned off URL image and document sources, the `web_fetch` tool and `mcp_servers` for the organization, so the request cannot use them.
 
@@ -1733,7 +1733,7 @@ HTTP status 400
 
 HTTP status 400
 
-- `"parent_organization_required"`
+- `error_code: "parent_organization_required"`
 
   The endpoint serves only organizations that belong to a parent organization, and this organization belongs to none.
 
@@ -1745,7 +1745,7 @@ HTTP status 400
 
 HTTP status 400
 
-- `"request_body_encoding_invalid"`
+- `error_code: "request_body_encoding_invalid"`
 
   The request body is not valid for its `Content-Encoding`.
 
@@ -1757,7 +1757,7 @@ HTTP status 400
 
 HTTP status 400
 
-- `"request_body_encoding_unsupported"`
+- `error_code: "request_body_encoding_unsupported"`
 
   The request's `Content-Encoding` is not supported.
 
@@ -1769,7 +1769,7 @@ HTTP status 400
 
 HTTP status 400
 
-- `"workspace_human_review_disabled"`
+- `error_code: "workspace_human_review_disabled"`
 
   The request's Workspace has Human Review turned off, and this operation is not available there. Use a Workspace with Human Review on.
 
@@ -1781,7 +1781,7 @@ HTTP status 400
 
 HTTP status 402
 
-- `"linked_organization_billing_unavailable"`
+- `error_code: "linked_organization_billing_unavailable"`
 
   Anthropic cannot currently bill the organization linked to the request's user profile, for a reason that lies with that organization's own account. The response does not say what the reason is.
 
@@ -1793,7 +1793,7 @@ HTTP status 402
 
 HTTP status 402
 
-- `"linked_organization_spend_limit_reached"`
+- `error_code: "linked_organization_spend_limit_reached"`
 
   The organization linked to the request's user profile has reached a spend limit that it set, or lacks credit for the request. The response does not say which applies.
 
@@ -1805,7 +1805,7 @@ HTTP status 402
 
 HTTP status 403
 
-- `"sandbox_egress_restricted"`
+- `error_code: "sandbox_egress_restricted"`
 
   The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
 
@@ -1817,7 +1817,7 @@ HTTP status 403
 
 HTTP status 413
 
-- `"request_body_too_large_after_decoding"`
+- `error_code: "request_body_too_large_after_decoding"`
 
   The compressed request body exceeds the request size limit once decoded.
 
@@ -1829,7 +1829,7 @@ HTTP status 413
 
 HTTP status 429
 
-- `"contract_spend_limit_reached"`
+- `error_code: "contract_spend_limit_reached"`
 
   The organization has reached the spend limit of its contract.
 
@@ -1841,7 +1841,7 @@ HTTP status 429
 
 HTTP status 429
 
-- `"enforced_spend_limit_reached"`
+- `error_code: "enforced_spend_limit_reached"`
 
   The organization has crossed the monthly API usage threshold of its API tier.
 
@@ -1853,7 +1853,7 @@ HTTP status 429
 
 HTTP status 429
 
-- `"ramp_limit_exceeded"`
+- `error_code: "ramp_limit_exceeded"`
 
   The request would exceed a ramp limit, which caps how fast usage can grow. Retry after the time in the `retry-after` header.
 
@@ -1865,7 +1865,7 @@ HTTP status 429
 
 HTTP status 503
 
-- `"cmek_context_unavailable"`
+- `error_code: "cmek_context_unavailable"`
 
   The workspace's encryption settings could not be read, so the request was refused. Retry in a few minutes.
 
@@ -1877,7 +1877,7 @@ HTTP status 503
 
 HTTP status 503
 
-- `"cmek_key_unreachable"`
+- `error_code: "cmek_key_unreachable"`
 
   The workspace's customer-managed encryption key could not be reached. Retry the request; if this continues, check that the key is available in your key management service, or contact Anthropic support.
 
@@ -1889,7 +1889,7 @@ HTTP status 503
 
 HTTP status 503
 
-- `"storage_not_ready"`
+- `error_code: "storage_not_ready"`
 
   This workspace isn't ready yet: it's still being connected to its storage. Try again in a minute.
 

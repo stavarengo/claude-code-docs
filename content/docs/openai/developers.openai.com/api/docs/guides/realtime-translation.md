@@ -150,7 +150,7 @@ Before running this example, install `openai` and `async-websocket` for Ruby (`g
 
 
 
-Before running this example, add the Maven dependency `com.openai:openai-java:4.117.0`.
+Before running this example, add the Maven dependency `com.openai:openai-java:4.119.0`.
 
 
 
