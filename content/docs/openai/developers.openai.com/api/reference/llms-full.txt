@@ -2309,6 +2309,8 @@ The X.509 endpoint accepts only exact `POST /oauth/token` requests on `mtls.auth
 
 ### JWT subject token validation
 
+You can exchange a JWT from a [custom OIDC issuer](https://developers.openai.com/api/docs/guides/workload-identity-federation#configure-a-custom-oidc-issuer) after configuring the issuer as a Workload Identity Provider for your organization.
+
 OpenAI verifies the external subject token before resolving a mapping. The token must:
 
 - Be a JWT with a `kid` and supported `alg` in the header.
@@ -2388,7 +2390,6 @@ Workload identity federation currently has the following limitations:
 - Workload identity access tokens can't be used to call Admin API endpoints. For Admin APIs, use an admin API key.
 - The default quotas are 1,000 non-archived Workload Identity Providers per API organization and 1,000 non-archived service account mappings per provider.
 - Workload identity access tokens aren't accepted by these endpoints: `DELETE /v1/models/{id}` and `POST /v1/images/request_audit`.
-- Arbitrary OIDC issuer endpoints other than the providers documented in the [setup guides](https://developers.openai.com/api/docs/guides/workload-identity-federation) aren't supported yet.
 - X.509 Workload Identity Providers reuse active Mutual TLS roots and don't have a separate certificate trust store.
 - X.509 certificate exchange doesn't perform certificate revocation list (CRL) or OCSP checks.
 - SPIFFE support is limited to JWT-SVID subject tokens. X.509-SVIDs aren't supported by this token exchange endpoint.

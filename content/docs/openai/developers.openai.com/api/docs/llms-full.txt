@@ -40385,9 +40385,145 @@ Follow your organization's approved input-handling process. Do not submit known 
 - Send a standalone [Create moderation](https://developers.openai.com/api/reference/resources/moderations/methods/create) request (`POST /v1/moderations`).
 - Send exactly one still image of up to 20 MB (20,000,000 bytes) in the `input` array with `type: "image_url"`. Set `image_url.url` to an HTTP or HTTPS image URL or a base64-encoded image data URL. The classifier doesn't support text classification.
 
-The following example sends an image of soap to the classifier.
+Replace `...` in `data:image/png;base64,...` with the base64-encoded contents of your PNG image. The SDK examples print the classifier’s two scores from `results[0].category_scores`.
 
 Classify an image
+
+```typescript
+import OpenAI from "openai";
+
+const client = new OpenAI();
+const response = await client.moderations
+  .create({
+    model: "omni-moderation-csam-latest",
+    input: [
+      {
+        type: "image_url",
+        image_url: { url: "data:image/png;base64,..." },
+      },
+    ],
+  })
+  .asResponse();
+
+const { results } = await response.json();
+console.log(JSON.stringify(results[0].category_scores, null, 2));
+```
+
+```python
+import json
+
+from openai import OpenAI
+
+client = OpenAI()
+response = client.moderations.with_raw_response.create(
+    model="omni-moderation-csam-latest",
+    input=[
+        {
+            "type": "image_url",
+            "image_url": {"url": "data:image/png;base64,..."},
+        }
+    ],
+)
+
+scores = response.http_response.json()["results"][0]["category_scores"]
+print(json.dumps(scores, indent=2))
+```
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/openai/openai-go/v3"
+)
+
+func main() {
+	client := openai.NewClient()
+	moderation, err := client.Moderations.New(context.Background(), openai.ModerationNewParams{
+		Model: "omni-moderation-csam-latest",
+		Input: openai.ModerationNewParamsInputUnion{
+			OfModerationMultiModalArray: []openai.ModerationMultiModalInputUnionParam{
+				openai.ModerationMultiModalInputParamOfImageURL(openai.ModerationImageURLInputImageURLParam{
+					URL: "data:image/png;base64,...",
+				}),
+			},
+		},
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Println(moderation.Results[0].CategoryScores.RawJSON())
+}
+```
+
+```java
+import com.openai.client.OpenAIClient;
+import com.openai.client.okhttp.OpenAIOkHttpClient;
+import com.openai.core.ObjectMappers;
+import com.openai.models.moderations.ModerationCreateParams;
+import com.openai.models.moderations.ModerationImageUrlInput;
+import com.openai.models.moderations.ModerationMultiModalInput;
+import java.util.List;
+
+var image =
+    ModerationImageUrlInput.builder()
+        .imageUrl(
+            ModerationImageUrlInput.ImageUrl.builder().url("data:image/png;base64,...").build())
+        .build();
+var response =
+    client
+        .moderations()
+        .create(
+            ModerationCreateParams.builder()
+                .model("omni-moderation-csam-latest")
+                .inputOfModerationMultiModalArray(
+                    List.of(ModerationMultiModalInput.ofImageUrl(image)))
+                .build());
+
+var scores = response.results().get(0).categoryScores()._allProperties();
+System.out.println(ObjectMappers.jsonMapper().writeValueAsString(scores));
+```
+
+```csharp
+using System.Text.Json;
+using OpenAI.Moderations;
+#pragma warning disable OPENAI001
+
+string key = Environment.GetEnvironmentVariable("OPENAI_API_KEY")!;
+string model = "omni-moderation-csam-latest";
+ModerationClient client = new(model, key);
+
+var response = await client.ClassifyInputsAsync(
+    [ModerationInputPart.CreateImagePart(new Uri("data:image/png;base64,..."))]
+);
+
+using JsonDocument body = JsonDocument.Parse(response.GetRawResponse().Content);
+JsonElement scores = body.RootElement.GetProperty("results")[0].GetProperty("category_scores");
+Console.WriteLine(scores.GetRawText());
+```
+
+```ruby
+require "json"
+require "openai"
+
+client = OpenAI::Client.new
+
+moderation = client.moderations.create(
+  model: "omni-moderation-csam-latest",
+  input: [
+    {
+      type: :image_url,
+      image_url: { url: "data:image/png;base64,..." }
+    }
+  ]
+)
+
+scores = moderation.results.fetch(0).category_scores
+puts(JSON.pretty_generate(scores.to_h))
+```
 
 ```bash
 curl https://api.openai.com/v1/moderations \
@@ -40400,7 +40536,7 @@ curl https://api.openai.com/v1/moderations \
       {
         "type": "image_url",
         "image_url": {
-          "url": "https://cdn.openai.com/API/docs/images/soap.png"
+          "url": "data:image/png;base64,..."
         }
       }
     ]
@@ -94381,20 +94517,11 @@ When a prompt regresses, debug it with a small set of real traces. Identify the 
 
 # Prompting Realtime models
 
-Choose the Realtime model you are building with. For GPT-Live, use [Prompting GPT-Live](https://developers.openai.com/api/docs/guides/live-prompting).
+Choose a Realtime model based on how much reasoning your voice agent needs and your latency budget. For GPT-Live, use [Prompting GPT-Live](https://developers.openai.com/api/docs/guides/live-prompting).
 
-
-
-
-
-
-
-`gpt-realtime-2` is our state-of-the-art reasoning voice model for low-latency speech-to-speech applications. It can think before it speaks, follow instructions more reliably, use a larger context window, and call tools with greater precision than earlier realtime models.
-
-To take advantage of these gains, design prompts with more intent. Explicitly define the assistant's responsibilities, decision points, tool-calling behavior, and guardrails: what it should do, when it should do it, and what it should avoid.
-
-Start simple. Do not over-prompt upfront. Begin with a minimal prompt, run
-  evaluations, then add instructions only for behaviors that fail in testing.
+Start with a short prompt that defines the agent's job, when to call tools,
+  and when to ask for confirmation. Run evaluations and add instructions for the
+  behaviors that fail.
 
 ## Choose a model
 
@@ -94408,12 +94535,12 @@ Start simple. Do not over-prompt upfront. Begin with a minimal prompt, run
   </thead>
   <tbody>
     <tr>
-      <td style={{ whiteSpace: "nowrap" }}>
-        [`gpt-realtime-2`](https://developers.openai.com/api/docs/models/gpt-realtime-2)
+      <td>
+        [`gpt-realtime-2.1`](https://developers.openai.com/api/docs/models/gpt-realtime-2.1)
       </td>
       <td>
-        You need the strongest realtime reasoning, tool use, and instruction
-        following.
+        Your agent needs to reason through complex requests and decide which
+        tools to call.
       </td>
       <td>
         Tune reasoning effort, preambles, tool policies, exact entity capture,
@@ -94421,7 +94548,20 @@ Start simple. Do not over-prompt upfront. Begin with a minimal prompt, run
       </td>
     </tr>
     <tr>
-      <td style={{ whiteSpace: "nowrap" }}>
+      <td>
+        [`gpt-realtime-2.1-mini`](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini)
+      </td>
+      <td>
+        You need faster, lower-cost voice interactions with reasoning and tool
+        use.
+      </td>
+      <td>
+        Keep replies short. Specify when to call a tool and which details to
+        confirm first.
+      </td>
+    </tr>
+    <tr>
+      <td>
         [`gpt-realtime-1.5`](https://developers.openai.com/api/docs/models/gpt-realtime-1.5)
       </td>
       <td>You need a fast, reliable non-reasoning speech-to-speech model.</td>
@@ -94432,6 +94572,8 @@ Start simple. Do not over-prompt upfront. Begin with a minimal prompt, run
     </tr>
   </tbody>
 </table>
+
+
 
 ## Realtime 2.0 Prompting Guide
 
@@ -94504,13 +94646,13 @@ In the [Voice expression playground](https://developers.openai.com/api/docs/guid
 
 Start with `low` for most production voice agents. Tune up or down based on task complexity, latency tolerance, and failure cost.
 
-| Effort    | Use when                                            | Example                                                                 |
-| --------- | --------------------------------------------------- | ----------------------------------------------------------------------- |
-| `minimal` | Lowest latency matters most and the task is simple. | Smart-home commands, timers, simple calendar checks.                    |
-| `low`     | You need responsiveness plus basic reasoning.       | Customer support, order lookup, simple policy questions.                |
-| `medium`  | The assistant must reason through multi-step tasks. | Technical support, diagnostics, complex routing.                        |
-| `high`    | Deeper reasoning materially improves success.       | High-precision workflows, escalation decisions, tasks with constraints. |
-| `xhigh`   | Maximum reasoning is worth added latency and cost.  | Complex planning, critical triage, high-stakes tool orchestration.      |
+| Effort    | Use when                                                         | Example                                                                 |
+| --------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `minimal` | Lowest latency matters most and the task needs little reasoning. | Smart-home commands, timers, calendar checks.                           |
+| `low`     | You need responsiveness plus basic reasoning.                    | Customer support, order lookup, routine policy questions.               |
+| `medium`  | The assistant must reason through multi-step tasks.              | Technical support, diagnostics, complex routing.                        |
+| `high`    | Deeper reasoning materially improves success.                    | High-precision workflows, escalation decisions, tasks with constraints. |
+| `xhigh`   | Maximum reasoning is worth added latency and cost.               | Complex planning, critical triage, high-stakes tool orchestration.      |
 
 Beyond the API setting, steer the model on when and how much to reason.
 
@@ -94766,7 +94908,7 @@ Do not say "I'm here," "I didn't catch that," "Take your time," or "Let me know 
 Resume normal responses only when the user clearly addresses you or asks for help.
 ```
 
-Use this for non-addressed audio, not for unclear user requests. If the user is clearly speaking to the assistant but the content is unintelligible, ask for clarification instead.
+Use this for non-addressed audio, not for unclear user requests. If the user is addressing the assistant but you can’t understand the request, ask for clarification instead.
 
 ## Use message channels deliberately
 
@@ -94945,13 +95087,13 @@ For numeric identifiers, read the value back digit by digit. Reading the value a
 
 Example:
 
-> Assistant: Just to confirm, I heard 8... 3... 5... 2... 1. Is that right?
+> Assistant: Just to confirm, I heard 8… 3… 5… 2… 1. Is that right?
 
 If the user corrects one character or digit, repeat the full corrected value before calling the tool.
 
 Example:
 
-> Assistant: Got it. I have 8... 3... 5... 7... 1. Is that correct?
+> Assistant: Got it. I have 8… 3… 5… 7… 1. Is that correct?
 
 ```text
 ## Exact Identifier Confirmation
@@ -95283,7 +95425,7 @@ When migrating from earlier realtime models, treat the prompt as a behavior surf
 3. Audit tool names, parameters, enums, JSON schemas, and other settings to make sure they match the expected implementation.
 4. Remove stale examples. Add short examples for happy paths, ambiguity, interruptions, tool calls, and fallback behavior.
 5. Compare representative conversations before and after migration. Check for regressions against an existing eval and document intentional behavior changes.
-6. Run a final consistency pass. Confirm the prompt clearly separates hard requirements, defaults, tool rules, safety rules, and fallback behavior.
+6. Run a final consistency pass. Confirm the prompt separates hard requirements, defaults, tool rules, safety rules, and fallback behavior.
 7. Run evals, inspect representative failures, and iterate on the prompt until the target behaviors are reliable.
 
   
@@ -95311,14 +95453,14 @@ Realtime models benefit from prompting techniques that wouldn't directly apply t
 - **Control language**: Pin output to a target language if you see unwanted language switching.
 - **Reduce repetition**: Add a Variety rule to reduce robotic phrasing.
 - **Use capitalized text for emphasis**: Capitalizing key rules makes them stand out and easier for the model to follow.
-- **Convert non-text rules to text**: instead of writing "IF x > 3 THEN ESCALATE", write, "IF MORE THAN THREE FAILURES THEN ESCALATE".
+- **Convert non-text rules to text**: Replace `IF x > 3 THEN ESCALATE` with `IF MORE THAN THREE FAILURES THEN ESCALATE`.
 
 ## Prompt Structure
 
 Organizing your prompt makes it easier for the model to understand context and stay consistent across turns. It also makes it easier for you to iterate and modify problematic sections.
 
 - **What it does**: Use clear, labeled sections in your system prompt so the model can find and follow them. Keep each section focused on one thing.
-- **How to adapt**: Add domain-specific sections (e.g., Compliance, Brand Policy). Remove sections you don’t need (e.g., Reference Pronunciations if not struggling with pronunciation).
+- **How to adapt**: Add sections for your domain, such as compliance or brand policy. Remove sections you don’t need, such as reference pronunciations if the model already pronounces names correctly.
 
 Example
 
@@ -95515,7 +95657,7 @@ The realtime model can follow sample phrases closely to stay on-brand, but it ma
 
 - **When to use**: Outputs recycle the same openings, fillers, or sentence patterns across turns or sessions.
 - **What it does**: Adds a variety constraint—discourages repeated phrases, nudges synonyms and alternate sentence structures, and keeps required terms intact.
-- **How to adapt**: Tune strictness (e.g., “don’t reuse the same opener more than once every N turns”), whitelist must-keep phrases (legal/compliance/brand), and allow tighter phrasing where consistency matters.
+- **How to adapt**: Set a limit on repetition, such as “Don’t reuse the same opener more than once every N turns.” Exempt required legal or brand wording.
 
 #### Example
 
@@ -95584,7 +95726,7 @@ Earlier realtime preview:
 Realtime S2S can blur or merge digits/letters when reading back key info (phone, credit card, order IDs). Explicit character-by-character confirmation prevents mishearing and drives clearer synthesis.
 
 - **When to use**: If the model struggles to capture or read back phone numbers, card numbers, 2FA codes, order IDs, serials, addresses, unit numbers, or mixed alphanumeric strings.
-- **What it does**: Forces the model to speak one character at a time with separators, then confirm with the user and reconfirm after corrections. Optionally uses a phonetic disambiguator for letters (e.g., “A as in Alpha”).
+- **What it does**: The model reads out one character at a time and asks the user to confirm the sequence, then confirms it again after any correction. It can use a word to distinguish similar letters, as in “A as in Alpha.”
 
 #### Example (general instruction section)
 
@@ -95720,7 +95862,7 @@ These are the responses **after** applying the instruction using `gpt-realtime-1
 
 
 
-  In this example, the model asks for clarification after my _(very)_ loud cough and unclear audio.
+  In this example, the model asks for clarification after my loud cough and unclear audio.
 
 ### Background Music or Sounds
 
@@ -96102,7 +96244,7 @@ tools = [
 
 Sometimes the model might ask for confirmation before a tool call. For some use cases, this can lead to poor experience for the end user since the model is not being proactive.
 
-- **When to use**: The agent asks for permission before obvious tool calls.
+- **When to use**: The agent asks for permission before tool calls that don’t require confirmation.
 - **What it does**: Removes unnecessary confirmation loops.
 
 #### Example
@@ -96163,7 +96305,7 @@ _Tip: If a tool call can fail unpredictably, add clear failure-handling instruct
 
 You can fine-tune how the model behaves for specific tools instead of applying one global rule. For example, you may want READ tools to be called proactively, while WRITE tools require explicit confirmation.
 
-- **When to use**: Global instructions for proactiveness, confirmation, or preambles don’t suit every tool.
+- **When to use**: General rules for when to act, ask for confirmation, or give a preamble don’t suit every tool.
 - **What it does**: Adds per-tool behavior rules that define whether the model should call the tool immediately, confirm first, or speak a preamble before the call.
 
 #### Example
@@ -96211,13 +96353,13 @@ A practical fix is to make the tool output look like a normal tool result and ma
 
 - **When to use:** A tool returns **long or complex structured content** (multi-sentence instructions, handoff packets, IDs/links, policy summaries, multi-step procedures, etc.) and you observe **truncation, paraphrasing, dropped fields, reordering, or the model blending in its own preamble/commentary**.
 
-- **What it does:** Wraps the tool output in a **small, explicit JSON envelope** (e.g., `response_text` plus flags like `require_repeat_verbatim`, `format`, or `content_type`) so the response looks more **in-distribution** and the expected realization behavior is **machine-clear**.
+- **What it does:** Puts the text to read in `response_text` and specifies how to read it with fields such as `require_repeat_verbatim`, `format`, and `content_type`.
 
-- **How to adapt:** Keep the schema **minimal and stable**. Clearly document the expected tool output shape in both your **Tools instructions** and next to the **tool definition** (e.g., “If `require_repeat_verbatim` is true, output exactly `response_text` and nothing else,” or “Render `response_text` as-is; do not add, omit, or reorder fields from the tool output.”).
+- **How to adapt:** Keep the schema **minimal and stable**. Document the expected output in the tool instructions and next to the tool definition. For example, “If `require_repeat_verbatim` is true, output exactly `response_text` and nothing else.”
 
 #### Examples
 
-#### Example: raw string (more error-prone)
+#### Example: Raw string (more error-prone)
 
 Tool returns:
 
@@ -96233,7 +96375,7 @@ Model sometimes says:
 
 - Adds extra commentary (“Can I help with anything else?”)
 
-#### Example: wrapped JSON (more in-distribution, more reliable)
+#### Example: Wrapped JSON (more in-distribution, more reliable)
 
 Tool returns:
 
@@ -96246,9 +96388,9 @@ Tool returns:
 
 Because this looks like a typical tool result (JSON object), the model generally has an easier time:
 
-- recognizing what the “authoritative” content is (response_text)
+- recognizing what the “authoritative” content is (`response_text`)
 
-- understanding the realization constraint (require_repeat_verbatim)
+- determining whether to repeat it verbatim (`require_repeat_verbatim`)
 
 - reproducing the tool output cleanly, without truncation or extra commentary
 
@@ -96256,7 +96398,7 @@ Because this looks like a typical tool result (JSON object), the model generally
 
 In many voice setups, the realtime model acts as the responder (speaks to the user) while a stronger text model acts as the thinker (does planning, policy lookups, SOP completion). Text replies are not automatically good for speech, so the responder must rephrase the thinker’s text into an audio-friendly response before generating audio.
 
-- **When to use**: When the responder’s spoken output sounds robotic, too long, or awkward after receiving a thinker response.
+- **When to use**: When the response sounds robotic, too long, or awkward after receiving a thinker response.
 - **What it does**: Adds clear instructions that guide the responder to rephrase the thinker’s text into a short, natural, speech-first reply.
 - **How to adapt**: Tweak phrasing style, openers, and brevity limits to match your use case expectations.
 
@@ -96303,7 +96445,7 @@ Here’s an example without the rephrasing instruction:
 
 Here’s the same example with the rephrasing instruction:
 
-> Assistant: Just finished checking that—your credit card balance is thirty-two million three hundred twenty-three thousand two hundred thirty-two dollars in your favor. Your last payment was processed on August first. Does that match what you expected?
+> Assistant: Just finished checking that—your credit card balance is thirty-two million three hundred twenty-three thousand two hundred thirty-two dollars in your favor. Does that match what you expected?
 
 ### Common Tools
 
@@ -96512,7 +96654,7 @@ Two common patterns for managing complex scenarios are:
 
 #### Conversation Flow as State Machine
 
-Define your conversation as a JSON structure that encodes both states and transitions. This makes it easy to reason about coverage, identify edge cases, and track changes over time. Since it’s stored as code, you can version, diff, and extend it as your flow evolves. A state machine also gives you fine-grained control over exactly how and when the conversation moves from one state to another.
+Define your conversation as a JSON structure that encodes both states and transitions. Use it to check coverage, identify edge cases, and track changes over time. Since it’s stored as code, you can version, diff, and extend it as your flow evolves. A state machine also gives you fine-grained control over exactly how and when the conversation moves from one state to another.
 
 #### Example
 
@@ -131988,7 +132130,7 @@ OpenAI reserves the right to audit organizations for compliance with this policy
 
 # Upgrade to the Ruby SDK 1.0
 
-Use this guide to update an application that uses the `openai` gem. The SDK requires Ruby 3.3.0 or later. Update the gem version in your `Gemfile`, run `bundle update openai`, and run your application's tests and type checker.
+Use this guide to update an application that uses the `openai` gem. The SDK still requires Ruby 3.3.0 or later. Update the gem version in your `Gemfile`, run `bundle update openai`, and run your application's tests and type checker.
 
 ## Migrate off Assistants and Threads
 
@@ -132000,7 +132142,9 @@ Follow the [Assistants migration guide](https://developers.openai.com/api/docs/a
 
 ## Remove Videos and Sora 2 calls
 
-Remove `client.videos` calls, polling and download jobs, Videos type annotations, and Batch inputs targeting `/v1/videos`. The Videos API and Sora 2 model IDs have retired. For stored `video.completed` or `video.failed` webhook events, read the video ID with `event[:data][:id]` after verification.
+Remove `client.videos` calls, polling and download jobs, Videos type annotations, and Batch inputs targeting `/v1/videos`. The Videos API and Sora 2 model IDs have retired.
+
+The SDK still decodes stored `video.completed` and `video.failed` webhook events as hashes. After verifying the signature, read the video ID with `event[:data][:id]`.
 
 ## Use the full compacted history
 
@@ -132036,7 +132180,7 @@ Replace `GPT_4_VISION_PREVIEW`, `GPT_3_5_TURBO_0613`, and `GPT_3_5_TURBO_16K_061
 - To send an SDK request model as keyword arguments, pass `**params.to_hash`. Construct a nested SDK object when you need typed readers for fields in a nested hash.
 - Decisions keeps the released `DecisionInputMessage::User`, `DecisionInputMessage::Developer`, `DecisionInputMessage::System`, and `DecisionInputMessage::Assistant` constructors.
 
-For Ruby code examples, read the [SDK migration guide](https://github.com/openai/openai-ruby/blob/v1.0.0/docs/MIGRATION_1.0.0.md).
+For Ruby code examples, read the [SDK migration guide](https://github.com/openai/openai-ruby/blob/main/docs/MIGRATION_1.0.0.md).
 
 ---
 
@@ -149973,6 +150117,10 @@ Each `image_result` includes:
 - `source_website_url`: The page where the image was found.
 - `thumbnail_url`: A thumbnail URL when available.
 - `caption`: A short caption or description when available.
+- `image_width` and `image_height`: The original image’s width and height in pixels.
+- `thumbnail_width` and `thumbnail_height`: The thumbnail’s width and height in pixels.
+
+Width and height are optional and may be returned independently. Dimensions come from the search index and may differ from the image’s current size.
 
 ```json
 {
@@ -149986,7 +150134,11 @@ Each `image_result` includes:
           "image_url": "https://cdn.example/golden-gate-sunset.jpg",
           "thumbnail_url": "https://cdn.example/golden-gate-sunset-thumb.jpg",
           "source_website_url": "https://example.com/source-page",
-          "caption": "Golden Gate Bridge at sunset"
+          "caption": "Golden Gate Bridge at sunset",
+          "image_width": 2400,
+          "image_height": 1600,
+          "thumbnail_width": 640,
+          "thumbnail_height": 427
         }
       ]
     }
@@ -156022,9 +156174,9 @@ Choose the guide for the environment where your workload runs:
 
 
 
-OpenAI supports OIDC-compatible JWT subject tokens in the documented
-configurations, including SPIFFE JWT-SVIDs. For the OpenAI API, contact OpenAI
-support if your OIDC provider isn't listed. For Codex, choose **Custom OIDC** in
+If your OIDC issuer doesn't have a guide here, follow its documentation
+to get a workload token. For the OpenAI API, [configure a custom OIDC
+issuer](#configure-a-custom-oidc-issuer). For Codex, choose **Custom OIDC** in
 the OpenAI Admin Portal.
 
 Each OIDC provider guide explains how to issue and inspect a token. For Codex,
@@ -156091,6 +156243,30 @@ token's `iss` claim and **Custom OIDC discovery URL** to the host that publishes
 the provider's discovery document. OpenAI still checks the token against the
 configured issuer; the custom URL only determines where it retrieves discovery
 metadata and public signing keys.
+
+#### Configure a custom OIDC issuer
+
+OpenAI API workload identity federation supports custom OIDC issuers.
+
+1. Request a short-lived, signed JWT from your issuer with an audience
+   intended for OpenAI. Verify that the token meets the
+   [JWT requirements](https://developers.openai.com/api/reference/workload-identity-federation#jwt-subject-token-validation).
+2. Create a Workload Identity Provider with **Provider type** set to **OIDC**.
+   Set **OIDC Issuer URL** to the HTTPS URL in the token's `iss` claim and
+   **Audience** to the value your issuer includes in `aud` for OpenAI.
+3. Choose how OpenAI gets your issuer's public signing keys. For standard OIDC
+   discovery, OpenAI must be able to reach the discovery document and its
+   `jwks_uri` over public HTTPS. To specify a different discovery URL, select
+   **Use custom URL for OIDC discovery** when available and enter the public
+   HTTPS base URL or the full `/.well-known/openid-configuration` URL.
+   To upload keys, select **Use uploaded JWKS for token verification** and
+   update the uploaded keys when the issuer rotates them.
+4. [Create a service account mapping](#configure-a-service-account-mapping)
+   for the target project service account. Match a claim that identifies the
+   intended workload, such as an exact `sub` value.
+5. [Exchange a fresh JWT](https://developers.openai.com/api/reference/workload-identity-federation#exchange-a-jwt-subject-token)
+   using the Workload Identity Provider ID and service account ID. Use the
+   returned access token to call the OpenAI API.
 
 #### Transform token claims with CEL
 
@@ -156578,7 +156754,7 @@ curl --fail-with-body -sS "$PROJECTS_URL/$PROJECT_ID" \
 
 
 
-Connect your own AWS S3 bucket, Azure Blob container, Google Cloud Storage bucket, or Oracle Cloud Infrastructure (OCI) Object Storage bucket to an OpenAI project. Follow the setup steps for your cloud, then register and validate the connection.
+Connect your own AWS S3 bucket, Azure Blob container, Google Cloud Storage bucket, or Oracle Cloud Infrastructure (OCI) Object Storage bucket to an OpenAI project. Follow the setup steps for your cloud, then register and validate the connection. To route records to storage for individual customers through your own HTTPS service, go directly to [Option 3: Set up a custom endpoint](#option-3-set-up-a-custom-endpoint).
 
 ZDR with PSP is enabled per project. Once enabled, the PSP policy applies to all API traffic in that project, including requests to models that do not otherwise require PSP. To use ZDR without PSP for eligible models, send those requests through a separate project configured for ZDR without PSP.
 
@@ -156985,7 +157161,7 @@ Continue to **Register your storage**.
 
 ### Register your storage
 
-Select an eligible base data retention policy for the project. Private Safety Processing can be used with Zero Data Retention or Modified Abuse Monitoring, and the selected policy remains active while Private Safety Processing uses your connected storage. After completing the cloud setup above, register and validate your storage using the API console (option 1) or the Management API (option 2).
+Select an eligible base data retention policy for the project. Private Safety Processing can be used with Zero Data Retention or Modified Abuse Monitoring, and the selected policy remains active while Private Safety Processing uses your connected storage. For a cloud storage connection, use the API console (option 1) or the Management API (option 2). For a custom endpoint, follow option 3.
 
 
 
@@ -157200,6 +157376,507 @@ curl --fail-with-body -sS \
   "$OPENAI_STORAGE_URL/$EXTERNAL_STORAGE_ID" \
   -H "Authorization: Bearer $OPENAI_ADMIN_KEY" \
   -H "OpenAI-Organization: $OPENAI_ORG_ID"
+```
+
+
+
+
+
+
+
+
+<a id="option-3-set-up-a-custom-endpoint"></a>
+
+
+
+#### Option 3: Set up a custom endpoint
+
+
+
+Use a custom endpoint to route encrypted safety records to separate storage for each customer. Your application sends a routing key with each Responses API request. When PSP selects a record for retention, OpenAI sends the encrypted bytes, the routing key, and the registered storage geography to your HTTPS service. Your service chooses the destination and retrieves the record by ID during a safety review.
+
+
+
+
+![A custom endpoint uses the routing key to store an encrypted safety record in the customer's bucket, then retrieves the record by ID for review.](https://developers.openai.com/images/platform/guides/private-safety-processing/custom-endpoint.webp)
+
+
+
+
+
+
+
+![A custom endpoint uses the routing key to store an encrypted safety record in the customer's bucket, then retrieves the record by ID for review.](https://developers.openai.com/images/platform/guides/private-safety-processing/custom-endpoint-dark.webp)
+
+
+
+
+##### 1. Register your endpoint
+
+Use an organization Admin API key to [set the project's base retention policy](#2-set-the-base-retention-policy) explicitly to `zero_data_retention` or `modified_abuse_monitoring`. Then [register the endpoint](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/external_storage/methods/create) for that project with the `api.external_storage.write` permission.
+
+Set `endpoint_url` to an HTTPS base URL without credentials, a query string, or a fragment. OpenAI appends the callback paths to this URL. For a global project, specify the storage `geography`. For a regional project, the geography defaults to the assigned region. If you specify it, use the assigned geography.
+
+The following request registers a destination in Europe for a global project. Replace the project ID and base URL with your own, and use the [API host for your project](#1-prepare-your-api-settings).
+
+```http snippet=reference reason="HTTP registration request"
+POST /v1/organization/external_storage HTTP/1.1
+Host: api.openai.com
+Authorization: Bearer <OPENAI_ADMIN_KEY>
+Content-Type: application/json
+
+{
+  "project_id": "proj_123",
+  "provider": {
+    "type": "custom_endpoint",
+    "endpoint_url": "https://storage.example.com/custom-endpoint",
+    "geography": "EU"
+  }
+}
+```
+
+
+The response includes a registration `id` such as `extstorage_abc123` and a `pending` status. **Save `provider.signing_secret` in your secret manager now.** OpenAI returns the full secret only when you create the registration. Your service needs it to verify each callback.
+
+##### 2. Set up the three callback routes
+
+Deploy all three routes under the registered base URL before requesting validation. OpenAI sends requests directly to these routes and doesn't follow redirects. [Verify the signature](#verify-requests-from-openai) before processing each request.
+
+The examples below use fixed timestamps and the example secret `whsec_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=`. To test these signatures, set your test clock to the timestamp in each request. The write and read examples use the literal bytes `example-ciphertext` to illustrate a binary record.
+
+**Validation.** OpenAI sends a signed JSON challenge to `POST {endpoint_url}/v1/validate`.
+
+```http snippet=reference reason="Signed validation request"
+POST /custom-endpoint/v1/validate HTTP/1.1
+Host: storage.example.com
+Content-Type: application/json
+webhook-id: probe_a81f907c2b6d4e13a5709f28c6103eb4
+webhook-timestamp: 1793880000
+webhook-signature: v1,R2MM/gN/BbBWiq51ShHlMTY/D8Qlsd2nuzWyZUNirm4=
+
+{"challenge": "a81f907c2b6d4e13a5709f28c6103eb4"}
+```
+
+
+After verification, parse the JSON and return `200 OK` with the same `challenge`.
+
+```http snippet=reference reason="Validation response"
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"challenge":"a81f907c2b6d4e13a5709f28c6103eb4"}
+```
+
+
+**Write.** OpenAI sends the record to `POST {endpoint_url}/v1/records` as `multipart/form-data`. The `geo` field contains the registered geography, and `storage_routing[routing_key]` contains the key from the Responses request. Each line of the example multipart body ends with `\r\n`, including the closing boundary.
+
+```http snippet=reference reason="Signed multipart write request"
+POST /custom-endpoint/v1/records HTTP/1.1
+Host: storage.example.com
+Content-Type: multipart/form-data; boundary=custom-endpoint-example
+webhook-id: cobj_456
+webhook-timestamp: 1793880060
+webhook-signature: v1,tm7Q8HHab/KpfiuWtkcKjOkwp6OEwTZGyKx7Ie3DRKM=
+
+--custom-endpoint-example
+Content-Disposition: form-data; name="type"
+
+record.write
+--custom-endpoint-example
+Content-Disposition: form-data; name="id"
+
+cobj_456
+--custom-endpoint-example
+Content-Disposition: form-data; name="geo"
+
+EU
+--custom-endpoint-example
+Content-Disposition: form-data; name="storage_routing[routing_key]"
+
+customer_1
+--custom-endpoint-example
+Content-Disposition: form-data; name="expires_at"
+
+1796472060
+--custom-endpoint-example
+Content-Disposition: form-data; name="ciphertext"; filename="record.bin"
+Content-Type: application/octet-stream
+
+example-ciphertext
+--custom-endpoint-example--
+```
+
+
+After verification, check that `type` is `record.write` and `id` matches `webhook-id`. Use the routing key and geography to select an authorized destination for this customer. Store the `ciphertext` bytes and associate the record ID with that destination. Delete the record at `expires_at`, a Unix timestamp in seconds.
+
+Return `202 Accepted` with the same `id` once you've stored the record or durably queued it for storage. OpenAI can retry a write after a network error or a retryable HTTP response. If you've already accepted this ID for this registration, return the same receipt.
+
+```http snippet=reference reason="Write receipt"
+HTTP/1.1 202 Accepted
+Content-Type: application/json
+
+{"id":"cobj_456"}
+```
+
+
+**Read.** During a safety review, OpenAI requests the record by ID at `GET {endpoint_url}/v1/records/{id}/content`. Use the mapping you saved on write because the read carries only the record ID.
+
+```http snippet=reference reason="Signed record retrieval request"
+GET /custom-endpoint/v1/records/cobj_456/content HTTP/1.1
+Host: storage.example.com
+webhook-id: cobj_456
+webhook-timestamp: 1793883600
+webhook-signature: v1,PYSp9wJfLMP9tl+6O476HMV+8wuFZ/q6X/gPirSbdBQ=
+```
+
+
+After verification, look up the ID within this registration and apply your access policy. For an authorized read of an unexpired record, return `200 OK` with the original ciphertext bytes as `application/octet-stream`. Disable compression on this route so OpenAI receives the exact bytes you accepted.
+
+```http snippet=reference reason="Binary record retrieval response"
+HTTP/1.1 200 OK
+Content-Type: application/octet-stream
+
+example-ciphertext
+```
+
+
+Return `403 Forbidden` if your policy denies access, `404 Not Found` for an unknown record, or `410 Gone` for an expired record.
+
+##### Verify requests from OpenAI
+
+OpenAI signs each callback with HMAC-SHA256. Remove the `whsec_` prefix from the registration's secret and Base64-decode the rest to get the key. The signature covers the bytes of `{webhook-id}.{webhook-timestamp}.` followed by the content for that method.
+
+- For `POST`, use the exact body bytes before parsing JSON or multipart data. Include all whitespace, boundaries, and binary data.
+- For `GET`, use `GET` followed by one space and the original public path. Preserve the registered prefix and all `%XX` escapes. For the read above, use `GET /custom-endpoint/v1/records/cobj_456/content`. If you use a reverse proxy, preserve that path through verification.
+
+Compare `v1,` followed by the Base64-encoded digest with the signatures in `webhook-signature` using a constant-time comparison. To limit replay, reject timestamps outside a short window. Return `401 Unauthorized` if verification fails.
+
+The following examples allow a five-minute difference between the signed timestamp and your server's clock. The TypeScript example accepts a Fetch API `Request` in Node.js, and the Python example accepts a FastAPI `Request`. For helpers that take a `body` argument, pass the raw bytes from your HTTP framework.
+
+Verify a callback signature
+
+```typescript
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+async function verifyCallback(request: Request, secret: string) {
+  const headers = request.headers;
+  const id = headers.get("webhook-id");
+  const timestamp = headers.get("webhook-timestamp");
+  const signatures = headers.get("webhook-signature");
+  if (!id || !timestamp || !signatures || !/^\d+$/.test(timestamp))
+    return false;
+
+  // A short time window limits how long someone can replay a signed request.
+  if (Math.abs(Math.floor(Date.now() / 1000) - Number(timestamp)) > 300)
+    return false;
+
+  // The whsec_ prefix identifies the secret. The rest encodes the HMAC key.
+  if (!secret.startsWith("whsec_")) return false;
+  const encoded = secret.slice("whsec_".length);
+  const key = Buffer.from(encoded, "base64");
+  if (key.length !== 32 || key.toString("base64") !== encoded) return false;
+  // GET signs the public path. POST signs the body before any parsing.
+  let signedContent: string | Uint8Array;
+  if (request.method === "GET") {
+    signedContent = "GET " + new URL(request.url).pathname;
+  } else if (request.method === "POST") {
+    signedContent = new Uint8Array(await request.clone().arrayBuffer());
+  } else {
+    return false;
+  }
+  const digest = createHmac("sha256", key)
+    .update(`${id}.${timestamp}.`)
+    .update(signedContent)
+    .digest("base64");
+
+  // Accept any matching v1 signature using a constant-time comparison.
+  const expected = Buffer.from(`v1,${digest}`);
+  return signatures.split(/\s+/).some((value) => {
+    const candidate = Buffer.from(value);
+    return (
+      candidate.length === expected.length &&
+      timingSafeEqual(candidate, expected)
+    );
+  });
+}
+```
+
+```python
+import base64
+import hashlib
+import hmac
+import time
+
+from fastapi import Request
+
+
+async def verify_callback(request: Request, secret: str) -> bool:
+    headers = request.headers
+    delivery_id = headers.get("webhook-id")
+    timestamp = headers.get("webhook-timestamp", "")
+    signatures = headers.get("webhook-signature")
+    if (
+        not delivery_id
+        or not signatures
+        or not (timestamp.isascii() and timestamp.isdecimal())
+    ):
+        return False
+
+    # A short time window limits how long someone can replay a signed request.
+    if abs(int(time.time()) - float(timestamp)) > 300:
+        return False
+
+    # The whsec_ prefix identifies the secret. The rest encodes the HMAC key.
+    if not secret.startswith("whsec_"):
+        return False
+    try:
+        key = base64.b64decode(secret.removeprefix("whsec_"), validate=True)
+    except ValueError:
+        return False
+    if len(key) != 32:
+        return False
+    mac = hmac.new(key, f"{delivery_id}.{timestamp}.".encode(), hashlib.sha256)
+    # GET signs the encoded public path. POST signs the body before any parsing.
+    if request.method == "GET":
+        path = request.scope.get("raw_path")
+        if not path:
+            return False
+        mac.update(b"GET " + path)
+    elif request.method == "POST":
+        mac.update(await request.body())
+    else:
+        return False
+
+    # Accept any matching v1 signature using a constant-time comparison.
+    expected = b"v1," + base64.b64encode(mac.digest())
+    return any(
+        hmac.compare_digest(value.encode(), expected) for value in signatures.split()
+    )
+```
+
+```go
+package main
+
+import (
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/base64"
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// body contains the original bytes read from r.Body before any parsing.
+func verifyCallback(r *http.Request, body []byte, secret string) bool {
+	id := r.Header.Get("webhook-id")
+	timestamp := r.Header.Get("webhook-timestamp")
+	signatures := r.Header.Get("webhook-signature")
+	seconds, err := strconv.ParseUint(timestamp, 10, 63)
+	now := time.Now().Unix()
+	if id == "" || signatures == "" || err != nil || int64(seconds) < now-300 || int64(seconds) > now+300 {
+		return false
+	}
+
+	encoded, ok := strings.CutPrefix(secret, "whsec_")
+	key, err := base64.StdEncoding.DecodeString(encoded)
+	if !ok || err != nil || len(key) != 32 {
+		return false
+	}
+	mac := hmac.New(sha256.New, key)
+	mac.Write([]byte(id + "." + timestamp + "."))
+	switch r.Method {
+	case http.MethodGet:
+		mac.Write([]byte("GET " + r.URL.EscapedPath()))
+	case http.MethodPost:
+		mac.Write(body)
+	default:
+		return false
+	}
+
+	expected := "v1," + base64.StdEncoding.EncodeToString(mac.Sum(nil))
+	for _, signature := range strings.Fields(signatures) {
+		if hmac.Equal([]byte(signature), []byte(expected)) {
+			return true
+		}
+	}
+	return false
+}
+```
+
+```java
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
+import java.time.Instant;
+import java.util.Base64;
+import java.util.Map;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+
+public final class PspVerifyCallbackExample {
+  // Pass lowercase header names, the encoded public path, and the unparsed body.
+  public static boolean verifyCallback(
+      String method, String path, Map<String, String> headers, byte[] body, String secret)
+      throws GeneralSecurityException {
+    String id = headers.getOrDefault("webhook-id", "");
+    String timestamp = headers.getOrDefault("webhook-timestamp", "");
+    String signatures = headers.getOrDefault("webhook-signature", "");
+    if (id.isEmpty() || signatures.isEmpty() || !timestamp.matches("[0-9]+")) return false;
+
+    long now = Instant.now().getEpochSecond();
+    byte[] key;
+    try {
+      long seconds = Long.parseLong(timestamp);
+      if (seconds < now - 300 || seconds > now + 300) return false;
+      if (!secret.startsWith("whsec_")) return false;
+      key = Base64.getDecoder().decode(secret.substring("whsec_".length()));
+      if (key.length != 32) return false;
+    } catch (IllegalArgumentException e) {
+      return false;
+    }
+
+    Mac mac = Mac.getInstance("HmacSHA256");
+    mac.init(new SecretKeySpec(key, "HmacSHA256"));
+    mac.update((id + "." + timestamp + ".").getBytes(StandardCharsets.UTF_8));
+    switch (method) {
+      case "GET" -> mac.update(("GET " + path).getBytes(StandardCharsets.UTF_8));
+      case "POST" -> mac.update(body);
+      default -> {
+        return false;
+      }
+    }
+
+    byte[] expected =
+        ("v1," + Base64.getEncoder().encodeToString(mac.doFinal()))
+            .getBytes(StandardCharsets.UTF_8);
+    for (String signature : signatures.split("\\s+")) {
+      if (MessageDigest.isEqual(expected, signature.getBytes(StandardCharsets.UTF_8))) return true;
+    }
+    return false;
+  }
+
+}
+```
+
+```csharp
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace OpenAI.Docs.Examples.Psp;
+
+internal static class VerifyCallbackExample
+{
+    // Pass lowercase header names, the encoded public path, and the unparsed body.
+    public static bool VerifyCallback(string method, string path, IReadOnlyDictionary<string, string> headers, byte[] body, string secret)
+    {
+        if (!headers.TryGetValue("webhook-id", out var id) || string.IsNullOrEmpty(id) ||
+            !headers.TryGetValue("webhook-signature", out var signatures) ||
+            !headers.TryGetValue("webhook-timestamp", out var timestamp))
+            return false;
+
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        if (!long.TryParse(timestamp, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds) ||
+            seconds < now - 300 || seconds > now + 300)
+            return false;
+
+        const string prefix = "whsec_";
+        byte[] key = new byte[32];
+        if (!secret.StartsWith(prefix, StringComparison.Ordinal) ||
+            !Convert.TryFromBase64String(secret[prefix.Length..], key, out int size) || size != key.Length)
+            return false;
+
+        using var mac = IncrementalHash.CreateHMAC(HashAlgorithmName.SHA256, key);
+        mac.AppendData(Encoding.UTF8.GetBytes($"{id}.{timestamp}."));
+        switch (method)
+        {
+            case "GET":
+                mac.AppendData(Encoding.UTF8.GetBytes("GET " + path));
+                break;
+            case "POST":
+                mac.AppendData(body);
+                break;
+            default:
+                return false;
+        }
+
+        var expected = Encoding.UTF8.GetBytes("v1," + Convert.ToBase64String(mac.GetHashAndReset()));
+        foreach (var signature in signatures.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (CryptographicOperations.FixedTimeEquals(expected, Encoding.UTF8.GetBytes(signature)))
+                return true;
+        }
+        return false;
+    }
+
+}
+```
+
+```ruby
+require "base64"
+require "openssl"
+
+# Pass lowercase header names, the encoded public path, and the unparsed body.
+def verify_callback(method:, path:, headers:, body:, secret:)
+  id = headers["webhook-id"]
+  timestamp = headers["webhook-timestamp"]
+  signatures = headers["webhook-signature"]
+  return false if id.to_s.empty? || signatures.to_s.empty? || !timestamp&.match?(/\A[0-9]+\z/)
+  return false if (Time.now.to_i - timestamp.to_i).abs > 300
+
+  return false unless secret.start_with?("whsec_")
+
+  key = Base64.strict_decode64(secret.delete_prefix("whsec_"))
+  return false unless key.bytesize == 32
+
+  mac = OpenSSL::HMAC.new(key, "SHA256")
+  mac << "#{id}.#{timestamp}."
+  case method
+  when "GET" then mac << "GET #{path}"
+  when "POST" then mac << body
+  else return false
+  end
+
+  expected = "v1," + Base64.strict_encode64(mac.digest)
+  signatures.split.any? { |value| OpenSSL.secure_compare(value, expected) }
+rescue ArgumentError
+  false
+end
+```
+
+
+##### 3. Request validation
+
+With the routes deployed and the signing secret configured, [request validation](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/external_storage/methods/validate) using the registration ID from step 1. Send an empty body.
+
+```http snippet=reference reason="Management API validation request"
+POST /v1/organization/external_storage/extstorage_abc123/validate HTTP/1.1
+Host: api.openai.com
+Authorization: Bearer <OPENAI_ADMIN_KEY>
+Content-Length: 0
+```
+
+
+OpenAI calls your validation route and checks the echoed challenge. Confirm that the returned registration has `"status": "validated"`. Successful validation enables PSP for the project.
+
+##### 4. Include a routing key on each Responses request
+
+Call the [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) with a project API key and a model available to your project. Set `storage_routing.routing_key` to an opaque string of 1 to 128 characters that your service recognizes. Choose the key in your application based on the authenticated customer. PSP needs the key to write any record selected for retention.
+
+```http snippet=reference reason="Responses request with a storage routing key"
+POST /v1/responses HTTP/1.1
+Host: api.openai.com
+Authorization: Bearer <OPENAI_PROJECT_KEY>
+Content-Type: application/json
+
+{
+  "model": "<model-id>",
+  "input": "Summarize this account update.",
+  "storage_routing": {
+    "routing_key": "customer_1"
+  }
+}
 ```
 
 
@@ -157501,7 +158178,7 @@ OpenAI provides an API helper for the Java programming language. You can include
 <dependency>
   <groupId>com.openai</groupId>
   <artifactId>openai-java</artifactId>
-  <version>${apiReferencePackageVersions.java}</version>
+  <version>5.0.0</version>
 </dependency>
 ```
 
@@ -160319,7 +160996,7 @@ OpenAI provides an API helper for the Java programming language. You can include
 <dependency>
   <groupId>com.openai</groupId>
   <artifactId>openai-java</artifactId>
-  <version>${apiReferencePackageVersions.java}</version>
+  <version>5.0.0</version>
 </dependency>
 ```
 

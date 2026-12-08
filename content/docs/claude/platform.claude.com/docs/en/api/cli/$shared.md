@@ -525,7 +525,7 @@ url: https://platform.claude.com/docs/en/api/cli/$shared
 
   - `user_profile_cleared_error_details: object`
 
-    Deleting a user profile removed it from the Workspace, and a user profile can't be attached to that Workspace again. Create a new Workspace for the user profile.
+    An earlier delete of a user profile removed it from the Workspace, and a user profile can't be attached to that Workspace again. Create a new Workspace for the user profile.
 
     - `error_code: "user_profile_cleared"`
 

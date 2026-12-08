@@ -41,6 +41,12 @@ List Workspaces
 
   minimum: 1, maximum: 1000
 
+- `--user-profile-id: optional array of string` (query parameter)
+
+  Only the Workspaces with one of these user profiles (`uprof_...`) attached. At most 10 IDs. `before_id` isn't accepted with this filter; page forward with `after_id`.
+
+  maxItems: 10
+
 ## Returns
 
 - `ListResponse_Workspace_: object`

@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention?sdk_languages=curl#model-specific-data-retention-requirements). Standard API calls for generating Claude responses.
+    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention?sdk_languages=cli#model-specific-data-retention-requirements). Standard API calls for generating Claude responses.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -36,7 +36,7 @@ featureMetadata:
     Microsoft Foundry: stable
 ---
 
-This page covers a [basic request](https://platform.claude.com/docs/en/build-with-claude/working-with-messages?sdk_languages=curl#basic-request-and-response), [multi-turn conversations](https://platform.claude.com/docs/en/build-with-claude/working-with-messages?sdk_languages=curl#multiple-conversational-turns), [mid-conversation system messages](https://platform.claude.com/docs/en/build-with-claude/working-with-messages?sdk_languages=curl#system-role-in-messages), [prefilling a response](https://platform.claude.com/docs/en/build-with-claude/working-with-messages?sdk_languages=curl#putting-words-in-claudes-mouth), [alternatives to a prefill](https://platform.claude.com/docs/en/build-with-claude/working-with-messages?sdk_languages=curl#alternatives-to-a-prefill), and [images in requests](https://platform.claude.com/docs/en/build-with-claude/working-with-messages?sdk_languages=curl#vision).
+This page covers a [basic request](https://platform.claude.com/docs/en/build-with-claude/working-with-messages?sdk_languages=cli#basic-request-and-response), [multi-turn conversations](https://platform.claude.com/docs/en/build-with-claude/working-with-messages?sdk_languages=cli#multiple-conversational-turns), [mid-conversation system messages](https://platform.claude.com/docs/en/build-with-claude/working-with-messages?sdk_languages=cli#system-role-in-messages), [prefilling a response](https://platform.claude.com/docs/en/build-with-claude/working-with-messages?sdk_languages=cli#putting-words-in-claudes-mouth), [alternatives to a prefill](https://platform.claude.com/docs/en/build-with-claude/working-with-messages?sdk_languages=cli#alternatives-to-a-prefill), and [images in requests](https://platform.claude.com/docs/en/build-with-claude/working-with-messages?sdk_languages=cli#vision).
 
 Anthropic offers two ways to build with Claude, each suited to different use cases:
 
@@ -45,27 +45,20 @@ Anthropic offers two ways to build with Claude, each suited to different use cas
 | **What it is** | Direct model prompting access | Pre-built, configurable agent harness that runs in managed infrastructure |
 | **Best for** | Custom agent loops and fine-grained control | Long-running tasks and asynchronous work |
 
-For complete API specifications, see the [Messages API reference](https://platform.claude.com/docs/en/api/messages/create?sdk_languages=curl). For the managed agent harness instead, see the [Claude Managed Agents overview](https://platform.claude.com/docs/en/managed-agents/overview?sdk_languages=curl).
+For complete API specifications, see the [Messages API reference](https://platform.claude.com/docs/en/api/messages/create?sdk_languages=cli). For the managed agent harness instead, see the [Claude Managed Agents overview](https://platform.claude.com/docs/en/managed-agents/overview?sdk_languages=cli).
 
 ## Basic request and response
 
 <Note>
-  The `temperature`, `top_p`, and `top_k` sampling parameters are not supported on Claude 4.7 and later models and Claude Mythos Preview, or on any model starting with [API version `2026-10-21`](https://platform.claude.com/docs/en/api/migration-2026-10-21?sdk_languages=curl#sampling-parameters). Setting them to a non-default value returns a 400 error, and starting with `2026-10-21` any value does. Omit them from request payloads and use prompting to guide the model’s behavior instead. See the [breaking changes in the migration guide](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide?sdk_languages=curl#opus-46-breaking-changes).
+  The `temperature`, `top_p`, and `top_k` sampling parameters are not supported on Claude 4.7 and later models and Claude Mythos Preview, or on any model starting with [API version `2026-10-21`](https://platform.claude.com/docs/en/api/migration-2026-10-21?sdk_languages=cli#sampling-parameters). Setting them to a non-default value returns a 400 error, and starting with `2026-10-21` any value does. Omit them from request payloads and use prompting to guide the model’s behavior instead. See the [breaking changes in the migration guide](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide?sdk_languages=cli#opus-46-breaking-changes).
 </Note>
 
 <CodeGroup>
-  ```bash cURL
-  curl https://api.anthropic.com/v1/messages \
-    -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2026-10-21" \
-    -H "content-type: application/json" \
-    -d '{
-      "model": "claude-opus-5-5",
-      "max_tokens": 1024,
-      "messages": [
-        {"role": "user", "content": "Hello, Claude"}
-      ]
-    }'
+  ```bash CLI
+  ant messages create \
+    --model claude-opus-5-5 \
+    --max-tokens 1024 \
+    --message '{role: user, content: "Hello, Claude"}'
   ```
 </CodeGroup>
 
@@ -90,29 +83,22 @@ For complete API specifications, see the [Messages API reference](https://platfo
 }
 ```
 
-Refusal responses (`stop_reason: "refusal"`) also include a `stop_details` object identifying the policy category that triggered the refusal, on every model. See [What a refusal looks like](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback?sdk_languages=curl#refusal-response) for the field reference and example handling code.
+Refusal responses (`stop_reason: "refusal"`) also include a `stop_details` object identifying the policy category that triggered the refusal, on every model. See [What a refusal looks like](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback?sdk_languages=cli#refusal-response) for the field reference and example handling code.
 
 ## Multiple conversational turns
 
 By default, the Messages API is stateless, so you send the full conversation history with each request. To continue a conversation, add the response’s `content` to `messages` as an `assistant` message. Keep it unchanged. It can hold `thinking` and `tool_use` blocks, and during tool use, those blocks must go back as they came. Then, add the next `user` message.
 
-Earlier `assistant` messages don’t have to come from Claude. You can write them yourself, as the following example does. In a request, `content` can be a string or an array of blocks. A response has an array of blocks. The last message is a special case. See [Prefilling Claude’s response](https://platform.claude.com/docs/en/build-with-claude/working-with-messages?sdk_languages=curl#putting-words-in-claudes-mouth).
+Earlier `assistant` messages don’t have to come from Claude. You can write them yourself, as the following example does. In a request, `content` can be a string or an array of blocks. A response has an array of blocks. The last message is a special case. See [Prefilling Claude’s response](https://platform.claude.com/docs/en/build-with-claude/working-with-messages?sdk_languages=cli#putting-words-in-claudes-mouth).
 
 <CodeGroup>
-  ```bash cURL
-  curl https://api.anthropic.com/v1/messages \
-    -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2026-10-21" \
-    -H "content-type: application/json" \
-    -d '{
-      "model": "claude-opus-5-5",
-      "max_tokens": 1024,
-      "messages": [
-        {"role": "user", "content": "Hello, Claude"},
-        {"role": "assistant", "content": "Hello!"},
-        {"role": "user", "content": "Can you describe LLMs to me?"}
-      ]
-    }'
+  ```bash CLI
+  ant messages create \
+    --model claude-opus-5-5 \
+    --max-tokens 1024 \
+    --message '{role: user, content: "Hello, Claude"}' \
+    --message '{role: assistant, content: "Hello!"}' \
+    --message '{role: user, content: "Can you describe LLMs to me?"}'
   ```
 </CodeGroup>
 
@@ -137,15 +123,15 @@ Earlier `assistant` messages don’t have to come from Claude. You can write the
 }
 ```
 
-With [message threads](https://platform.claude.com/docs/en/build-with-claude/message-threads?sdk_languages=curl), in beta, the API can keep the conversation so that each later request sends only the new messages. A thread is best-effort and short-lived, so your application still keeps the whole conversation. Plan for a thread to expire 5 minutes after the last response that the API stored. The API deletes every thread no more than 1 hour after its last use (see [How long a thread lasts](https://platform.claude.com/docs/en/build-with-claude/message-threads?sdk_languages=curl#lifetime)).
+With [message threads](https://platform.claude.com/docs/en/build-with-claude/message-threads?sdk_languages=cli), in beta, the API can keep the conversation so that each later request sends only the new messages. A thread is best-effort and short-lived, so your application still keeps the whole conversation. Plan for a thread to expire 5 minutes after the last response that the API stored. The API deletes every thread no more than 1 hour after its last use (see [How long a thread lasts](https://platform.claude.com/docs/en/build-with-claude/message-threads?sdk_languages=cli#lifetime)).
 
 ### System role in messages
 
-To add a new system instruction partway through a conversation, include a message with `"role": "system"` right after a user turn. That message can’t be the first entry in `messages`. This works on Claude Fable 5.2, [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview?sdk_languages=curl), Claude Fable 5.1, [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview?sdk_languages=curl), Claude Fable 5, [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview?sdk_languages=curl), Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Sonnet 5.5, and Claude Haiku 5.5. See the full [placement rules](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages?sdk_languages=curl#limitations).
+To add a new system instruction partway through a conversation, include a message with `"role": "system"` right after a user turn. That message can’t be the first entry in `messages`. This works on Claude Fable 5.2, [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview?sdk_languages=cli), Claude Fable 5.1, [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview?sdk_languages=cli), Claude Fable 5, [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview?sdk_languages=cli), Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Sonnet 5.5, and Claude Haiku 5.5. See the full [placement rules](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages?sdk_languages=cli#limitations).
 
 A mid-conversation system message has the same authority as the top-level `system` field, but because it is appended to the end of the message history, it does not invalidate any cached prefix that came before it. Use the top-level `system` field for instructions that should apply from the very first turn, and a mid-conversation system message for instructions that only become relevant later.
 
-See [Mid-conversation system messages and tool changes](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages?sdk_languages=curl) for the complete guide, including how to combine it with [prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching?sdk_languages=curl).
+See [Mid-conversation system messages and tool changes](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages?sdk_languages=cli) for the complete guide, including how to combine it with [prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching?sdk_languages=cli).
 
 ## Prefilling Claude’s response
 
@@ -155,29 +141,22 @@ Use a prefill to set how a response starts, for example, to start it in a fixed 
 
 Whether the API accepts a prefill depends on the model, not on the API version:
 
-* **Claude 4.5 and earlier models:** The API accepts a prefill unless the model is retired on the platform that you use. All requests to a retired model fail. To check a model’s status, see [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations?sdk_languages=curl).
-* **All other models:** The API returns a 400 error (see the [Prefill not supported](https://platform.claude.com/docs/en/api/errors?sdk_languages=curl#prefill-not-supported) section of the Claude API errors page). Use one of the [alternatives to a prefill](https://platform.claude.com/docs/en/build-with-claude/working-with-messages?sdk_languages=curl#alternatives-to-a-prefill) instead.
+* **Claude 4.5 and earlier models:** The API accepts a prefill unless the model is retired on the platform that you use. All requests to a retired model fail. To check a model’s status, see [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations?sdk_languages=cli).
+* **All other models:** The API returns a 400 error (see the [Prefill not supported](https://platform.claude.com/docs/en/api/errors?sdk_languages=cli#prefill-not-supported) section of the Claude API errors page). Use one of the [alternatives to a prefill](https://platform.claude.com/docs/en/build-with-claude/working-with-messages?sdk_languages=cli#alternatives-to-a-prefill) instead.
 
-Claude Opus 4.5 is deprecated on [Anthropic-operated platforms](https://platform.claude.com/docs/en/about-claude/model-deprecations?sdk_languages=curl#overview). Claude Sonnet 4.5 is retired on the same platforms. For retirement dates and recommended replacements, see [Deprecation history](https://platform.claude.com/docs/en/about-claude/model-deprecations?sdk_languages=curl#deprecation-history) on the Model deprecations page. [Partner-operated platforms](https://platform.claude.com/docs/en/about-claude/model-deprecations?sdk_languages=curl#overview) set their own retirement schedules.
+Claude Opus 4.5 is deprecated on [Anthropic-operated platforms](https://platform.claude.com/docs/en/about-claude/model-deprecations?sdk_languages=cli#overview). Claude Sonnet 4.5 is retired on the same platforms. For retirement dates and recommended replacements, see [Deprecation history](https://platform.claude.com/docs/en/about-claude/model-deprecations?sdk_languages=cli#deprecation-history) on the Model deprecations page. [Partner-operated platforms](https://platform.claude.com/docs/en/about-claude/model-deprecations?sdk_languages=cli#overview) set their own retirement schedules.
 
 The recommended replacements for Claude Opus 4.5 and Claude Sonnet 4.5 don’t accept a prefill.
 
 The following example runs on Claude Opus 4.5 and sets the format of a multiple-choice answer. The prefill, `The answer is (`, ends right before the answer’s letter so that Claude writes the letter first. Because the answer is one letter, the example also sets `max_tokens` to `1`. For a longer answer, set a higher `max_tokens`.
 
 <CodeGroup>
-  ```bash cURL
-  curl https://api.anthropic.com/v1/messages \
-    -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2026-10-21" \
-    -H "content-type: application/json" \
-    -d '{
-      "model": "claude-opus-4-5-20251101",
-      "max_tokens": 1,
-      "messages": [
-        {"role": "user", "content": "What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae"},
-        {"role": "assistant", "content": "The answer is ("}
-      ]
-    }'
+  ```bash CLI
+  ant messages create \
+    --model claude-opus-4-5-20251101 \
+    --max-tokens 1 \
+    --message '{role: user, content: "What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae"}' \
+    --message '{role: assistant, content: "The answer is ("}'
   ```
 </CodeGroup>
 
@@ -212,8 +191,8 @@ To get the full text, `The answer is (C`, join the prefill and the `text` value 
 On Claude 4.5 and earlier models, these limits apply to a prefill:
 
 * **Whitespace:** If the prefill ends with whitespace, the API returns a 400 error.
-* **Structured outputs:** If the request also sets `output_config.format`, the API returns a 400 error (see the [Feature compatibility](https://platform.claude.com/docs/en/build-with-claude/structured-outputs?sdk_languages=curl#feature-compatibility) section of the Structured outputs page).
-* **[Extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking?sdk_languages=curl):** If the request also sets `thinking.type` to `enabled`, the prefill causes no error. The API treats thinking as off, so the response has no `thinking` block.
+* **Structured outputs:** If the request also sets `output_config.format`, the API returns a 400 error (see the [Feature compatibility](https://platform.claude.com/docs/en/build-with-claude/structured-outputs?sdk_languages=cli#feature-compatibility) section of the Structured outputs page).
+* **[Extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking?sdk_languages=cli):** If the request also sets `thinking.type` to `enabled`, the prefill causes no error. The API treats thinking as off, so the response has no `thinking` block.
 
 The `message` in each 400 error says what caused it.
 
@@ -221,10 +200,10 @@ The `message` in each 400 error says what caused it.
 
 In place of a prefill, end `messages` with a `user` message. Then, choose an approach by what you want from the response:
 
-* **JSON that follows a schema:** Use [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs?sdk_languages=curl), which constrain the response to follow the schema. With an `enum` in the schema, they also constrain a value to fixed options, apart from its capitalization (see the [Invalid outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs?sdk_languages=curl#invalid-outputs) section of that page).
-* **Another output format:** Describe the format in the system prompt, which is the request’s [`system` field](https://platform.claude.com/docs/en/api/messages/create?sdk_languages=curl#create.system).
+* **JSON that follows a schema:** Use [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs?sdk_languages=cli), which constrain the response to follow the schema. With an `enum` in the schema, they also constrain a value to fixed options, apart from its capitalization (see the [Invalid outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs?sdk_languages=cli#invalid-outputs) section of that page).
+* **Another output format:** Describe the format in the system prompt, which is the request’s [`system` field](https://platform.claude.com/docs/en/api/messages/create?sdk_languages=cli#create.system).
 * **No preamble:** Ask in the system prompt for a direct answer.
-* **A continuation, fewer refusals, or a consistent role:** See the [Migrating away from prefilled responses](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices?sdk_languages=curl#migrating-away-from-prefilled-responses) section of the Prompting best practices page.
+* **A continuation, fewer refusals, or a consistent role:** See the [Migrating away from prefilled responses](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices?sdk_languages=cli#migrating-away-from-prefilled-responses) section of the Prompting best practices page.
 
 Unlike a prefill, a system prompt instruction doesn’t guarantee how the response starts, so check the response’s text in your code.
 
@@ -233,19 +212,12 @@ The following example sets an output format in the system prompt for the multipl
 Thinking is on for the example’s model even though the request has no `thinking` field. Because thinking tokens count toward `max_tokens`, the example sets `max_tokens` to `1024`, not `1`.
 
 <CodeGroup>
-  ```bash cURL
-  curl https://api.anthropic.com/v1/messages \
-    -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2026-10-21" \
-    -H "content-type: application/json" \
-    -d '{
-      "model": "claude-opus-5-5",
-      "max_tokens": 1024,
-      "system": "Answer with only the letter of the correct option.",
-      "messages": [
-        {"role": "user", "content": "What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae"}
-      ]
-    }'
+  ```bash CLI
+  ant messages create \
+    --model claude-opus-5-5 \
+    --max-tokens 1024 \
+    --system "Answer with only the letter of the correct option." \
+    --message '{role: user, content: "What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae"}'
   ```
 </CodeGroup>
 
@@ -277,68 +249,59 @@ The API returns the following response. With the SDK, the example prints only th
 }
 ```
 
-In this response, a `thinking` block comes before the `text` block, which can occur [when thinking is on](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=curl#configuring-thinking). Its `thinking` field is empty unless the request asks for a summary (see the [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=curl#controlling-thinking-display) section of the Thinking page).
+In this response, a `thinking` block comes before the `text` block, which can occur [when thinking is on](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#configuring-thinking). Its `thinking` field is empty unless the request asks for a summary (see the [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=cli#controlling-thinking-display) section of the Thinking page).
 
-Thinking tokens are billed as output tokens, so `output_tokens` is `32` for a one-letter answer. To use fewer, set a lower [effort level](https://platform.claude.com/docs/en/build-with-claude/effort?sdk_languages=curl).
+Thinking tokens are billed as output tokens, so `output_tokens` is `32` for a one-letter answer. To use fewer, set a lower [effort level](https://platform.claude.com/docs/en/build-with-claude/effort?sdk_languages=cli).
 
 To read the answer, find the `text` block by its `type`, not by its position. Then, trim the text’s whitespace and check that it’s `A`, `B`, or `C`. With the SDK, the example does both.
 
 What to do when the check fails depends on the response’s `stop_reason`:
 
 * **`max_tokens`:** The response might have no `text` block. Raise `max_tokens` and send the request again.
-* **`refusal`:** Claude declined to respond. To retry on another model, see [Refusals and fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback?sdk_languages=curl).
+* **`refusal`:** Claude declined to respond. To retry on another model, see [Refusals and fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback?sdk_languages=cli).
 * **Any other value:** Send the request again or report the failure.
 
 ## Vision
 
-Claude can read both text and images in requests. You can supply images using the `base64`, `url`, or `file` source types. The `file` source type references an image uploaded through the [Files API](https://platform.claude.com/docs/en/build-with-claude/files?sdk_languages=curl). Supported media types are `image/jpeg`, `image/png`, `image/gif`, and `image/webp`. See the [Vision](https://platform.claude.com/docs/en/build-with-claude/vision?sdk_languages=curl) guide for more details.
+Claude can read both text and images in requests. You can supply images using the `base64`, `url`, or `file` source types. The `file` source type references an image uploaded through the [Files API](https://platform.claude.com/docs/en/build-with-claude/files?sdk_languages=cli). Supported media types are `image/jpeg`, `image/png`, `image/gif`, and `image/webp`. See the [Vision](https://platform.claude.com/docs/en/build-with-claude/vision?sdk_languages=cli) guide for more details.
 
 The following example makes two separate requests with the same image, the first as `base64` and the second as a `url`. In your own code, send only one.
 
 <CodeGroup>
-  ```bash cURL
-  # Option 1: base64-encoded image
-  IMAGE_BASE64=$(curl "https://platform.claude.com/docs/images/vision-example.jpg" | base64 | tr -d '\n')
+  ```bash CLI
+  # Option 1: base64-encoded image (CLI auto-encodes binary @file refs)
+  curl -s "https://platform.claude.com/docs/images/vision-example.jpg" \
+    -o ./vision-example.jpg
 
-  curl https://api.anthropic.com/v1/messages \
-    -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2026-10-21" \
-    -H "content-type: application/json" \
-    -d @- <<EOF
-  {
-    "model": "claude-opus-5-5",
-    "max_tokens": 1024,
-    "messages": [
-      {"role": "user", "content": [
-        {"type": "image", "source": {
-          "type": "base64",
-          "media_type": "image/jpeg",
-          "data": "$IMAGE_BASE64"
-        }},
-        {"type": "text", "text": "What is in the above image?"}
-      ]}
-    ]
-  }
-  EOF
+  ant messages create <<'YAML'
+  model: claude-opus-5-5
+  max_tokens: 1024
+  messages:
+    - role: user
+      content:
+        - type: image
+          source:
+            type: base64
+            media_type: image/jpeg
+            data: "@./vision-example.jpg"
+        - type: text
+          text: What is in the above image?
+  YAML
 
   # Option 2: URL-referenced image
-  curl https://api.anthropic.com/v1/messages \
-    -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2026-10-21" \
-    -H "content-type: application/json" \
-    -d '{
-      "model": "claude-opus-5-5",
-      "max_tokens": 1024,
-      "messages": [
-        {"role": "user", "content": [
-          {"type": "image", "source": {
-            "type": "url",
-            "url": "https://platform.claude.com/docs/images/vision-example.jpg"
-          }},
-          {"type": "text", "text": "What is in the above image?"}
-        ]}
-      ]
-    }'
+  ant messages create <<'YAML'
+  model: claude-opus-5-5
+  max_tokens: 1024
+  messages:
+    - role: user
+      content:
+        - type: image
+          source:
+            type: url
+            url: https://platform.claude.com/docs/images/vision-example.jpg
+        - type: text
+          text: What is in the above image?
+  YAML
   ```
 </CodeGroup>
 
@@ -366,27 +329,27 @@ The following example makes two separate requests with the same image, the first
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Stop reasons and fallback" icon="list" href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons?sdk_languages=curl">
+  <Card title="Stop reasons and fallback" icon="list" href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons?sdk_languages=cli">
     Handle each `stop_reason` value and decide what to do when a response ends.
   </Card>
 
-  <Card title="Tool use with Claude" icon="wrench" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview?sdk_languages=curl">
+  <Card title="Tool use with Claude" icon="wrench" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview?sdk_languages=cli">
     Give Claude tools to call external services and APIs from within the Messages API.
   </Card>
 
-  <Card title="Computer use tool" icon="computer" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool?sdk_languages=curl">
+  <Card title="Computer use tool" icon="computer" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool?sdk_languages=cli">
     Control desktop computer environments with the Messages API.
   </Card>
 
-  <Card title="Browser use tool" icon="browser" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-tool?sdk_languages=curl">
+  <Card title="Browser use tool" icon="browser" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-tool?sdk_languages=cli">
     Let Claude navigate, read, and interact with webpages in a browser you run.
   </Card>
 
-  <Card title="Structured outputs" icon="code-brackets" href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs?sdk_languages=curl">
+  <Card title="Structured outputs" icon="code-brackets" href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs?sdk_languages=cli">
     Get guaranteed, schema-validated JSON output from Claude.
   </Card>
 
-  <Card title="Task budgets" icon="gauge" href="https://platform.claude.com/docs/en/build-with-claude/task-budgets?sdk_languages=curl">
+  <Card title="Task budgets" icon="gauge" href="https://platform.claude.com/docs/en/build-with-claude/task-budgets?sdk_languages=cli">
     Set an advisory token budget across a full agentic loop with `output_config.task_budget`.
   </Card>
 </CardGroup>
@@ -401,11 +364,11 @@ Available
 
 ### Data handling
 
-[Data handling overview](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention?sdk_languages=curl#feature-eligibility)
+[Data handling overview](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention?sdk_languages=cli#feature-eligibility)
 
 | Item | Zero data retention | HIPAA |
 | ----- | ----- | ----- |
-| Status | Eligible (excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention?sdk_languages=curl#model-specific-data-retention-requirements)) | Eligible |
+| Status | Eligible (excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention?sdk_languages=cli#model-specific-data-retention-requirements)) | Eligible |
 | Details | Standard API calls for generating Claude responses. | — |
 
 Applicable endpoints:

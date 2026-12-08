@@ -39,8 +39,6 @@ Install the plugin from the surface you're on instead:
 * **VS Code extension**: use the **VS Code** tab under [Install a plugin](./install.md#install-a-plugin)
 * **A terminal you have access to**: run `claude` and type `/plugin` there, or run `claude plugin install <plugin>@<marketplace>` in your shell without starting a session
 
-When a terminal install works, `/plugin` prints an install summary that starts with `✓ Installed <plugin>.` and `claude plugin install` prints `Installed plugin: <plugin>@<marketplace>`.
-
 ### `zsh: no such file or directory: /plugin`
 
 You typed `/plugin ...` at a shell prompt, and the shell reported that no file named `/plugin` exists. Bash reports `bash: /plugin: No such file or directory`.
@@ -57,7 +55,7 @@ Then, at the Claude Code prompt:
 /plugin install <plugin>@<marketplace>
 ```
 
-A successful install prints a summary that starts with `✓ Installed <plugin>.` If the install itself then fails, its message is under [Add a marketplace](#add-a-marketplace) or [Install a plugin](#install-a-plugin).
+If the install fails, find the message under [Add a marketplace](#add-a-marketplace) or [Install a plugin](#install-a-plugin).
 
 To install from the shell without starting a session, run `claude plugin install <plugin>@<marketplace>` instead.
 
@@ -386,8 +384,6 @@ Without a marketplace name, `claude plugin install` searches the catalogs it alr
 ```text theme={null}
 /plugin install <name>@<marketplace>
 ```
-
-When the install works, you see `✓ Installed <plugin>.` in a session.
 
 If you don't know which marketplace lists the plugin, run `/plugin marketplace list` for the marketplaces you have, and browse **Discover** in `/plugin` for the plugin name.
 
@@ -1076,7 +1072,7 @@ You ran `claude plugin validate <path>`, or `/plugin validate <path>` in a sessi
 
 The validator reads the manifest at the path you give it: `.claude-plugin/plugin.json` for a plugin directory, `.claude-plugin/marketplace.json` for a marketplace directory, or both for a directory that holds both. For a marketplace, it prefixes problems in an entry's own manifest with the entry index, as `plugins[1] plugin.json → json: ...`. Before v2.1.289, Claude Code validated a directory that holds both as a marketplace alone.
 
-The table covers the messages that stop validation and two warnings, `No frontmatter block found` and `Unknown field '<key>'`, which stop it only when you pass `--strict`. Other warnings, such as a missing description, aren't listed.
+This table lists some of the messages `claude plugin validate` prints, including `No frontmatter block found` and `Unknown field '<key>'`, two warnings that fail validation only with `--strict`:
 
 | Message | Cause | Fix |
 | :- | :- | :- |
