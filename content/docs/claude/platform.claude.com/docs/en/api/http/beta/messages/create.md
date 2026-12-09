@@ -121,9 +121,13 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
+  - `"ce-connectors-2026-09-16"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -3220,12 +3224,6 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                         - `"claude-haiku-4-5-20251001"`
 
-                        - `"claude-mythos-preview"`
-
-                          **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                          New class of intelligence, strongest in coding and cybersecurity
-
                         - `"claude-opus-4-5"`
 
                           **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
@@ -4351,11 +4349,9 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
 - `output_format: optional BetaJSONOutputFormat or null`
 
-  **Deprecated**
+  **Deprecated**: Use `output_config.format` instead. This parameter will be removed in a future release.
 
-  Deprecated: Use `output_config.format` instead. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs?sdk_languages=http)
-
-  A schema to specify Claude's output format in responses. This parameter will be removed in a future release.
+  A schema to specify Claude's output format in responses. `output_config.format` replaces this parameter. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs?sdk_languages=http)
 
 ## Returns
 
@@ -7162,12 +7158,6 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                     - `"claude-haiku-4-5-20251001"`
 
-                    - `"claude-mythos-preview"`
-
-                      **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                      New class of intelligence, strongest in coding and cybersecurity
-
                     - `"claude-opus-4-5"`
 
                       **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
@@ -8582,6 +8572,18 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 
   The longest side of one or more images in the request exceeds the image size limit. Scale each image in `paths` so that neither side exceeds `max_side_length_pixels`, or remove it, then retry.
 
+- `inference_geo_required` (HTTP status 400)
+
+  The request sets no `inference_geo`, and its workspace has no default inference geo that the request can use. Set `inference_geo` on the request, or set the workspace's default.
+
+- `media_download_failed` (HTTP status 400)
+
+  One or more images or documents in the request could not be downloaded from their URLs, and trying again is not expected to help. Fix the URL of each block in `paths`, send its content another way, or remove it, then retry.
+
+- `media_processing_failed` (HTTP status 400)
+
+  The content of one or more images or documents in the request is corrupt, is not the kind of file that the block takes, or cannot be rendered. Replace or remove each block in `paths`, then retry. Token counting stops at the first PDF that fails, and then lists only that block.
+
 - `organization_on_hold` (HTTP status 400)
 
   Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
@@ -8597,6 +8599,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 - `request_body_encoding_unsupported` (HTTP status 400)
 
   The request's `Content-Encoding` is not supported.
+
+- `request_json_values_limit_exceeded` (HTTP status 400)
+
+  The request body holds more JSON values than the limit. Each string, number, boolean, null, array and object counts, at any depth; object keys do not. Send a request with fewer values.
 
 - `thread_already_continued` (HTTP status 400)
 
@@ -8633,6 +8639,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 - `linked_organization_spend_limit_reached` (HTTP status 402)
 
   The organization linked to the request's user profile has reached a spend limit that it set, or lacks credit for the request. The response does not say which applies.
+
+- `linked_billing_required` (HTTP status 403)
+
+  The organization can only send requests that are billed to a customer through Linked billing. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
 
 - `user_profile_billing_not_authorized` (HTTP status 403)
 
@@ -8672,7 +8682,7 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 
 - `storage_not_ready` (HTTP status 503)
 
-  This workspace isn't ready yet: it's still being connected to its storage. Try again in a minute.
+  This workspace's storage isn't ready. Try again in a minute. If it still isn't ready after 10 minutes, check its status under Storage destinations in the Claude Console, then contact your Anthropic account team.
 
 - `compaction_unavailable` (HTTP status 529)
 
@@ -8710,8 +8720,14 @@ curl https://api.anthropic.com/v1/messages \
               "input_schema": {
                 "type": "object",
                 "properties": {
-                  "location": "bar",
-                  "unit": "bar"
+                  "location": {
+                    "description": "The city and state, e.g. San Francisco, CA",
+                    "type": "string"
+                  },
+                  "unit": {
+                    "description": "Unit for the output - one of (celsius, fahrenheit)",
+                    "type": "string"
+                  }
                 },
                 "required": [
                   "location"

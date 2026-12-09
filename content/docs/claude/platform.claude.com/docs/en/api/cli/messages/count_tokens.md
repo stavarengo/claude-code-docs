@@ -1127,12 +1127,6 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
   - `"claude-haiku-4-5-20251001"`
 
-  - `"claude-mythos-preview"`
-
-    **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-    New class of intelligence, strongest in coding and cybersecurity
-
   - `"claude-opus-4-5"`
 
     **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
@@ -3011,6 +3005,14 @@ Each code below is the value of `error.details.error_code` in the response body.
 
   The `compaction` block's `tool_changes` differs from what was returned with the block.
 
+- `document_text_limit_exceeded` (HTTP status 400)
+
+  The request's PDFs hold too much text, or its cited documents and web search results could be split into too many sentences. Send less text.
+
+- `media_processing_failed` (HTTP status 400)
+
+  The content of one or more images or documents in the request is corrupt, is not the kind of file that the block takes, or cannot be rendered. Replace or remove each block in `paths`, then retry. Token counting stops at the first PDF that fails, and then lists only that block.
+
 - `organization_on_hold` (HTTP status 400)
 
   Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
@@ -3026,6 +3028,10 @@ Each code below is the value of `error.details.error_code` in the response body.
 - `request_body_encoding_unsupported` (HTTP status 400)
 
   The request's `Content-Encoding` is not supported.
+
+- `request_json_values_limit_exceeded` (HTTP status 400)
+
+  The request body holds more JSON values than the limit. Each string, number, boolean, null, array and object counts, at any depth; object keys do not. Send a request with fewer values.
 
 - `tool_name_conflict` (HTTP status 400)
 

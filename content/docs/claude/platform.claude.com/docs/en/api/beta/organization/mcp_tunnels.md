@@ -152,9 +152,13 @@ archived tunnels are excluded unless `include_archived` is set.
 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
+  - `"ce-connectors-2026-09-16"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -396,9 +400,13 @@ Retrieve a single tunnel in the caller's organization by ID.
 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
+  - `"ce-connectors-2026-09-16"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -636,9 +644,13 @@ tunnel returns the existing record unchanged.
 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
+  - `"ce-connectors-2026-09-16"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -887,9 +899,13 @@ access logs.
 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
+  - `"ce-connectors-2026-09-16"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -1110,9 +1126,13 @@ restarted after rotation must use the new value. An optional
 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
+  - `"ce-connectors-2026-09-16"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -1407,9 +1427,13 @@ holds at most two non-archived certificates.
 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
+  - `"ce-connectors-2026-09-16"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -1687,9 +1711,13 @@ Archived certificates are excluded unless `include_archived` is set.
 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
+  - `"ce-connectors-2026-09-16"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -1935,9 +1963,13 @@ Retrieve a single certificate registered on a tunnel by ID.
 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
+  - `"ce-connectors-2026-09-16"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -2178,9 +2210,13 @@ certificate is added.
 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
+  - `"ce-connectors-2026-09-16"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 

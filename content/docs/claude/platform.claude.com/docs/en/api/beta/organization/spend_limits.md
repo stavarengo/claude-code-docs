@@ -127,9 +127,13 @@ Anthropic account team.
 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
+  - `"ce-connectors-2026-09-16"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -676,7 +680,7 @@ come in a fixed order that is not creation order.
 
   Opaque cursor from a previous response's `next_page` field.
 
-- `scope_type: optional array of "organization" or "organization_service" or "rbac_group" or 4 more`
+- `"scope_type[]": optional array of "organization" or "organization_service" or "rbac_group" or 4 more`
 
   Return only limits with these scope types. Omit for all. A scope type that doesn't apply to the organization gets a 400 error.
 
@@ -808,9 +812,13 @@ come in a fixed order that is not creation order.
 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
+  - `"ce-connectors-2026-09-16"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -1519,7 +1527,7 @@ organizations.
 
   Opaque cursor from a previous response's `next_page` field.
 
-- `period: optional array of BetaSpendLimitPeriod`
+- `"period[]": optional array of BetaSpendLimitPeriod`
 
   Restrict the report to these limit periods. Omit to return one row per period each member resolves a spend limit for.
 
@@ -1531,7 +1539,7 @@ organizations.
 
   - `"weekly"`
 
-- `user_ids: optional array of string`
+- `"user_ids[]": optional array of string`
 
   Restrict the report to these members, by tagged user ID (`user_...`). At most 100 entries.
 
@@ -1780,7 +1788,7 @@ Requests whose requester is no longer a member are excluded.
 
 #### Query parameters
 
-- `actor_ids: optional array of string`
+- `"actor_ids[]": optional array of string`
 
   Filter by requester, as `user_...` tagged IDs.
 
@@ -1792,7 +1800,7 @@ Requests whose requester is no longer a member are excluded.
 
   Opaque cursor from a previous response's `next_page`.
 
-- `status: optional array of BetaSpendLimitIncreaseRequestStatus`
+- `"status[]": optional array of BetaSpendLimitIncreaseRequestStatus`
 
   Filter by status. Omit to return all.
 

@@ -214,7 +214,7 @@ Enterprise plan. Requires an API key with the `read:analytics` scope.
 
 ```bash
 ant beta:organization:analytics:summaries list \
-  --starting-date ''\''2019-12-27'\'''
+  --starting-date ''\''2026-09-01'\'''
 ```
 
 ### Response (200)

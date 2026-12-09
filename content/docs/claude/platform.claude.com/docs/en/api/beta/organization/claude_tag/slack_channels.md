@@ -119,9 +119,13 @@ Set a Slack channel up for Claude Tag and return it with its identifier. If the 
 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
+  - `"ce-connectors-2026-09-16"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -722,9 +726,13 @@ List the set-up Slack channels of one Slack workspace, newest first by `created_
 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
+  - `"ce-connectors-2026-09-16"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -1011,10 +1019,11 @@ Each code below is the value of `error.details.error_code` in the response body.
 ### Example
 
 ```bash
-curl https://api.anthropic.com/v1/organizations/claude_tag/slack_channels \
+curl -G https://api.anthropic.com/v1/organizations/claude_tag/slack_channels \
     -H 'anthropic-version: 2026-10-21' \
     -H 'anthropic-beta: experimental-claude-tag-2026-10-21' \
-    -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
+    -d 'slack_workspace_id=slack_workspace_id'
 ```
 
 #### Response (200)
@@ -1203,9 +1212,13 @@ Get one Slack channel and its settings. By default `settings` holds what the cha
 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
+  - `"ce-connectors-2026-09-16"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -1669,9 +1682,13 @@ Change the settings a Slack channel stores. The update is partial: a setting lef
 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
+  - `"ce-connectors-2026-09-16"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -2227,9 +2244,13 @@ Remove a Slack channel from Claude Tag. This deletes the channel's stored settin
 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
+  - `"ce-connectors-2026-09-16"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 

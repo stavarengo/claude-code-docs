@@ -21,7 +21,7 @@ List the organization's External Storage, newest first.
 
   Opaque cursor from a previous response's `next_page`.
 
-- `user_profile_ids: optional array of string`
+- `"user_profile_ids[]": optional array of string`
 
   Returns only External Storage bound to one of these user profile IDs (`uprof_...`). An empty entry matches storage bound to no user profile. At most 10 entries, counting repeats.
 
@@ -135,9 +135,13 @@ List the organization's External Storage, newest first.
 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
+  - `"ce-connectors-2026-09-16"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 

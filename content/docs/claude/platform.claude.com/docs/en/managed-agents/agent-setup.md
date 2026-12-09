@@ -213,7 +213,7 @@ The preceding example supplies `version`, so the update only applies if the agen
 
 * **`model`, `system`, `name`, and `description`** are replaced with the new value. To clear `system` or `description`, pass `null`. Every agent needs a `model` and a `name`, so those two can’t be cleared. When you supply `model`, it replaces the stored object as a whole, so `model` fields that you omit aren’t kept. For example, supplying `model` without `inference_geo` clears the agent’s inference geo pin. The one exception to this rule is `effort`. If the model `id` is unchanged, omitting `effort` leaves the stored effort level unchanged. If you change the model `id`, an omitted `effort` resets to the new model’s default.
 
-* **Array fields** (`tools`, `mcp_servers`, `skills`) are fully replaced by the new array. To clear an array field entirely, pass `null` or an empty array.
+* **Array fields** (`tools`, `mcp_servers`, `skills`) take the new array, which fully replaces the stored one. To clear an array field entirely, pass an empty array or null. For example, to clear `tools`, pass `null`.
 
 * **`multiagent`** updates merge or replace, depending on the type:
 

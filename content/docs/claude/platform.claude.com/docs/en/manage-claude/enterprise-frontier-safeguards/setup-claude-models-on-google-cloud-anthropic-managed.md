@@ -24,6 +24,12 @@ First, decide which [workspaces](https://platform.claude.com/docs/en/manage-clau
 
 If your organization has a Legacy Zero Data Retention (ZDR) arrangement, use a new workspace for EFS, and select the **Enterprise Frontier Safeguards** card as you create it. In the Claude Console, you can’t select that card for an existing workspace on **Legacy ZDR**.
 
+<Warning>
+  EFS is not a [HIPAA-eligible service](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention?sdk_languages=cli#hipaa-readiness) and is not covered under your Business Associate Agreement (BAA). Do not send protected health information (PHI) to a workspace that uses EFS.
+</Warning>
+
+For workloads with PHI, use a separate organization with HIPAA readiness turned on.
+
 Finally, answer these questions:
 
 <AccordionGroup>
@@ -70,12 +76,13 @@ Accepting the terms changes more than the workspaces you plan to use. Read these
 
 <AccordionGroup>
   <Accordion title="You can’t turn off Access Transparency once it’s on">
-    [Access Transparency](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency?sdk_languages=cli#check-access-transparency) records Anthropic personnel access to [the data that it covers](https://platform.claude.com/docs/en/manage-claude/access-transparency?sdk_languages=cli#what-access-transparency-covers). When it turns on depends on where you use Claude:
+    [Access Transparency](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency?sdk_languages=cli#check-access-transparency) records Anthropic personnel access to [the data that it covers](https://platform.claude.com/docs/en/manage-claude/access-transparency?sdk_languages=cli#what-access-transparency-covers). When it turns on, and for which workspaces, depends on where you use Claude:
 
-    * On Claude Platform or Claude Models on Google Cloud (Anthropic managed), it turns on the first time you start connecting a bucket, attach a customer-managed key, or turn off Anthropic Human Review. If a workspace already has a key, a bucket, or Anthropic Human Review off, Access Transparency turns on when you get access.
-    * On Claude Platform on AWS, it turns on when you get access.
+    * **Claude Platform or Claude Models on Google Cloud (Anthropic managed):** It turns on for your whole organization the first time you start connecting a bucket, attach a customer-managed key, or turn off Anthropic Human Review.
+    * **Claude Platform on AWS:** It turns on for one workspace at a time, when you turn on EFS for the workspace or attach a customer-managed key to it.
+    * **All three, when you get access to EFS:** It turns on for your whole organization if a workspace already has a customer-managed key, a bucket, or Anthropic Human Review off.
 
-    Once it’s on, it’s on for every workspace in the organization. If another Claude Console organization under the same [parent organization](https://platform.claude.com/docs/en/manage-claude/compliance-api-access?sdk_languages=cli#which-key-do-you-need) has Access Transparency, now or later, you can’t turn it off in that organization either. An organization linked to your Verification Portal profile, now or later, can also get Access Transparency. To find out which of your organizations have Access Transparency, ask your Anthropic account team.
+    If another Claude Console organization under the same [parent organization](https://platform.claude.com/docs/en/manage-claude/compliance-api-access?sdk_languages=cli#which-key-do-you-need) has Access Transparency, now or later, you can’t turn it off in that organization either. An organization linked to your Verification Portal profile, now or later, can also get Access Transparency. To find out which of your organizations and workspaces have Access Transparency, ask your Anthropic account team.
   </Accordion>
 
   <Accordion title="The Compliance API turns on and starts recording activity">
@@ -106,6 +113,8 @@ Cloud Audit Logs doesn’t record some changes that you make on the Data retenti
 ## 2. Turn on EFS for a workspace
 
 To turn on Enterprise Frontier Safeguards, create a workspace. Then, select the **Enterprise Frontier Safeguards** card and your storage, add your own key if you use one, and save once.
+
+If your organization has both a [Legacy Zero Data Retention (ZDR)](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/faq?sdk_languages=cli#glossary) arrangement and a Business Associate Agreement (BAA) with Anthropic, you have one more step. Each time you turn on EFS for a workspace, the Claude Console shows a required checkbox about protected health information.
 
 <Steps>
   <Step title="Create a workspace">

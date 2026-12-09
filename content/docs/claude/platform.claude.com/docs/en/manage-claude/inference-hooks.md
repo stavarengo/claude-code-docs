@@ -27,6 +27,36 @@ The following diagram traces one example (a Cowork request where Claude also cal
 
 <Frame>
   ![Flow diagram: the prompt, the tool call, and the tool result are each checked by the AI security server; the response is not](https://platform.claude.com/docs/images/inference-hooks-flow-2.svg)
+
+  * Hooked flows, highlighted
+  * Highlighted flows are checked by your security server before Claude Inference uses them.
+  * Legend
+    * Highlighted: hooked. Sent for validation to the AI server.
+    * Grey: not hooked today.
+  * Components
+    * Application / Harness Cowork
+    * Claude Inference
+      * Anthropic-hosted
+    * MCP connector
+      * O365
+  * Steps, in order
+    * 1
+      * Prompt
+      * “Find my calendar for tomorrow”
+      * Hooked: from Application / Harness to Claude Inference
+    * 2 Tool call
+      * “Check calendar”
+      * New
+      * Requires tool call setting
+      * Hooked: from Claude Inference to MCP connector
+    * 3
+      * Tool result
+      * “Return meetings”
+      * Hooked: from MCP connector to Claude Inference
+    * 4
+      * Response
+      * “Schedule for tomorrow”
+      * Not hooked today: from Claude Inference to Application / Harness
 </Frame>
 
 A verdict is a small JSON object: `{"action": "allow"}` lets the request proceed, and a deny carries the user-facing reason. For the full verdict schema, see [Return a verdict](https://platform.claude.com/docs/en/manage-claude/inference-hooks-endpoint?sdk_languages=cli#return-a-verdict).
@@ -72,6 +102,8 @@ The steps depend on the app:
 
 * Prompt frames can hold an attachment’s metadata and extracted text, with no raw file or image bytes. So, prompt checks don’t inspect image-only content, for example a screenshot of a document.
 * File checks don’t cover every upload or every way that content reaches Claude; see [What a file check doesn’t cover](https://platform.claude.com/docs/en/manage-claude/inference-hooks-file-checks?sdk_languages=cli#what-a-file-check-doesnt-cover).
+* The transcript might hold only the parts of a document that Claude reads as text.
+* System prompts are never sent. Content that a user provides outside a message, such as saved preferences, project instructions, project documents, or selected code, might not be inspected.
 * Verdicts are allow or deny. Rewriting or redacting a prompt is not supported.
 * Claude Platform organizations (API access through the Platform) are out of scope.
 

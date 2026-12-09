@@ -361,7 +361,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
 ```bash
 ant beta:organization:analytics:user-cost-report list \
-  --starting-at ''\''2019-12-27T18:11:19.117Z'\'''
+  --starting-at ''\''2026-09-01T00:00:00Z'\'''
 ```
 
 ### Response (200)

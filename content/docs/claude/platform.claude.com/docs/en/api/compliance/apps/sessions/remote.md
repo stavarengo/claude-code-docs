@@ -41,13 +41,13 @@ returned, and the error does not say which organization it is.
 
   - `gt: optional string`
 
-    Filter remote sessions created after this time (RFC 3339 format)
+    Filter remote sessions created after this time (RFC 3339 format). See `created_at.gte` for polling advice.
 
     format: date-time
 
   - `gte: optional string`
 
-    Filter remote sessions created at or after this time (RFC 3339 format)
+    Filter remote sessions created at or after this time (RFC 3339 format). A session can join the list some time after its `created_at`, behind sessions already returned, so when polling, start each window well before the previous poll began and deduplicate by `id`. An overlap does not cover every such session; omit the time filters to list those too.
 
     format: date-time
 
@@ -79,7 +79,7 @@ returned, and the error does not say which organization it is.
 
   - `"updated_at"`
 
-- `organization_ids: optional array of string`
+- `"organization_ids[]": optional array of string`
 
   Filter to specific child organization identifiers. Omit to enumerate every child organization the key may read.
 
@@ -89,7 +89,7 @@ returned, and the error does not say which organization it is.
 
   Opaque pagination token from a previous response's `next_page` field. Pass this to retrieve the next page of results. Clients should treat this value as an opaque string and not attempt to parse or interpret its contents, as the format may change without notice.
 
-- `project_ids: optional array of string`
+- `"project_ids[]": optional array of string`
 
   Filter to the sessions of up to 10 projects. Takes only the ID of a project whose `is_coordinated` is true; any other project's ID is a 400. Also a 400 when the projects hold more than 5,000 sessions between them. Requires exactly one organization; cannot be combined with `user_ids[]`.
 
@@ -109,7 +109,7 @@ returned, and the error does not say which organization it is.
 
     format: date-time
 
-- `user_ids: optional array of string`
+- `"user_ids[]": optional array of string`
 
   Filter to sessions owned by specific users (max 10 per request). Agent-owned sessions are excluded when this filter is set.
 

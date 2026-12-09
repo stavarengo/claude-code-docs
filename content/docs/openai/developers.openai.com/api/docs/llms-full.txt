@@ -4753,7 +4753,7 @@ Add the OpenAI SDK to your Maven project's `pom.xml`:
 <dependency>
   <groupId>com.openai</groupId>
   <artifactId>openai-java</artifactId>
-  <version>${apiReferencePackageVersions.java}</version>
+  <version>5.0.0</version>
 </dependency>
 ```
 
@@ -41403,7 +41403,7 @@ The table below indicates when application state is stored for each endpoint. Ze
 
 #### `/v1/chat/completions`
 
-- Audio outputs application state is stored for 1 hour to enable [multi-turn conversations](https://developers.openai.com/api/docs/guides/audio).
+- OpenAI stores audio output as application state for up to 24 hours. You can reuse the audio ID in [multi-turn conversations](https://developers.openai.com/api/docs/guides/audio) for 1 hour after generation.
 - When Zero Data Retention is enabled for an organization, the `store` parameter will always be treated as `false`, even if the request attempts to set the value to `true`.
 - See [image and file inputs](#image-and-file-inputs).
 - Prompt caching may store encrypted key/value tensors in GPU-local storage as application state. This data is stored on the local GPU machines and is not retained after the 24-hour expiration. For `gpt-5.5` and `gpt-5.5-pro`, setting `prompt_cache_retention` to `in_memory` returns an error. For GPT-5.6 models and later model families, `prompt_cache_options.ttl` controls the minimum cache lifetime, not this maximum application-state retention period. To learn more, see the [prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching#prompt-cache-retention).
@@ -68037,7 +68037,7 @@ Choose the model, voice, and delegation mode when you create the session. Give t
 
 ### Voice options
 
-Choose a voice when you create the session. Set `audio.output.voice` to the API name, such as `"quartz"`. GPT-Live includes these additional voice options:
+Choose a voice when you create the session. Set `audio.output.voice` to the API name, such as `"luciernaga"` for Luciérnaga. You can use any API name in the table, including those omitted from the schema suggestions.
 
 | Voice      | API name     | Language   | Regional influence | Presentation | Source    |
 | ---------- | ------------ | ---------- | ------------------ | ------------ | --------- |
@@ -73432,6 +73432,27 @@ Compare the migrated assistant with representative conversations from your curre
 - **Failures and reconnects:** Test tool errors, lost results, and disconnects. If a booking request loses its response, check whether the booking succeeded before retrying. Start the next voice session with the saved task context and verify that it continues from the established outcome.
 
 Use [Reduce backend latency](https://developers.openai.com/api/docs/guides/live-delegation#reduce-backend-latency) to tune the migrated backend. Compare useful spoken response time and task success with the [voice agent evaluation Cookbook](https://developers.openai.com/cookbook/examples/audio/voice_agent_evaluation), and use [Cost optimization](https://developers.openai.com/api/docs/guides/voice-latency-cost) to compare usage and cost.
+
+---
+
+# Migrate to OpenAI SDK v5 for Java
+
+OpenAI SDK v5 changes how Java applications read model properties and removes the retired Assistants, Threads, Evals, and Videos clients.
+
+## Upgrade your dependency
+
+Update the full SDK dependency to `com.openai:openai-java:5.0.0`. If your application only uses the stable Responses API, v5 also offers `com.openai:openai-java-responses`. If you use more than one OpenAI Java SDK artifact, align their versions with `com.openai:openai-java-bom`. See the [Responses package setup guide](https://github.com/openai/openai-java/blob/v5.0.0/docs/v5-migration/v5-responses-package.md) for Maven and Gradle configuration.
+
+The SDK runs on Java 8 or later. Kotlin applications need a Kotlin compiler version of 2.3.0 or later. If your build pins Jackson or OkHttp, check the [v5 dependency versions](https://github.com/openai/openai-java/blob/v5.0.0/docs/v5-migration/README.md#java-and-kotlin-dependencies).
+
+## Update calls and tests
+
+1. **Read model properties.** Model property access methods such as `response.id()` now return `Optional`. Use `response.idOrThrow()` when your code requires a value. Use a method that returns `Optional` when your code can handle a missing value.
+1. **Replace retired client calls.** Move Assistants and Threads workflows to [Responses and Conversations](https://developers.openai.com/api/docs/assistants/migration). Remove calls to `videos()`.
+1. **Move hosted evaluations to Promptfoo.** The Evals API shut down, and v5 removes `client.evals()`. Follow the [Evals migration guide](https://developers.openai.com/api/docs/guides/evals). Continue using `client.fineTuning().alpha().graders()` for fine-tuning graders.
+1. **Rebuild and test your application.** Check comparisons and assertions involving model property access methods. For example, comparing an `Optional<String>` with a string still compiles, but the comparison returns false.
+
+For changes to structured outputs, enums, streaming, Realtime, and other SDK surfaces, read the [OpenAI SDK v5 migration guide for Java](https://github.com/openai/openai-java/blob/v5.0.0/docs/v5-migration/README.md).
 
 ---
 
@@ -128886,6 +128907,7 @@ For individual arguments and import formats, use the [provider resource and data
 With the OpenAI API, you can use a [large language model](https://developers.openai.com/api/docs/models) to generate text from a prompt, as you might using [ChatGPT](https://chatgpt.com). Models can generate almost any kind of text response—like code, mathematical equations, structured JSON data, or human-like prose.
 
 Use the [Responses API](https://developers.openai.com/api/reference/resources/responses) for direct model requests like this text-generation call.
+To send a request from your terminal, see the [OpenAI CLI example](https://developers.openai.com/api/docs/libraries/openai-cli#send-your-first-request).
 
 Generate text from a simple prompt
 
@@ -158003,7 +158025,7 @@ If storage or validation issues persist after troubleshooting, [contact OpenAI S
 
 # SDKs and CLI
 
-This page covers the main ways to build with the [OpenAI API](https://developers.openai.com/api/reference/overview): official SDKs for application code, the OpenAI CLI for shell-native workflows, the Agents SDK for orchestration, or your own preferred HTTP client.
+This page covers the main ways to build with the [OpenAI API](https://developers.openai.com/api/reference/overview): official SDKs for application code, the [OpenAI CLI](https://developers.openai.com/api/docs/libraries/openai-cli) for shell-native workflows, the Agents SDK for orchestration, or your own preferred HTTP client.
 
 ## Create and export an API key
 
@@ -158172,7 +158194,7 @@ Java
 
     
 
-OpenAI provides an API helper for the Java programming language. You can include the Maven dependency using the following configuration:
+Add the OpenAI Java SDK to your project's `pom.xml`.
 
 ```xml
 <dependency>
@@ -158183,6 +158205,8 @@ OpenAI provides an API helper for the Java programming language. You can include
 ```
 
 
+
+If you're upgrading from v4, see [Migrate to OpenAI SDK v5 for Java](https://developers.openai.com/api/docs/guides/java-sdk-migration).
 
 An API request to the [Responses API](https://developers.openai.com/api/reference/resources/responses) looks like this:
 
@@ -158458,13 +158482,19 @@ Install the CLI with Homebrew:
 brew install openai/tools/openai
 ```
 
-Or install it with Go 1.25 or later:
+Or install it with Go 1.26 or later:
 
 ```bash
 go install 'github.com/openai/openai-cli/cmd/openai@latest'
 ```
 
-Older versions of the Python SDK also installed a legacy `openai` command. If you already had that package installed and the command you see does not match this guide, your shell may still be resolving the older binary. Fresh CLI installs are not affected.
+Run `go env GOBIN GOPATH` to find the installation directory.
+Use `GOBIN` if it names a directory. Otherwise, use the `bin` directory under the first `GOPATH` entry.
+Put that directory on your `PATH` before any other directory that contains `openai`.
+Run `openai --version` to check which version your shell runs.
+
+Older versions of the Python SDK also installed a command named `openai`.
+If you see an unexpected version, check for another executable, alias, or shell function named `openai`.
 
 ## Explore commands
 
@@ -158526,7 +158556,8 @@ Use Responses for text generation, structured extraction, web search, file under
 
 ### Send your first request
 
-Command:
+[Install the CLI](#installation) if you haven't already.
+[Set your API key](#authentication) before you run this command.
 
 ```bash
 openai responses create \
@@ -158535,7 +158566,8 @@ openai responses create \
 ```
 
 
-Output:
+By default, the CLI prints readable text. Add `--format json` to get the full response as JSON.
+This excerpt shows selected fields from a response for a different model.
 
 ```json
 {
@@ -158563,8 +158595,6 @@ Output:
   "...": "additional response fields omitted"
 }
 ```
-
-The CLI prints the full API response object by default. Examples on this page keep representative fields such as `id`, `status`, `model`, `output`, and `usage`, and omit the rest.
 
 Responses output can include non-message items, such as reasoning items, before the assistant message. When you need assistant text, select the message item by type instead of assuming it is always `output[0]`:
 
@@ -160813,6 +160843,8 @@ Batch
 
 The OpenAI API provides a consistent interface to state-of-the-art AI [models](https://developers.openai.com/api/docs/models) for text generation, natural language processing, computer vision, and more. Get started by creating an API Key and running your first API call. Discover how to generate text, analyze images, build agents, and more.
 
+To explore commands in your terminal, [install the OpenAI CLI](https://developers.openai.com/api/docs/libraries/openai-cli#installation).
+
 ## Create and export an API key
 
 [Create an API Key](https://platform.openai.com/api-keys)
@@ -160990,7 +161022,7 @@ Java
 
     
 
-OpenAI provides an API helper for the Java programming language. You can include the Maven dependency using the following configuration:
+Add the OpenAI Java SDK to your project's `pom.xml`.
 
 ```xml
 <dependency>
@@ -161001,6 +161033,8 @@ OpenAI provides an API helper for the Java programming language. You can include
 ```
 
 
+
+If you're upgrading from v4, see [Migrate to OpenAI SDK v5 for Java](https://developers.openai.com/api/docs/guides/java-sdk-migration).
 
 An API request to the [Responses API](https://developers.openai.com/api/reference/resources/responses) looks like this:
 

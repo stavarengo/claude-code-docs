@@ -15,9 +15,21 @@ The tenant is the caller's parent organization, or — for an organization
 with no parent — the organization itself. Returns a paginated list of
 compliance activities that can be filtered by various criteria.
 
+Some sign-in, failed sign-in, and sign-out activities, and some changes to
+the parent organization's security settings, apply to several
+organizations. The feed records a copy of such an activity for each
+organization it applies to. A key restricted to one organization returns
+that organization's copies. A copy has its own `id`, and its
+`organization_id` and `organization_uuid` identify the organization it was
+copied to. A key for the parent organization never returns copies, even
+when the request filters by `organization_ids[]`.
+
+A page can hold fewer than `limit` activities while `has_more` is `true`,
+so keep paging until `has_more` is `false`.
+
 ### Query parameters
 
-- `activity_types: optional array of "abuse_decision_received" or "account_deleted" or "account_migration_completed" or 667 more`
+- `"activity_types[]": optional array of "abuse_decision_received" or "account_deleted" or "account_migration_completed" or 669 more`
 
   Filter activities by type. See the response `data` schema for the additional fields each type returns. Cannot be combined with `exclude_activity_types[]`.
 
@@ -102,7 +114,7 @@ compliance activities that can be filtered by various criteria.
 
   - `"billing_detail_updated"`
 
-    A member changed one of the organization's billing details from Billing settings (set or removed a value, or accepted or declined a change Anthropic proposed); the value itself is not included.
+    One of the organization's billing details was changed (a value was set or removed, or a change Anthropic proposed was accepted or declined); the value itself is not included.
 
   - `"billing_emails_updated"`
 
@@ -390,7 +402,7 @@ compliance activities that can be filtered by various criteria.
 
   - `"claude_chat_updated"`
 
-    User updated the chat metadata (e.g name, model).
+    A chat's metadata, such as its name or model, was updated.
 
   - `"claude_chat_viewed"`
 
@@ -523,6 +535,10 @@ compliance activities that can be filtered by various criteria.
   - `"claude_code_team_onboarding_guide_updated"`
 
     A Claude Code team onboarding guide was created, updated, or deleted.
+
+  - `"claude_code_usage_data_deleted"`
+
+    All of the organization's Claude Code usage data was deleted from its usage analytics.
 
   - `"claude_code_user_marketplaces_updated"`
 
@@ -1419,6 +1435,10 @@ compliance activities that can be filtered by various criteria.
   - `"org_claude_code_desktop_enabled"`
 
     Organization Claude Code Desktop was enabled.
+
+  - `"org_claude_code_managed_settings_assignment_deactivated"`
+
+    A group with an assigned Claude Code managed-settings profile was deleted, so the profile no longer applies through that group.
 
   - `"org_claude_code_managed_settings_assignments_updated"`
 
@@ -2612,7 +2632,7 @@ compliance activities that can be filtered by various criteria.
 
   - `"subscription_renewed"`
 
-    A cancelled subscription was renewed.
+    A subscription was renewed.
 
   - `"subscription_resumed"`
 
@@ -2721,7 +2741,7 @@ compliance activities that can be filtered by various criteria.
 
     The amount of a workspace-level API spend limit was changed.
 
-- `actor_ids: optional array of string`
+- `"actor_ids[]": optional array of string`
 
   Filter activities by actor IDs (currently only `user_...` IDs are supported). Enumerate IDs via `GET /v1/compliance/organizations/{org_uuid}/users`.
 
@@ -2759,7 +2779,7 @@ compliance activities that can be filtered by various criteria.
 
     format: date-time
 
-- `exclude_activity_types: optional array of "abuse_decision_received" or "account_deleted" or "account_migration_completed" or 667 more`
+- `"exclude_activity_types[]": optional array of "abuse_decision_received" or "account_deleted" or "account_migration_completed" or 669 more`
 
   Exclude activities of these types. Cannot be combined with `activity_types[]`.
 
@@ -2844,7 +2864,7 @@ compliance activities that can be filtered by various criteria.
 
   - `"billing_detail_updated"`
 
-    A member changed one of the organization's billing details from Billing settings (set or removed a value, or accepted or declined a change Anthropic proposed); the value itself is not included.
+    One of the organization's billing details was changed (a value was set or removed, or a change Anthropic proposed was accepted or declined); the value itself is not included.
 
   - `"billing_emails_updated"`
 
@@ -3132,7 +3152,7 @@ compliance activities that can be filtered by various criteria.
 
   - `"claude_chat_updated"`
 
-    User updated the chat metadata (e.g name, model).
+    A chat's metadata, such as its name or model, was updated.
 
   - `"claude_chat_viewed"`
 
@@ -3265,6 +3285,10 @@ compliance activities that can be filtered by various criteria.
   - `"claude_code_team_onboarding_guide_updated"`
 
     A Claude Code team onboarding guide was created, updated, or deleted.
+
+  - `"claude_code_usage_data_deleted"`
+
+    All of the organization's Claude Code usage data was deleted from its usage analytics.
 
   - `"claude_code_user_marketplaces_updated"`
 
@@ -4161,6 +4185,10 @@ compliance activities that can be filtered by various criteria.
   - `"org_claude_code_desktop_enabled"`
 
     Organization Claude Code Desktop was enabled.
+
+  - `"org_claude_code_managed_settings_assignment_deactivated"`
+
+    A group with an assigned Claude Code managed-settings profile was deleted, so the profile no longer applies through that group.
 
   - `"org_claude_code_managed_settings_assignments_updated"`
 
@@ -5354,7 +5382,7 @@ compliance activities that can be filtered by various criteria.
 
   - `"subscription_renewed"`
 
-    A cancelled subscription was renewed.
+    A subscription was renewed.
 
   - `"subscription_resumed"`
 
@@ -5479,11 +5507,11 @@ compliance activities that can be filtered by various criteria.
 
   - `"desc"`
 
-- `organization_ids: optional array of string`
+- `"organization_ids[]": optional array of string`
 
   Filter activities by organization IDs (accepts `org_...` or organization UUID, up to 20). Enumerate IDs via `GET /v1/compliance/organizations`.
 
-- `user_ids: optional array of string`
+- `"user_ids[]": optional array of string`
 
   Alias for `actor_ids[]`, for consistency with other compliance routes. If both are provided, the lists are merged.
 
@@ -5499,7 +5527,7 @@ compliance activities that can be filtered by various criteria.
 
 ### Returns
 
-- `data: optional array of AbuseDecisionReceived or AccountDeleted or AccountMigrationCompleted or 667 more`
+- `data: optional array of AbuseDecisionReceived or AccountDeleted or AccountMigrationCompleted or 669 more`
 
   List of activity records. Each element's `type` field identifies which activity it is and which additional fields are present.
 
@@ -10124,11 +10152,13 @@ compliance activities that can be filtered by various criteria.
 
       The artifact's identifier.
 
-    - `comment_action: "activate_thread" or "create_thread" or "deactivate_thread" or 10 more`
+    - `comment_action: "activate_thread" or "asked_resolve" or "create_thread" or 11 more`
 
       The action recorded: for example a new comment thread, a reply to an existing thread, a thread resolved, reopened, or deleted, a thread's Claude activation granted or revoked, a comment's text rewritten by its author, an existing comment sent to Claude or withdrawn from Claude, or a thread resolved by a Claude session.
 
       - `"activate_thread"`
+
+      - `"asked_resolve"`
 
       - `"create_thread"`
 
@@ -12208,7 +12238,7 @@ compliance activities that can be filtered by various criteria.
 
   - `BillingDetailUpdated object`
 
-    A member changed one of the organization's billing details from Billing settings (set or removed a value, or accepted or declined a change Anthropic proposed); the value itself is not included.
+    One of the organization's billing details was changed (a value was set or removed, or a change Anthropic proposed was accepted or declined); the value itself is not included.
 
     - `type: optional "billing_detail_updated"`
 
@@ -13200,7 +13230,7 @@ compliance activities that can be filtered by various criteria.
 
     - `cascaded_agent_ids_truncated: boolean`
 
-      True when more agents were deleted in this cascade than are individually recorded. On a cascade parent event (cascaded_from_agent_id unset), cascaded_agent_ids is capped at 100. On a cascade child event (cascaded_from_agent_id set, emitted when the parent deletion failed after committing child deletions), one event is emitted per deleted child up to 100, and this field indicates additional children were deleted in the same cascade.
+      True when the request that deleted agent_id deleted more agents with it than cascaded_agent_ids lists, which is capped at 100. Always false on an event whose cascaded_from_agent_id is set.
 
     - `id: optional string`
 
@@ -13208,7 +13238,7 @@ compliance activities that can be filtered by various criteria.
 
     - `cascaded_agent_ids: optional array of string`
 
-      Agents assigned to individual Slack channels that were also deleted because agent_id was the agent assigned to their entire Slack workspace. Empty when no such agents were deleted, and always empty on a cascade child event (cascaded_from_agent_id set) — the child's siblings are recorded as their own events, not listed here. Capped at 100 entries; cascaded_agent_ids_truncated is set when the actual count exceeded the cap.
+      Agents assigned to individual Slack channels that the same request also deleted because agent_id was the agent assigned to their entire Slack workspace. Each of them normally also has an event of its own, whose cascaded_from_agent_id is this agent_id. That event can be dated later than this one. Earlier deletions may have no such events, and others may lack some. To count deleted agents without counting one twice, count distinct agent IDs across agent_id and this list. Empty when no such agents were deleted, and always empty on an event whose cascaded_from_agent_id is set. Capped at 100 entries; cascaded_agent_ids_truncated is set when more were deleted.
 
     - `cascaded_from_agent_id: optional string or null`
 
@@ -15944,7 +15974,7 @@ compliance activities that can be filtered by various criteria.
 
       - `access_mode: string`
 
-        How repository access is granted: "none" (no access), "list" (exactly the repositories in repos), or "all" — a legacy value for policies created before per-repository grants were required; it can no longer be assigned.
+        How repository access is granted: "none" (no access), "list" (exactly the repositories in repos, plus those in read_only_repo_ids for reading only), or "all" — a legacy value for policies created before per-repository grants were required; it can no longer be assigned.
 
       - `github_installation_id: number`
 
@@ -15952,7 +15982,7 @@ compliance activities that can be filtered by various criteria.
 
       - `repo_count: number`
 
-        The total number of repositories granted, including any omitted from repos.
+        The total number of repositories the profile can read and write to, including any omitted from repos.
 
       - `repos_truncated: boolean`
 
@@ -15962,13 +15992,21 @@ compliance activities that can be filtered by various criteria.
 
         The GitHub host configuration this installation belongs to. Distinguishes installations with the same numeric installation ID across github.com and GitHub Enterprise Server hosts. Absent for github.com installations.
 
+      - `read_only_repo_count: optional number or null`
+
+        The total number of repositories the profile can read but not write to. Not included when there are none.
+
+      - `read_only_repo_ids: optional array of number`
+
+        The numeric GitHub repository IDs the profile can read but not write to. They are not in repos, repo_ids or repo_count. At most 100 IDs are included; read_only_repo_count is the full number.
+
       - `repo_ids: optional array of number`
 
-        The numeric GitHub repository IDs the profile grants access to, in the same order as repos (and subject to the same 100-entry cap). These IDs are the authoritative identity of the granted repositories — access is enforced against them, not against the display names in repos.
+        The numeric GitHub repository IDs the profile can read and write to, in the same order as repos (and subject to the same 100-entry cap). These IDs are the authoritative identity of the granted repositories — access is enforced against them, not against the display names in repos.
 
       - `repos: optional array of string`
 
-        Repository names (owner/name) the profile grants access to, populated when access_mode is "list". Names are display-only labels resolved when the event was recorded and may lag a repository rename; the entries in repo_ids are the authoritative identity of the granted repositories. A repository whose name is unavailable is listed as its numeric GitHub repository ID instead. At most 100 entries are included; repos_truncated indicates when the granted set is larger.
+        Repository names (owner/name) the profile can read and write to, populated when access_mode is "list". Names are display-only labels resolved when the event was recorded and may lag a repository rename; the entries in repo_ids are the authoritative identity of the granted repositories. A repository whose name is unavailable is listed as its numeric GitHub repository ID instead. At most 100 entries are included; repos_truncated indicates when the granted set is larger.
 
     - `organization_id: optional string or null`
 
@@ -16724,7 +16762,7 @@ compliance activities that can be filtered by various criteria.
 
       - `repo_count: number`
 
-        The total number of repositories granted after the change.
+        The total number of repositories the profile can read and write to after the change.
 
       - `repos_truncated: boolean`
 
@@ -16738,21 +16776,37 @@ compliance activities that can be filtered by various criteria.
 
         How repository access was granted before the change. Present only when the access mode changed.
 
+      - `read_only_repo_count: optional number or null`
+
+        The total number of repositories the profile can read but not write to after the change. Not included when there were none before or after the change, or when the number is not known.
+
+      - `read_only_repo_ids_added: optional array of number`
+
+        The numeric GitHub repository IDs that became read-only: the profile can now read them but not write to them. A repository it could write to before is also in repo_ids_removed, unless the access mode was "all". At most 100 IDs are included; read_only_repo_ids_truncated indicates when more changed.
+
+      - `read_only_repo_ids_removed: optional array of number`
+
+        The numeric GitHub repository IDs that are no longer read-only: the profile can now write to them, or can no longer read them. At most 100 IDs are included. Empty when read_only_repo_count is not included.
+
+      - `read_only_repo_ids_truncated: optional boolean or null`
+
+        Whether read_only_repo_ids_added or read_only_repo_ids_removed was capped and omits some of the changed repositories. Not included when read_only_repo_count is not.
+
       - `repo_ids_added: optional array of number`
 
-        The numeric GitHub repository IDs added to the granted set, in the same order as repos_added (and subject to the same 100-entry cap). These IDs are the authoritative identity of the added repositories — access is enforced against them, not against the display names in repos_added.
+        The numeric GitHub repository IDs of the added repositories, in the same order as repos_added (and subject to the same 100-entry cap). These IDs are the authoritative identity of the added repositories — access is enforced against them, not against the display names in repos_added.
 
       - `repo_ids_removed: optional array of number`
 
-        The numeric GitHub repository IDs removed from the granted set, in the same order as repos_removed (and subject to the same 100-entry cap). These IDs are the authoritative identity of the removed repositories.
+        The numeric GitHub repository IDs of the removed repositories, in the same order as repos_removed (and subject to the same 100-entry cap). These IDs are the authoritative identity of the removed repositories.
 
       - `repos_added: optional array of string`
 
-        Repository names (owner/name) added to the granted set. Names are display-only labels resolved when the event was recorded and may lag a repository rename; the entries in repo_ids_added are the authoritative identity of the added repositories. A repository whose name is unavailable is listed as its numeric GitHub repository ID instead. At most 100 entries are included; repos_truncated indicates when more were added. Empty when the change involves "all" access, which grants every repository regardless of any explicit list.
+        Repository names (owner/name) the profile can now read and write to. Names are display-only labels resolved when the event was recorded and may lag a repository rename; the entries in repo_ids_added are the authoritative identity of the added repositories. A repository whose name is unavailable is listed as its numeric GitHub repository ID instead. At most 100 entries are included; repos_truncated indicates when more were added. Empty when the change involves "all" access, which grants every repository regardless of any explicit list.
 
       - `repos_removed: optional array of string`
 
-        Repository names (owner/name) removed from the granted set. Same rendering, cap, and "all" handling as repos_added; repo_ids_removed carries the authoritative identity of the removed repositories.
+        Repository names (owner/name) the profile can no longer write to. Same rendering, cap, and "all" handling as repos_added; repo_ids_removed carries the authoritative identity of the removed repositories.
 
     - `organization_id: optional string or null`
 
@@ -28792,7 +28846,7 @@ compliance activities that can be filtered by various criteria.
 
   - `ClaudeChatUpdated object`
 
-    User updated the chat metadata (e.g name, model).
+    A chat's metadata, such as its name or model, was updated.
 
     - `type: optional "claude_chat_updated"`
 
@@ -29011,6 +29065,14 @@ compliance activities that can be filtered by various criteria.
     - `id: optional string`
 
       Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `acted_through: optional "claude_tool" or "unspecified" or null`
+
+      The software known to have made the update on the actor's behalf. `claude_tool`: the chat was renamed through Claude's built-in tool for renaming chats. The actor is then the chat's owner, and the IP address and user agent are placeholders (`0.0.0.0` and `UNKNOWN`). The value does not show whether the owner asked for the new name or approved it. Omitted otherwise; its absence does not show that a person made the update. Values may be added over time.
+
+      - `"claude_tool"`
+
+      - `"unspecified"`
 
     - `claude_project_id: optional string or null`
 
@@ -37299,6 +37361,238 @@ compliance activities that can be filtered by various criteria.
     - `previous_checksum: optional string or null`
 
       Checksum of the guide content before this change; null when the guide did not exist.
+
+  - `ClaudeCodeUsageDataDeleted object`
+
+    All of the organization's Claude Code usage data was deleted from its usage analytics.
+
+    - `type: optional "claude_code_usage_data_deleted"`
+
+      default: claude_code_usage_data_deleted
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
 
   - `ClaudeCodeUserMarketplacesUpdated object`
 
@@ -84522,6 +84816,250 @@ compliance activities that can be filtered by various criteria.
 
       Setting value immediately before this change
 
+  - `OrgClaudeCodeManagedSettingsAssignmentDeactivated object`
+
+    A group with an assigned Claude Code managed-settings profile was deleted, so the profile no longer applies through that group.
+
+    - `type: optional "org_claude_code_managed_settings_assignment_deactivated"`
+
+      default: org_claude_code_managed_settings_assignment_deactivated
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `group_id: string`
+
+      Tagged ID (rbac_group_...) of the deleted group.
+
+    - `profile_id: string`
+
+      Tagged ID (cmsp_...) of the profile that was assigned to the group.
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
+    - `rank: optional number or null`
+
+      The group's place in the ranked list of assignments, where 0 is first.
+
   - `OrgClaudeCodeManagedSettingsAssignmentsUpdated object`
 
     The organization's Claude Code group-based managed-settings assignment list was replaced: the ranked mapping of user groups to settings profiles, and the optional catch-all profile for users in no listed group.
@@ -89522,7 +90060,7 @@ compliance activities that can be filtered by various criteria.
 
     - `new_otlp_resource_attributes: optional string or null`
 
-      The OpenTelemetry resource attributes after the change. Null if the attributes are unset or were not themselves modified by this update.
+      The OpenTelemetry resource attributes after the change. `<redacted>` means the attributes were set and their value is not recorded. An empty string means the attributes were cleared. The previous and new values can both be `<redacted>` even though the attributes changed. Null if the attributes are unset or were not themselves modified by this update.
 
     - `organization_id: optional string or null`
 
@@ -89548,7 +90086,7 @@ compliance activities that can be filtered by various criteria.
 
     - `previous_otlp_endpoint: optional string or null`
 
-      The OpenTelemetry export endpoint before the change, recorded as its scheme, host and port only (for example, `https://collector.example.com:4318`); the path, query string, user name and password are not recorded. An endpoint entered as only a host and port, without a scheme, is recorded as entered. An empty string means the endpoint had been cleared. `<unparseable-url>` means the endpoint was entered in some other form, such as text that is not a URL or a URL whose port is not a number. The previous and new values can be the same even though the endpoint changed, for example when only its path changed. Null if the endpoint was previously unset or was not itself modified by this update.
+      The OpenTelemetry export endpoint before the change, recorded as its scheme, host and port only (for example, `https://collector.example.com:4318`); the path, query string, user name and password are not recorded. An endpoint entered as only a host and port, without a scheme, is recorded as entered. An empty string means the endpoint had been cleared. `<unparseable-url>` means the endpoint was entered in some other form, such as text that is not a URL or a URL whose port is not a number. `<redacted>` means the endpoint was set and its value is not recorded. `<unavailable>` means that whether the endpoint was set is not recorded. The previous and new values can be the same even though the endpoint changed, for example when only its path changed. Null if the endpoint was previously unset or was not itself modified by this update.
 
     - `previous_otlp_protocol: optional string or null`
 
@@ -89556,7 +90094,7 @@ compliance activities that can be filtered by various criteria.
 
     - `previous_otlp_resource_attributes: optional string or null`
 
-      The OpenTelemetry resource attributes before the change. Null if the attributes were previously unset or were not themselves modified by this update.
+      The OpenTelemetry resource attributes before the change. `<redacted>` means the attributes were set and their value is not recorded. An empty string means the attributes had been cleared. `<unavailable>` means that whether the attributes were set is not recorded. The previous and new values can both be `<redacted>` even though the attributes changed. Null if the attributes were previously unset or were not themselves modified by this update.
 
   - `OrgCoworkRemoteDisabled object`
 
@@ -114356,7 +114894,7 @@ compliance activities that can be filtered by various criteria.
 
         - `user_agent: optional string or null`
 
-    - `updates: array of Name or Capabilities or RedactContent or 139 more`
+    - `updates: array of Name or Capabilities or RedactContent or 143 more`
 
       - `Name object`
 
@@ -116769,6 +117307,22 @@ compliance activities that can be filtered by various criteria.
 
           Setting value immediately before this change. Null means the setting had not been set for the organization.
 
+      - `CoworkAutoModeByDefaultEnabled object`
+
+        The "Start new tasks in 'Automatically approve' mode" setting was changed for the organization. While it is off, new tasks don't start in that mode by default. While it is on or not set, Anthropic's default applies.
+
+        - `type: optional "cowork_auto_mode_by_default_enabled"`
+
+          default: cowork_auto_mode_by_default_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization.
+
       - `CoordinatedProjectsEnabled object`
 
         The "Project coordinator" setting (whether members may work in projects that Claude coordinates, those whose `is_coordinated` is true) was changed for the organization.
@@ -116784,6 +117338,54 @@ compliance activities that can be filtered by various criteria.
         - `previous_value: optional boolean or null`
 
           Setting value immediately before this change. Null means the setting had not been set for the organization, so the plan default applied.
+
+      - `ClaudeScienceLocalExecutionEnabled object`
+
+        The setting that lets members have Claude Science run code on their own computer, in the Claude desktop app's virtual machine, was changed for the organization.
+
+        - `type: optional "claude_science_local_execution_enabled"`
+
+          default: claude_science_local_execution_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change
+
+      - `ClaudeScienceSavedWorkImportEnabled object`
+
+        The setting that lets members add Claude Science app work saved on their computer to Claude was changed for the organization.
+
+        - `type: optional "claude_science_saved_work_import_enabled"`
+
+          default: claude_science_saved_work_import_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change
+
+      - `PluginListedWebRequestsEnabled object`
+
+        The "Allow plugin-listed web requests" setting, which lets plugins make the web requests they list, was changed for the organization.
+
+        - `type: optional "plugin_listed_web_requests_enabled"`
+
+          default: plugin_listed_web_requests_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the default (off) applied.
 
       - `ClaudeCodeSelfHostedEnvironmentsEnabled object`
 
@@ -148365,9 +148967,9 @@ compliance activities that can be filtered by various criteria.
 
       The field-level changes applied in this update
 
-      - `type: "allowed_inference_geos" or "default_inference_geo" or "display_color" or 5 more`
+      - `type: "allowed_inference_geos" or "default_inference_geo" or "display_color" or 9 more`
 
-        The workspace field that changed
+        The workspace field that changed. The types that start with `max_` are limits, and an empty value means that the workspace has no such limit.
 
         - `"allowed_inference_geos"`
 
@@ -148378,6 +148980,14 @@ compliance activities that can be filtered by various criteria.
         - `"external_key_config_id"`
 
         - `"inference_data_retention"`
+
+        - `"max_api_key_age_hours"`
+
+        - `"max_api_keys"`
+
+        - `"max_members"`
+
+        - `"max_oauth_apps"`
 
         - `"name"`
 
@@ -160543,6 +161153,14 @@ compliance activities that can be filtered by various criteria.
 
       Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
 
+    - `retained_by_another_directory: optional boolean or null`
+
+      `true` if this deletion did not remove any of the user's organization memberships because another SCIM directory still lists the user. `null` or absent if it removed a membership, the user did not have any to remove, or this was not determined.
+
+    - `retained_by_idp_connection_ids: optional array of string`
+
+      The identity provider connections (e.g. "idpc_01Ab...") whose SCIM directories still list the user. Empty or absent unless `retained_by_another_directory` is `true`.
+
   - `ScimUserUpdated object`
 
     A SCIM user was updated.
@@ -167111,7 +167729,7 @@ compliance activities that can be filtered by various criteria.
 
   - `SubscriptionRenewed object`
 
-    A cancelled subscription was renewed.
+    A subscription was renewed.
 
     - `type: optional "subscription_renewed"`
 
@@ -174329,7 +174947,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
 ### Activity List Response
 
-- `ActivityListResponse = AbuseDecisionReceived or AccountDeleted or AccountMigrationCompleted or 667 more`
+- `ActivityListResponse = AbuseDecisionReceived or AccountDeleted or AccountMigrationCompleted or 669 more`
 
   - `AbuseDecisionReceived object`
 
@@ -178952,11 +179570,13 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       The artifact's identifier.
 
-    - `comment_action: "activate_thread" or "create_thread" or "deactivate_thread" or 10 more`
+    - `comment_action: "activate_thread" or "asked_resolve" or "create_thread" or 11 more`
 
       The action recorded: for example a new comment thread, a reply to an existing thread, a thread resolved, reopened, or deleted, a thread's Claude activation granted or revoked, a comment's text rewritten by its author, an existing comment sent to Claude or withdrawn from Claude, or a thread resolved by a Claude session.
 
       - `"activate_thread"`
+
+      - `"asked_resolve"`
 
       - `"create_thread"`
 
@@ -181036,7 +181656,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
   - `BillingDetailUpdated object`
 
-    A member changed one of the organization's billing details from Billing settings (set or removed a value, or accepted or declined a change Anthropic proposed); the value itself is not included.
+    One of the organization's billing details was changed (a value was set or removed, or a change Anthropic proposed was accepted or declined); the value itself is not included.
 
     - `type: optional "billing_detail_updated"`
 
@@ -182028,7 +182648,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
     - `cascaded_agent_ids_truncated: boolean`
 
-      True when more agents were deleted in this cascade than are individually recorded. On a cascade parent event (cascaded_from_agent_id unset), cascaded_agent_ids is capped at 100. On a cascade child event (cascaded_from_agent_id set, emitted when the parent deletion failed after committing child deletions), one event is emitted per deleted child up to 100, and this field indicates additional children were deleted in the same cascade.
+      True when the request that deleted agent_id deleted more agents with it than cascaded_agent_ids lists, which is capped at 100. Always false on an event whose cascaded_from_agent_id is set.
 
     - `id: optional string`
 
@@ -182036,7 +182656,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
     - `cascaded_agent_ids: optional array of string`
 
-      Agents assigned to individual Slack channels that were also deleted because agent_id was the agent assigned to their entire Slack workspace. Empty when no such agents were deleted, and always empty on a cascade child event (cascaded_from_agent_id set) — the child's siblings are recorded as their own events, not listed here. Capped at 100 entries; cascaded_agent_ids_truncated is set when the actual count exceeded the cap.
+      Agents assigned to individual Slack channels that the same request also deleted because agent_id was the agent assigned to their entire Slack workspace. Each of them normally also has an event of its own, whose cascaded_from_agent_id is this agent_id. That event can be dated later than this one. Earlier deletions may have no such events, and others may lack some. To count deleted agents without counting one twice, count distinct agent IDs across agent_id and this list. Empty when no such agents were deleted, and always empty on an event whose cascaded_from_agent_id is set. Capped at 100 entries; cascaded_agent_ids_truncated is set when more were deleted.
 
     - `cascaded_from_agent_id: optional string or null`
 
@@ -184772,7 +185392,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       - `access_mode: string`
 
-        How repository access is granted: "none" (no access), "list" (exactly the repositories in repos), or "all" — a legacy value for policies created before per-repository grants were required; it can no longer be assigned.
+        How repository access is granted: "none" (no access), "list" (exactly the repositories in repos, plus those in read_only_repo_ids for reading only), or "all" — a legacy value for policies created before per-repository grants were required; it can no longer be assigned.
 
       - `github_installation_id: number`
 
@@ -184780,7 +185400,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       - `repo_count: number`
 
-        The total number of repositories granted, including any omitted from repos.
+        The total number of repositories the profile can read and write to, including any omitted from repos.
 
       - `repos_truncated: boolean`
 
@@ -184790,13 +185410,21 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
         The GitHub host configuration this installation belongs to. Distinguishes installations with the same numeric installation ID across github.com and GitHub Enterprise Server hosts. Absent for github.com installations.
 
+      - `read_only_repo_count: optional number or null`
+
+        The total number of repositories the profile can read but not write to. Not included when there are none.
+
+      - `read_only_repo_ids: optional array of number`
+
+        The numeric GitHub repository IDs the profile can read but not write to. They are not in repos, repo_ids or repo_count. At most 100 IDs are included; read_only_repo_count is the full number.
+
       - `repo_ids: optional array of number`
 
-        The numeric GitHub repository IDs the profile grants access to, in the same order as repos (and subject to the same 100-entry cap). These IDs are the authoritative identity of the granted repositories — access is enforced against them, not against the display names in repos.
+        The numeric GitHub repository IDs the profile can read and write to, in the same order as repos (and subject to the same 100-entry cap). These IDs are the authoritative identity of the granted repositories — access is enforced against them, not against the display names in repos.
 
       - `repos: optional array of string`
 
-        Repository names (owner/name) the profile grants access to, populated when access_mode is "list". Names are display-only labels resolved when the event was recorded and may lag a repository rename; the entries in repo_ids are the authoritative identity of the granted repositories. A repository whose name is unavailable is listed as its numeric GitHub repository ID instead. At most 100 entries are included; repos_truncated indicates when the granted set is larger.
+        Repository names (owner/name) the profile can read and write to, populated when access_mode is "list". Names are display-only labels resolved when the event was recorded and may lag a repository rename; the entries in repo_ids are the authoritative identity of the granted repositories. A repository whose name is unavailable is listed as its numeric GitHub repository ID instead. At most 100 entries are included; repos_truncated indicates when the granted set is larger.
 
     - `organization_id: optional string or null`
 
@@ -185552,7 +186180,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       - `repo_count: number`
 
-        The total number of repositories granted after the change.
+        The total number of repositories the profile can read and write to after the change.
 
       - `repos_truncated: boolean`
 
@@ -185566,21 +186194,37 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
         How repository access was granted before the change. Present only when the access mode changed.
 
+      - `read_only_repo_count: optional number or null`
+
+        The total number of repositories the profile can read but not write to after the change. Not included when there were none before or after the change, or when the number is not known.
+
+      - `read_only_repo_ids_added: optional array of number`
+
+        The numeric GitHub repository IDs that became read-only: the profile can now read them but not write to them. A repository it could write to before is also in repo_ids_removed, unless the access mode was "all". At most 100 IDs are included; read_only_repo_ids_truncated indicates when more changed.
+
+      - `read_only_repo_ids_removed: optional array of number`
+
+        The numeric GitHub repository IDs that are no longer read-only: the profile can now write to them, or can no longer read them. At most 100 IDs are included. Empty when read_only_repo_count is not included.
+
+      - `read_only_repo_ids_truncated: optional boolean or null`
+
+        Whether read_only_repo_ids_added or read_only_repo_ids_removed was capped and omits some of the changed repositories. Not included when read_only_repo_count is not.
+
       - `repo_ids_added: optional array of number`
 
-        The numeric GitHub repository IDs added to the granted set, in the same order as repos_added (and subject to the same 100-entry cap). These IDs are the authoritative identity of the added repositories — access is enforced against them, not against the display names in repos_added.
+        The numeric GitHub repository IDs of the added repositories, in the same order as repos_added (and subject to the same 100-entry cap). These IDs are the authoritative identity of the added repositories — access is enforced against them, not against the display names in repos_added.
 
       - `repo_ids_removed: optional array of number`
 
-        The numeric GitHub repository IDs removed from the granted set, in the same order as repos_removed (and subject to the same 100-entry cap). These IDs are the authoritative identity of the removed repositories.
+        The numeric GitHub repository IDs of the removed repositories, in the same order as repos_removed (and subject to the same 100-entry cap). These IDs are the authoritative identity of the removed repositories.
 
       - `repos_added: optional array of string`
 
-        Repository names (owner/name) added to the granted set. Names are display-only labels resolved when the event was recorded and may lag a repository rename; the entries in repo_ids_added are the authoritative identity of the added repositories. A repository whose name is unavailable is listed as its numeric GitHub repository ID instead. At most 100 entries are included; repos_truncated indicates when more were added. Empty when the change involves "all" access, which grants every repository regardless of any explicit list.
+        Repository names (owner/name) the profile can now read and write to. Names are display-only labels resolved when the event was recorded and may lag a repository rename; the entries in repo_ids_added are the authoritative identity of the added repositories. A repository whose name is unavailable is listed as its numeric GitHub repository ID instead. At most 100 entries are included; repos_truncated indicates when more were added. Empty when the change involves "all" access, which grants every repository regardless of any explicit list.
 
       - `repos_removed: optional array of string`
 
-        Repository names (owner/name) removed from the granted set. Same rendering, cap, and "all" handling as repos_added; repo_ids_removed carries the authoritative identity of the removed repositories.
+        Repository names (owner/name) the profile can no longer write to. Same rendering, cap, and "all" handling as repos_added; repo_ids_removed carries the authoritative identity of the removed repositories.
 
     - `organization_id: optional string or null`
 
@@ -197620,7 +198264,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
   - `ClaudeChatUpdated object`
 
-    User updated the chat metadata (e.g name, model).
+    A chat's metadata, such as its name or model, was updated.
 
     - `type: optional "claude_chat_updated"`
 
@@ -197839,6 +198483,14 @@ curl https://api.anthropic.com/v1/compliance/activities \
     - `id: optional string`
 
       Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `acted_through: optional "claude_tool" or "unspecified" or null`
+
+      The software known to have made the update on the actor's behalf. `claude_tool`: the chat was renamed through Claude's built-in tool for renaming chats. The actor is then the chat's owner, and the IP address and user agent are placeholders (`0.0.0.0` and `UNKNOWN`). The value does not show whether the owner asked for the new name or approved it. Omitted otherwise; its absence does not show that a person made the update. Values may be added over time.
+
+      - `"claude_tool"`
+
+      - `"unspecified"`
 
     - `claude_project_id: optional string or null`
 
@@ -206127,6 +206779,238 @@ curl https://api.anthropic.com/v1/compliance/activities \
     - `previous_checksum: optional string or null`
 
       Checksum of the guide content before this change; null when the guide did not exist.
+
+  - `ClaudeCodeUsageDataDeleted object`
+
+    All of the organization's Claude Code usage data was deleted from its usage analytics.
+
+    - `type: optional "claude_code_usage_data_deleted"`
+
+      default: claude_code_usage_data_deleted
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
 
   - `ClaudeCodeUserMarketplacesUpdated object`
 
@@ -253350,6 +254234,250 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       Setting value immediately before this change
 
+  - `OrgClaudeCodeManagedSettingsAssignmentDeactivated object`
+
+    A group with an assigned Claude Code managed-settings profile was deleted, so the profile no longer applies through that group.
+
+    - `type: optional "org_claude_code_managed_settings_assignment_deactivated"`
+
+      default: org_claude_code_managed_settings_assignment_deactivated
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `group_id: string`
+
+      Tagged ID (rbac_group_...) of the deleted group.
+
+    - `profile_id: string`
+
+      Tagged ID (cmsp_...) of the profile that was assigned to the group.
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
+    - `rank: optional number or null`
+
+      The group's place in the ranked list of assignments, where 0 is first.
+
   - `OrgClaudeCodeManagedSettingsAssignmentsUpdated object`
 
     The organization's Claude Code group-based managed-settings assignment list was replaced: the ranked mapping of user groups to settings profiles, and the optional catch-all profile for users in no listed group.
@@ -258350,7 +259478,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
     - `new_otlp_resource_attributes: optional string or null`
 
-      The OpenTelemetry resource attributes after the change. Null if the attributes are unset or were not themselves modified by this update.
+      The OpenTelemetry resource attributes after the change. `<redacted>` means the attributes were set and their value is not recorded. An empty string means the attributes were cleared. The previous and new values can both be `<redacted>` even though the attributes changed. Null if the attributes are unset or were not themselves modified by this update.
 
     - `organization_id: optional string or null`
 
@@ -258376,7 +259504,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
     - `previous_otlp_endpoint: optional string or null`
 
-      The OpenTelemetry export endpoint before the change, recorded as its scheme, host and port only (for example, `https://collector.example.com:4318`); the path, query string, user name and password are not recorded. An endpoint entered as only a host and port, without a scheme, is recorded as entered. An empty string means the endpoint had been cleared. `<unparseable-url>` means the endpoint was entered in some other form, such as text that is not a URL or a URL whose port is not a number. The previous and new values can be the same even though the endpoint changed, for example when only its path changed. Null if the endpoint was previously unset or was not itself modified by this update.
+      The OpenTelemetry export endpoint before the change, recorded as its scheme, host and port only (for example, `https://collector.example.com:4318`); the path, query string, user name and password are not recorded. An endpoint entered as only a host and port, without a scheme, is recorded as entered. An empty string means the endpoint had been cleared. `<unparseable-url>` means the endpoint was entered in some other form, such as text that is not a URL or a URL whose port is not a number. `<redacted>` means the endpoint was set and its value is not recorded. `<unavailable>` means that whether the endpoint was set is not recorded. The previous and new values can be the same even though the endpoint changed, for example when only its path changed. Null if the endpoint was previously unset or was not itself modified by this update.
 
     - `previous_otlp_protocol: optional string or null`
 
@@ -258384,7 +259512,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
     - `previous_otlp_resource_attributes: optional string or null`
 
-      The OpenTelemetry resource attributes before the change. Null if the attributes were previously unset or were not themselves modified by this update.
+      The OpenTelemetry resource attributes before the change. `<redacted>` means the attributes were set and their value is not recorded. An empty string means the attributes had been cleared. `<unavailable>` means that whether the attributes were set is not recorded. The previous and new values can both be `<redacted>` even though the attributes changed. Null if the attributes were previously unset or were not themselves modified by this update.
 
   - `OrgCoworkRemoteDisabled object`
 
@@ -283184,7 +284312,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
         - `user_agent: optional string or null`
 
-    - `updates: array of Name or Capabilities or RedactContent or 139 more`
+    - `updates: array of Name or Capabilities or RedactContent or 143 more`
 
       - `Name object`
 
@@ -285597,6 +286725,22 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
           Setting value immediately before this change. Null means the setting had not been set for the organization.
 
+      - `CoworkAutoModeByDefaultEnabled object`
+
+        The "Start new tasks in 'Automatically approve' mode" setting was changed for the organization. While it is off, new tasks don't start in that mode by default. While it is on or not set, Anthropic's default applies.
+
+        - `type: optional "cowork_auto_mode_by_default_enabled"`
+
+          default: cowork_auto_mode_by_default_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization.
+
       - `CoordinatedProjectsEnabled object`
 
         The "Project coordinator" setting (whether members may work in projects that Claude coordinates, those whose `is_coordinated` is true) was changed for the organization.
@@ -285612,6 +286756,54 @@ curl https://api.anthropic.com/v1/compliance/activities \
         - `previous_value: optional boolean or null`
 
           Setting value immediately before this change. Null means the setting had not been set for the organization, so the plan default applied.
+
+      - `ClaudeScienceLocalExecutionEnabled object`
+
+        The setting that lets members have Claude Science run code on their own computer, in the Claude desktop app's virtual machine, was changed for the organization.
+
+        - `type: optional "claude_science_local_execution_enabled"`
+
+          default: claude_science_local_execution_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change
+
+      - `ClaudeScienceSavedWorkImportEnabled object`
+
+        The setting that lets members add Claude Science app work saved on their computer to Claude was changed for the organization.
+
+        - `type: optional "claude_science_saved_work_import_enabled"`
+
+          default: claude_science_saved_work_import_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change
+
+      - `PluginListedWebRequestsEnabled object`
+
+        The "Allow plugin-listed web requests" setting, which lets plugins make the web requests they list, was changed for the organization.
+
+        - `type: optional "plugin_listed_web_requests_enabled"`
+
+          default: plugin_listed_web_requests_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the default (off) applied.
 
       - `ClaudeCodeSelfHostedEnvironmentsEnabled object`
 
@@ -317193,9 +318385,9 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       The field-level changes applied in this update
 
-      - `type: "allowed_inference_geos" or "default_inference_geo" or "display_color" or 5 more`
+      - `type: "allowed_inference_geos" or "default_inference_geo" or "display_color" or 9 more`
 
-        The workspace field that changed
+        The workspace field that changed. The types that start with `max_` are limits, and an empty value means that the workspace has no such limit.
 
         - `"allowed_inference_geos"`
 
@@ -317206,6 +318398,14 @@ curl https://api.anthropic.com/v1/compliance/activities \
         - `"external_key_config_id"`
 
         - `"inference_data_retention"`
+
+        - `"max_api_key_age_hours"`
+
+        - `"max_api_keys"`
+
+        - `"max_members"`
+
+        - `"max_oauth_apps"`
 
         - `"name"`
 
@@ -329371,6 +330571,14 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
 
+    - `retained_by_another_directory: optional boolean or null`
+
+      `true` if this deletion did not remove any of the user's organization memberships because another SCIM directory still lists the user. `null` or absent if it removed a membership, the user did not have any to remove, or this was not determined.
+
+    - `retained_by_idp_connection_ids: optional array of string`
+
+      The identity provider connections (e.g. "idpc_01Ab...") whose SCIM directories still list the user. Empty or absent unless `retained_by_another_directory` is `true`.
+
   - `ScimUserUpdated object`
 
     A SCIM user was updated.
@@ -335939,7 +337147,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
   - `SubscriptionRenewed object`
 
-    A cancelled subscription was renewed.
+    A subscription was renewed.
 
     - `type: optional "subscription_renewed"`
 

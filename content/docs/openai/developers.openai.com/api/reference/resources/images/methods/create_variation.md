@@ -80,7 +80,7 @@ Content type: `multipart/form-data`
 
 ### Returns
 
-- `ImagesResponse object { created, background, data, 6 more }`
+- `ImagesResponse object { created, background, data, 7 more }`
 
   The response from the image generation endpoint.
 
@@ -115,6 +115,10 @@ Content type: `multipart/form-data`
       The URL of the generated image when `response_format` is set to `url` for models that support that parameter. Unsupported for GPT image models.
 
       `format: uri`
+
+  - `model: optional string`
+
+    The image model ID for this request. For some model names, the API returns a dated version. For example, requesting `gpt-image-2` returns `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or the endpoint’s default model ID.
 
   - `output_format: optional "png" or "webp" or "jpeg" or 2 more`
 

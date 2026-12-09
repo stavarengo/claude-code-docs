@@ -154,6 +154,7 @@ work more autonomously.
 - [Migrate from OpenAI Evals](https://developers.openai.com/api/docs/guides/evals.md): Move evaluation workflows from the retired OpenAI Evals API and dashboard to Promptfoo.
 - [Migrate from prompt objects](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object.md): Learn how to migrate from reusable prompt objects to versioned prompts in your application code.
 - [Migrate to GPT-Live](https://developers.openai.com/api/docs/guides/live-migration.md): Adapt your voice interface, backend tools, and application state to GPT-Live, with migration paths for Realtime and existing text agents.
+- [Migrate to OpenAI SDK v5 for Java](https://developers.openai.com/api/docs/guides/java-sdk-migration.md): Upgrade the Java SDK dependency and update model property access, retired API calls, and tests.
 - [Migrate to the Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses.md)
 - [Misalignment monitoring](https://developers.openai.com/api/docs/guides/safety-checks/misalignment-monitoring.md): Understand misalignment monitoring coverage, handle blocked requests, and receive project safety alerts in your application.
 - [Modal](https://developers.openai.com/api/docs/guides/agents-api/environments/providers/modal.md): Run an Agents API session in a Modal Sandbox.

@@ -117,7 +117,7 @@ Schema name: `BetaResponsesClientEventResponseCreate`
 
   - `context_compression: optional "auto" or "enabled" or "disabled"`
 
-    Controls image context optimization. Defaults to `auto`, which uses the model, transport, and input to select a policy. Use `enabled` to require compression support or `disabled` to turn it off.
+    Controls image context compression. The default, `auto`, depends on the model, transport, and input. WebSocket and HTTP requests can represent the same tool images differently, reducing prompt cache reuse. When replaying history with the same model, pass the `enabled` or `disabled` value from the earlier response's `image.context_compression` field, if present. Models that don't support compression reject `enabled`.
 
     - `"auto"`
 
@@ -153,7 +153,7 @@ Schema name: `BetaResponsesClientEventResponseCreate`
 
   - `"message.output_text.logprobs"`
 
-- `input: optional string or array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 33 more`
+- `input: optional string or array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 31 more`
 
   Text, image, or file inputs to the model, used to generate a response.
 
@@ -170,7 +170,7 @@ Schema name: `BetaResponsesClientEventResponseCreate`
     A text input to the model, equivalent to a text input with the
     `user` role.
 
-  - `InputItemList = array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 33 more`
+  - `InputItemList = array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 31 more`
 
     A list of one or many input items to the model, containing
     different content types.
@@ -1764,7 +1764,7 @@ Schema name: `BetaResponsesClientEventResponseCreate`
 
     - `ToolSearchOutput object { tools, type, id, 4 more }`
 
-      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
         The loaded tool definitions returned by the tool search output.
 
@@ -2554,16 +2554,6 @@ Schema name: `BetaResponsesClientEventResponseCreate`
 
                 - `"max"`
 
-        - `LocalShell object { type }`
-
-          A tool that allows the model to execute shell commands in a local environment.
-
-          - `type: "local_shell" (default: "local_shell")`
-
-            The type of the local shell tool. Always `local_shell`.
-
-            - `"local_shell"`
-
         - `Shell object { type, allowed_callers, environment }`
 
           A tool that allows the model to execute shell commands.
@@ -3082,7 +3072,7 @@ Schema name: `BetaResponsesClientEventResponseCreate`
 
         - `"developer"`
 
-      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
         A list of additional tools made available at this item.
 
@@ -3829,16 +3819,6 @@ Schema name: `BetaResponsesClientEventResponseCreate`
                 - `"xhigh"`
 
                 - `"max"`
-
-        - `LocalShell object { type }`
-
-          A tool that allows the model to execute shell commands in a local environment.
-
-          - `type: "local_shell" (default: "local_shell")`
-
-            The type of the local shell tool. Always `local_shell`.
-
-            - `"local_shell"`
 
         - `Shell object { type, allowed_callers, environment }`
 
@@ -4634,108 +4614,6 @@ Schema name: `BetaResponsesClientEventResponseCreate`
         - `agent_name: string`
 
           The canonical name of the agent that produced this item.
-
-    - `LocalShellCall object { id, action, call_id, 3 more }`
-
-      A tool call to run a command on the local shell.
-
-      - `id: string`
-
-        The unique ID of the local shell call.
-
-      - `action: object { command, env, type, 3 more }`
-
-        Execute a shell command on the server.
-
-        - `command: array of string`
-
-          The command to run.
-
-        - `env: map[string]`
-
-          Environment variables to set for the command.
-
-        - `type: "exec" (default: "exec")`
-
-          The type of the local shell action. Always `exec`.
-
-          - `"exec"`
-
-        - `timeout_ms: optional integer or null`
-
-          Optional timeout in milliseconds for the command.
-
-        - `user: optional string or null`
-
-          Optional user to run the command as.
-
-        - `working_directory: optional string or null`
-
-          Optional working directory to run the command in.
-
-      - `call_id: string`
-
-        The unique ID of the local shell tool call generated by the model.
-
-      - `status: "in_progress" or "completed" or "incomplete"`
-
-        The status of the local shell call.
-
-        - `"in_progress"`
-
-        - `"completed"`
-
-        - `"incomplete"`
-
-      - `type: "local_shell_call"`
-
-        The type of the local shell call. Always `local_shell_call`.
-
-        - `"local_shell_call"`
-
-      - `agent: optional object { agent_name }  or null`
-
-        The agent that produced this item.
-
-        - `agent_name: string`
-
-          The canonical name of the agent that produced this item.
-
-    - `LocalShellCallOutput object { id, output, type, 2 more }`
-
-      The output of a local shell tool call.
-
-      - `id: string`
-
-        The unique ID of the local shell tool call generated by the model.
-
-      - `output: string`
-
-        A JSON string of the output of the local shell tool call.
-
-      - `type: "local_shell_call_output"`
-
-        The type of the local shell tool call output. Always `local_shell_call_output`.
-
-        - `"local_shell_call_output"`
-
-      - `agent: optional object { agent_name }  or null`
-
-        The agent that produced this item.
-
-        - `agent_name: string`
-
-          The canonical name of the agent that produced this item.
-
-      - `status: optional "in_progress" or "completed" or "incomplete" or null`
-
-        The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-
-        - `"in_progress"`
-
-        - `"completed"`
-
-        - `"incomplete"`
 
     - `ShellCall object { action, call_id, type, 5 more }`
 
@@ -6441,7 +6319,7 @@ Schema name: `BetaResponsesClientEventResponseCreate`
 
       - `"shell"`
 
-- `tools: optional array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+- `tools: optional array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
   An array of tools the model may call while generating a response. You
   can specify which tool to use by setting the `tool_choice` parameter.
@@ -7204,16 +7082,6 @@ Schema name: `BetaResponsesClientEventResponseCreate`
           - `"xhigh"`
 
           - `"max"`
-
-  - `LocalShell object { type }`
-
-    A tool that allows the model to execute shell commands in a local environment.
-
-    - `type: "local_shell" (default: "local_shell")`
-
-      The type of the local shell tool. Always `local_shell`.
-
-      - `"local_shell"`
 
   - `Shell object { type, allowed_callers, environment }`
 
@@ -7994,7 +7862,7 @@ accepts client-owned tool outputs that resume a waiting agent.
 
 Schema name: `BetaResponseInjectEvent`
 
-- `input: array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 33 more`
+- `input: array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 31 more`
 
   Input items to inject into the active response.
 
@@ -9589,7 +9457,7 @@ Schema name: `BetaResponseInjectEvent`
 
   - `ToolSearchOutput object { tools, type, id, 4 more }`
 
-    - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+    - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
       The loaded tool definitions returned by the tool search output.
 
@@ -10379,16 +10247,6 @@ Schema name: `BetaResponseInjectEvent`
 
               - `"max"`
 
-      - `LocalShell object { type }`
-
-        A tool that allows the model to execute shell commands in a local environment.
-
-        - `type: "local_shell" (default: "local_shell")`
-
-          The type of the local shell tool. Always `local_shell`.
-
-          - `"local_shell"`
-
       - `Shell object { type, allowed_callers, environment }`
 
         A tool that allows the model to execute shell commands.
@@ -10907,7 +10765,7 @@ Schema name: `BetaResponseInjectEvent`
 
       - `"developer"`
 
-    - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+    - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
       A list of additional tools made available at this item.
 
@@ -11654,16 +11512,6 @@ Schema name: `BetaResponseInjectEvent`
               - `"xhigh"`
 
               - `"max"`
-
-      - `LocalShell object { type }`
-
-        A tool that allows the model to execute shell commands in a local environment.
-
-        - `type: "local_shell" (default: "local_shell")`
-
-          The type of the local shell tool. Always `local_shell`.
-
-          - `"local_shell"`
 
       - `Shell object { type, allowed_callers, environment }`
 
@@ -12459,108 +12307,6 @@ Schema name: `BetaResponseInjectEvent`
       - `agent_name: string`
 
         The canonical name of the agent that produced this item.
-
-  - `LocalShellCall object { id, action, call_id, 3 more }`
-
-    A tool call to run a command on the local shell.
-
-    - `id: string`
-
-      The unique ID of the local shell call.
-
-    - `action: object { command, env, type, 3 more }`
-
-      Execute a shell command on the server.
-
-      - `command: array of string`
-
-        The command to run.
-
-      - `env: map[string]`
-
-        Environment variables to set for the command.
-
-      - `type: "exec" (default: "exec")`
-
-        The type of the local shell action. Always `exec`.
-
-        - `"exec"`
-
-      - `timeout_ms: optional integer or null`
-
-        Optional timeout in milliseconds for the command.
-
-      - `user: optional string or null`
-
-        Optional user to run the command as.
-
-      - `working_directory: optional string or null`
-
-        Optional working directory to run the command in.
-
-    - `call_id: string`
-
-      The unique ID of the local shell tool call generated by the model.
-
-    - `status: "in_progress" or "completed" or "incomplete"`
-
-      The status of the local shell call.
-
-      - `"in_progress"`
-
-      - `"completed"`
-
-      - `"incomplete"`
-
-    - `type: "local_shell_call"`
-
-      The type of the local shell call. Always `local_shell_call`.
-
-      - `"local_shell_call"`
-
-    - `agent: optional object { agent_name }  or null`
-
-      The agent that produced this item.
-
-      - `agent_name: string`
-
-        The canonical name of the agent that produced this item.
-
-  - `LocalShellCallOutput object { id, output, type, 2 more }`
-
-    The output of a local shell tool call.
-
-    - `id: string`
-
-      The unique ID of the local shell tool call generated by the model.
-
-    - `output: string`
-
-      A JSON string of the output of the local shell tool call.
-
-    - `type: "local_shell_call_output"`
-
-      The type of the local shell tool call output. Always `local_shell_call_output`.
-
-      - `"local_shell_call_output"`
-
-    - `agent: optional object { agent_name }  or null`
-
-      The agent that produced this item.
-
-      - `agent_name: string`
-
-        The canonical name of the agent that produced this item.
-
-    - `status: optional "in_progress" or "completed" or "incomplete" or null`
-
-      The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-
-      - `"in_progress"`
-
-      - `"completed"`
-
-      - `"incomplete"`
 
   - `ShellCall object { action, call_id, type, 5 more }`
 
@@ -14320,7 +14066,7 @@ Schema name: `BetaResponseInjectFailedEvent`
 
     A human-readable description of the error.
 
-- `input: array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 33 more`
+- `input: array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 31 more`
 
   The raw input items that were not committed.
 
@@ -15913,7 +15659,7 @@ Schema name: `BetaResponseInjectFailedEvent`
 
   - `ToolSearchOutput object { tools, type, id, 4 more }`
 
-    - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+    - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
       The loaded tool definitions returned by the tool search output.
 
@@ -16703,16 +16449,6 @@ Schema name: `BetaResponseInjectFailedEvent`
 
               - `"max"`
 
-      - `LocalShell object { type }`
-
-        A tool that allows the model to execute shell commands in a local environment.
-
-        - `type: "local_shell" (default: "local_shell")`
-
-          The type of the local shell tool. Always `local_shell`.
-
-          - `"local_shell"`
-
       - `Shell object { type, allowed_callers, environment }`
 
         A tool that allows the model to execute shell commands.
@@ -17231,7 +16967,7 @@ Schema name: `BetaResponseInjectFailedEvent`
 
       - `"developer"`
 
-    - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+    - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
       A list of additional tools made available at this item.
 
@@ -17978,16 +17714,6 @@ Schema name: `BetaResponseInjectFailedEvent`
               - `"xhigh"`
 
               - `"max"`
-
-      - `LocalShell object { type }`
-
-        A tool that allows the model to execute shell commands in a local environment.
-
-        - `type: "local_shell" (default: "local_shell")`
-
-          The type of the local shell tool. Always `local_shell`.
-
-          - `"local_shell"`
 
       - `Shell object { type, allowed_callers, environment }`
 
@@ -18783,108 +18509,6 @@ Schema name: `BetaResponseInjectFailedEvent`
       - `agent_name: string`
 
         The canonical name of the agent that produced this item.
-
-  - `LocalShellCall object { id, action, call_id, 3 more }`
-
-    A tool call to run a command on the local shell.
-
-    - `id: string`
-
-      The unique ID of the local shell call.
-
-    - `action: object { command, env, type, 3 more }`
-
-      Execute a shell command on the server.
-
-      - `command: array of string`
-
-        The command to run.
-
-      - `env: map[string]`
-
-        Environment variables to set for the command.
-
-      - `type: "exec" (default: "exec")`
-
-        The type of the local shell action. Always `exec`.
-
-        - `"exec"`
-
-      - `timeout_ms: optional integer or null`
-
-        Optional timeout in milliseconds for the command.
-
-      - `user: optional string or null`
-
-        Optional user to run the command as.
-
-      - `working_directory: optional string or null`
-
-        Optional working directory to run the command in.
-
-    - `call_id: string`
-
-      The unique ID of the local shell tool call generated by the model.
-
-    - `status: "in_progress" or "completed" or "incomplete"`
-
-      The status of the local shell call.
-
-      - `"in_progress"`
-
-      - `"completed"`
-
-      - `"incomplete"`
-
-    - `type: "local_shell_call"`
-
-      The type of the local shell call. Always `local_shell_call`.
-
-      - `"local_shell_call"`
-
-    - `agent: optional object { agent_name }  or null`
-
-      The agent that produced this item.
-
-      - `agent_name: string`
-
-        The canonical name of the agent that produced this item.
-
-  - `LocalShellCallOutput object { id, output, type, 2 more }`
-
-    The output of a local shell tool call.
-
-    - `id: string`
-
-      The unique ID of the local shell tool call generated by the model.
-
-    - `output: string`
-
-      A JSON string of the output of the local shell tool call.
-
-    - `type: "local_shell_call_output"`
-
-      The type of the local shell tool call output. Always `local_shell_call_output`.
-
-      - `"local_shell_call_output"`
-
-    - `agent: optional object { agent_name }  or null`
-
-      The agent that produced this item.
-
-      - `agent_name: string`
-
-        The canonical name of the agent that produced this item.
-
-    - `status: optional "in_progress" or "completed" or "incomplete" or null`
-
-      The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-
-      - `"in_progress"`
-
-      - `"completed"`
-
-      - `"incomplete"`
 
   - `ShellCall object { action, call_id, type, 5 more }`
 
@@ -19952,7 +19576,7 @@ Schema name: `BetaResponseCreatedEvent`
 
       - `"steered"`
 
-  - `instructions: string or array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 33 more or null`
+  - `instructions: string or array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 31 more or null`
 
     A system (or developer) message inserted into the model's context.
 
@@ -19965,7 +19589,7 @@ Schema name: `BetaResponseCreatedEvent`
       A text input to the model, equivalent to a text input with the
       `developer` role.
 
-    - `InputItemList = array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 33 more`
+    - `InputItemList = array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 31 more`
 
       A list of one or many input items to the model, containing
       different content types.
@@ -21559,7 +21183,7 @@ Schema name: `BetaResponseCreatedEvent`
 
       - `ToolSearchOutput object { tools, type, id, 4 more }`
 
-        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
           The loaded tool definitions returned by the tool search output.
 
@@ -22349,16 +21973,6 @@ Schema name: `BetaResponseCreatedEvent`
 
                   - `"max"`
 
-          - `LocalShell object { type }`
-
-            A tool that allows the model to execute shell commands in a local environment.
-
-            - `type: "local_shell" (default: "local_shell")`
-
-              The type of the local shell tool. Always `local_shell`.
-
-              - `"local_shell"`
-
           - `Shell object { type, allowed_callers, environment }`
 
             A tool that allows the model to execute shell commands.
@@ -22877,7 +22491,7 @@ Schema name: `BetaResponseCreatedEvent`
 
           - `"developer"`
 
-        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
           A list of additional tools made available at this item.
 
@@ -23624,16 +23238,6 @@ Schema name: `BetaResponseCreatedEvent`
                   - `"xhigh"`
 
                   - `"max"`
-
-          - `LocalShell object { type }`
-
-            A tool that allows the model to execute shell commands in a local environment.
-
-            - `type: "local_shell" (default: "local_shell")`
-
-              The type of the local shell tool. Always `local_shell`.
-
-              - `"local_shell"`
 
           - `Shell object { type, allowed_callers, environment }`
 
@@ -24429,108 +24033,6 @@ Schema name: `BetaResponseCreatedEvent`
           - `agent_name: string`
 
             The canonical name of the agent that produced this item.
-
-      - `LocalShellCall object { id, action, call_id, 3 more }`
-
-        A tool call to run a command on the local shell.
-
-        - `id: string`
-
-          The unique ID of the local shell call.
-
-        - `action: object { command, env, type, 3 more }`
-
-          Execute a shell command on the server.
-
-          - `command: array of string`
-
-            The command to run.
-
-          - `env: map[string]`
-
-            Environment variables to set for the command.
-
-          - `type: "exec" (default: "exec")`
-
-            The type of the local shell action. Always `exec`.
-
-            - `"exec"`
-
-          - `timeout_ms: optional integer or null`
-
-            Optional timeout in milliseconds for the command.
-
-          - `user: optional string or null`
-
-            Optional user to run the command as.
-
-          - `working_directory: optional string or null`
-
-            Optional working directory to run the command in.
-
-        - `call_id: string`
-
-          The unique ID of the local shell tool call generated by the model.
-
-        - `status: "in_progress" or "completed" or "incomplete"`
-
-          The status of the local shell call.
-
-          - `"in_progress"`
-
-          - `"completed"`
-
-          - `"incomplete"`
-
-        - `type: "local_shell_call"`
-
-          The type of the local shell call. Always `local_shell_call`.
-
-          - `"local_shell_call"`
-
-        - `agent: optional object { agent_name }  or null`
-
-          The agent that produced this item.
-
-          - `agent_name: string`
-
-            The canonical name of the agent that produced this item.
-
-      - `LocalShellCallOutput object { id, output, type, 2 more }`
-
-        The output of a local shell tool call.
-
-        - `id: string`
-
-          The unique ID of the local shell tool call generated by the model.
-
-        - `output: string`
-
-          A JSON string of the output of the local shell tool call.
-
-        - `type: "local_shell_call_output"`
-
-          The type of the local shell tool call output. Always `local_shell_call_output`.
-
-          - `"local_shell_call_output"`
-
-        - `agent: optional object { agent_name }  or null`
-
-          The agent that produced this item.
-
-          - `agent_name: string`
-
-            The canonical name of the agent that produced this item.
-
-        - `status: optional "in_progress" or "completed" or "incomplete" or null`
-
-          The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-
-          - `"in_progress"`
-
-          - `"completed"`
-
-          - `"incomplete"`
 
       - `ShellCall object { action, call_id, type, 5 more }`
 
@@ -26637,7 +26139,7 @@ Schema name: `BetaResponseCreatedEvent`
 
         - `"incomplete"`
 
-      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
         The loaded tool definitions returned by tool search.
 
@@ -27385,16 +26887,6 @@ Schema name: `BetaResponseCreatedEvent`
 
                 - `"max"`
 
-        - `LocalShell object { type }`
-
-          A tool that allows the model to execute shell commands in a local environment.
-
-          - `type: "local_shell" (default: "local_shell")`
-
-            The type of the local shell tool. Always `local_shell`.
-
-            - `"local_shell"`
-
         - `Shell object { type, allowed_callers, environment }`
 
           A tool that allows the model to execute shell commands.
@@ -27777,7 +27269,7 @@ Schema name: `BetaResponseCreatedEvent`
 
         - `"tool"`
 
-      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
         The additional tool definitions made available at this item.
 
@@ -28525,16 +28017,6 @@ Schema name: `BetaResponseCreatedEvent`
 
                 - `"max"`
 
-        - `LocalShell object { type }`
-
-          A tool that allows the model to execute shell commands in a local environment.
-
-          - `type: "local_shell" (default: "local_shell")`
-
-            The type of the local shell tool. Always `local_shell`.
-
-            - `"local_shell"`
-
         - `Shell object { type, allowed_callers, environment }`
 
           A tool that allows the model to execute shell commands.
@@ -29153,108 +28635,6 @@ Schema name: `BetaResponseCreatedEvent`
         - `agent_name: string`
 
           The canonical name of the agent that produced this item.
-
-    - `LocalShellCall object { id, action, call_id, 3 more }`
-
-      A tool call to run a command on the local shell.
-
-      - `id: string`
-
-        The unique ID of the local shell call.
-
-      - `action: object { command, env, type, 3 more }`
-
-        Execute a shell command on the server.
-
-        - `command: array of string`
-
-          The command to run.
-
-        - `env: map[string]`
-
-          Environment variables to set for the command.
-
-        - `type: "exec" (default: "exec")`
-
-          The type of the local shell action. Always `exec`.
-
-          - `"exec"`
-
-        - `timeout_ms: optional integer or null`
-
-          Optional timeout in milliseconds for the command.
-
-        - `user: optional string or null`
-
-          Optional user to run the command as.
-
-        - `working_directory: optional string or null`
-
-          Optional working directory to run the command in.
-
-      - `call_id: string`
-
-        The unique ID of the local shell tool call generated by the model.
-
-      - `status: "in_progress" or "completed" or "incomplete"`
-
-        The status of the local shell call.
-
-        - `"in_progress"`
-
-        - `"completed"`
-
-        - `"incomplete"`
-
-      - `type: "local_shell_call"`
-
-        The type of the local shell call. Always `local_shell_call`.
-
-        - `"local_shell_call"`
-
-      - `agent: optional object { agent_name }  or null`
-
-        The agent that produced this item.
-
-        - `agent_name: string`
-
-          The canonical name of the agent that produced this item.
-
-    - `LocalShellCallOutput object { id, output, type, 2 more }`
-
-      The output of a local shell tool call.
-
-      - `id: string`
-
-        The unique ID of the local shell tool call generated by the model.
-
-      - `output: string`
-
-        A JSON string of the output of the local shell tool call.
-
-      - `type: "local_shell_call_output"`
-
-        The type of the local shell tool call output. Always `local_shell_call_output`.
-
-        - `"local_shell_call_output"`
-
-      - `agent: optional object { agent_name }  or null`
-
-        The agent that produced this item.
-
-        - `agent_name: string`
-
-          The canonical name of the agent that produced this item.
-
-      - `status: optional "in_progress" or "completed" or "incomplete" or null`
-
-        The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-
-        - `"in_progress"`
-
-        - `"completed"`
-
-        - `"incomplete"`
 
     - `ShellCall object { id, action, call_id, 6 more }`
 
@@ -30150,7 +29530,7 @@ Schema name: `BetaResponseCreatedEvent`
 
         - `"shell"`
 
-  - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+  - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
     An array of tools the model may call while generating a response. You
     can specify which tool to use by setting the `tool_choice` parameter.
@@ -30913,16 +30293,6 @@ Schema name: `BetaResponseCreatedEvent`
             - `"xhigh"`
 
             - `"max"`
-
-    - `LocalShell object { type }`
-
-      A tool that allows the model to execute shell commands in a local environment.
-
-      - `type: "local_shell" (default: "local_shell")`
-
-        The type of the local shell tool. Always `local_shell`.
-
-        - `"local_shell"`
 
     - `Shell object { type, allowed_callers, environment }`
 
@@ -32187,7 +31557,7 @@ Schema name: `BetaResponseInProgressEvent`
 
       - `"steered"`
 
-  - `instructions: string or array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 33 more or null`
+  - `instructions: string or array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 31 more or null`
 
     A system (or developer) message inserted into the model's context.
 
@@ -32200,7 +31570,7 @@ Schema name: `BetaResponseInProgressEvent`
       A text input to the model, equivalent to a text input with the
       `developer` role.
 
-    - `InputItemList = array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 33 more`
+    - `InputItemList = array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 31 more`
 
       A list of one or many input items to the model, containing
       different content types.
@@ -33794,7 +33164,7 @@ Schema name: `BetaResponseInProgressEvent`
 
       - `ToolSearchOutput object { tools, type, id, 4 more }`
 
-        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
           The loaded tool definitions returned by the tool search output.
 
@@ -34584,16 +33954,6 @@ Schema name: `BetaResponseInProgressEvent`
 
                   - `"max"`
 
-          - `LocalShell object { type }`
-
-            A tool that allows the model to execute shell commands in a local environment.
-
-            - `type: "local_shell" (default: "local_shell")`
-
-              The type of the local shell tool. Always `local_shell`.
-
-              - `"local_shell"`
-
           - `Shell object { type, allowed_callers, environment }`
 
             A tool that allows the model to execute shell commands.
@@ -35112,7 +34472,7 @@ Schema name: `BetaResponseInProgressEvent`
 
           - `"developer"`
 
-        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
           A list of additional tools made available at this item.
 
@@ -35859,16 +35219,6 @@ Schema name: `BetaResponseInProgressEvent`
                   - `"xhigh"`
 
                   - `"max"`
-
-          - `LocalShell object { type }`
-
-            A tool that allows the model to execute shell commands in a local environment.
-
-            - `type: "local_shell" (default: "local_shell")`
-
-              The type of the local shell tool. Always `local_shell`.
-
-              - `"local_shell"`
 
           - `Shell object { type, allowed_callers, environment }`
 
@@ -36664,108 +36014,6 @@ Schema name: `BetaResponseInProgressEvent`
           - `agent_name: string`
 
             The canonical name of the agent that produced this item.
-
-      - `LocalShellCall object { id, action, call_id, 3 more }`
-
-        A tool call to run a command on the local shell.
-
-        - `id: string`
-
-          The unique ID of the local shell call.
-
-        - `action: object { command, env, type, 3 more }`
-
-          Execute a shell command on the server.
-
-          - `command: array of string`
-
-            The command to run.
-
-          - `env: map[string]`
-
-            Environment variables to set for the command.
-
-          - `type: "exec" (default: "exec")`
-
-            The type of the local shell action. Always `exec`.
-
-            - `"exec"`
-
-          - `timeout_ms: optional integer or null`
-
-            Optional timeout in milliseconds for the command.
-
-          - `user: optional string or null`
-
-            Optional user to run the command as.
-
-          - `working_directory: optional string or null`
-
-            Optional working directory to run the command in.
-
-        - `call_id: string`
-
-          The unique ID of the local shell tool call generated by the model.
-
-        - `status: "in_progress" or "completed" or "incomplete"`
-
-          The status of the local shell call.
-
-          - `"in_progress"`
-
-          - `"completed"`
-
-          - `"incomplete"`
-
-        - `type: "local_shell_call"`
-
-          The type of the local shell call. Always `local_shell_call`.
-
-          - `"local_shell_call"`
-
-        - `agent: optional object { agent_name }  or null`
-
-          The agent that produced this item.
-
-          - `agent_name: string`
-
-            The canonical name of the agent that produced this item.
-
-      - `LocalShellCallOutput object { id, output, type, 2 more }`
-
-        The output of a local shell tool call.
-
-        - `id: string`
-
-          The unique ID of the local shell tool call generated by the model.
-
-        - `output: string`
-
-          A JSON string of the output of the local shell tool call.
-
-        - `type: "local_shell_call_output"`
-
-          The type of the local shell tool call output. Always `local_shell_call_output`.
-
-          - `"local_shell_call_output"`
-
-        - `agent: optional object { agent_name }  or null`
-
-          The agent that produced this item.
-
-          - `agent_name: string`
-
-            The canonical name of the agent that produced this item.
-
-        - `status: optional "in_progress" or "completed" or "incomplete" or null`
-
-          The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-
-          - `"in_progress"`
-
-          - `"completed"`
-
-          - `"incomplete"`
 
       - `ShellCall object { action, call_id, type, 5 more }`
 
@@ -38872,7 +38120,7 @@ Schema name: `BetaResponseInProgressEvent`
 
         - `"incomplete"`
 
-      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
         The loaded tool definitions returned by tool search.
 
@@ -39620,16 +38868,6 @@ Schema name: `BetaResponseInProgressEvent`
 
                 - `"max"`
 
-        - `LocalShell object { type }`
-
-          A tool that allows the model to execute shell commands in a local environment.
-
-          - `type: "local_shell" (default: "local_shell")`
-
-            The type of the local shell tool. Always `local_shell`.
-
-            - `"local_shell"`
-
         - `Shell object { type, allowed_callers, environment }`
 
           A tool that allows the model to execute shell commands.
@@ -40012,7 +39250,7 @@ Schema name: `BetaResponseInProgressEvent`
 
         - `"tool"`
 
-      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
         The additional tool definitions made available at this item.
 
@@ -40760,16 +39998,6 @@ Schema name: `BetaResponseInProgressEvent`
 
                 - `"max"`
 
-        - `LocalShell object { type }`
-
-          A tool that allows the model to execute shell commands in a local environment.
-
-          - `type: "local_shell" (default: "local_shell")`
-
-            The type of the local shell tool. Always `local_shell`.
-
-            - `"local_shell"`
-
         - `Shell object { type, allowed_callers, environment }`
 
           A tool that allows the model to execute shell commands.
@@ -41388,108 +40616,6 @@ Schema name: `BetaResponseInProgressEvent`
         - `agent_name: string`
 
           The canonical name of the agent that produced this item.
-
-    - `LocalShellCall object { id, action, call_id, 3 more }`
-
-      A tool call to run a command on the local shell.
-
-      - `id: string`
-
-        The unique ID of the local shell call.
-
-      - `action: object { command, env, type, 3 more }`
-
-        Execute a shell command on the server.
-
-        - `command: array of string`
-
-          The command to run.
-
-        - `env: map[string]`
-
-          Environment variables to set for the command.
-
-        - `type: "exec" (default: "exec")`
-
-          The type of the local shell action. Always `exec`.
-
-          - `"exec"`
-
-        - `timeout_ms: optional integer or null`
-
-          Optional timeout in milliseconds for the command.
-
-        - `user: optional string or null`
-
-          Optional user to run the command as.
-
-        - `working_directory: optional string or null`
-
-          Optional working directory to run the command in.
-
-      - `call_id: string`
-
-        The unique ID of the local shell tool call generated by the model.
-
-      - `status: "in_progress" or "completed" or "incomplete"`
-
-        The status of the local shell call.
-
-        - `"in_progress"`
-
-        - `"completed"`
-
-        - `"incomplete"`
-
-      - `type: "local_shell_call"`
-
-        The type of the local shell call. Always `local_shell_call`.
-
-        - `"local_shell_call"`
-
-      - `agent: optional object { agent_name }  or null`
-
-        The agent that produced this item.
-
-        - `agent_name: string`
-
-          The canonical name of the agent that produced this item.
-
-    - `LocalShellCallOutput object { id, output, type, 2 more }`
-
-      The output of a local shell tool call.
-
-      - `id: string`
-
-        The unique ID of the local shell tool call generated by the model.
-
-      - `output: string`
-
-        A JSON string of the output of the local shell tool call.
-
-      - `type: "local_shell_call_output"`
-
-        The type of the local shell tool call output. Always `local_shell_call_output`.
-
-        - `"local_shell_call_output"`
-
-      - `agent: optional object { agent_name }  or null`
-
-        The agent that produced this item.
-
-        - `agent_name: string`
-
-          The canonical name of the agent that produced this item.
-
-      - `status: optional "in_progress" or "completed" or "incomplete" or null`
-
-        The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-
-        - `"in_progress"`
-
-        - `"completed"`
-
-        - `"incomplete"`
 
     - `ShellCall object { id, action, call_id, 6 more }`
 
@@ -42385,7 +41511,7 @@ Schema name: `BetaResponseInProgressEvent`
 
         - `"shell"`
 
-  - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+  - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
     An array of tools the model may call while generating a response. You
     can specify which tool to use by setting the `tool_choice` parameter.
@@ -43148,16 +42274,6 @@ Schema name: `BetaResponseInProgressEvent`
             - `"xhigh"`
 
             - `"max"`
-
-    - `LocalShell object { type }`
-
-      A tool that allows the model to execute shell commands in a local environment.
-
-      - `type: "local_shell" (default: "local_shell")`
-
-        The type of the local shell tool. Always `local_shell`.
-
-        - `"local_shell"`
 
     - `Shell object { type, allowed_callers, environment }`
 
@@ -44422,7 +43538,7 @@ Schema name: `BetaResponseCompletedEvent`
 
       - `"steered"`
 
-  - `instructions: string or array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 33 more or null`
+  - `instructions: string or array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 31 more or null`
 
     A system (or developer) message inserted into the model's context.
 
@@ -44435,7 +43551,7 @@ Schema name: `BetaResponseCompletedEvent`
       A text input to the model, equivalent to a text input with the
       `developer` role.
 
-    - `InputItemList = array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 33 more`
+    - `InputItemList = array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 31 more`
 
       A list of one or many input items to the model, containing
       different content types.
@@ -46029,7 +45145,7 @@ Schema name: `BetaResponseCompletedEvent`
 
       - `ToolSearchOutput object { tools, type, id, 4 more }`
 
-        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
           The loaded tool definitions returned by the tool search output.
 
@@ -46819,16 +45935,6 @@ Schema name: `BetaResponseCompletedEvent`
 
                   - `"max"`
 
-          - `LocalShell object { type }`
-
-            A tool that allows the model to execute shell commands in a local environment.
-
-            - `type: "local_shell" (default: "local_shell")`
-
-              The type of the local shell tool. Always `local_shell`.
-
-              - `"local_shell"`
-
           - `Shell object { type, allowed_callers, environment }`
 
             A tool that allows the model to execute shell commands.
@@ -47347,7 +46453,7 @@ Schema name: `BetaResponseCompletedEvent`
 
           - `"developer"`
 
-        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
           A list of additional tools made available at this item.
 
@@ -48094,16 +47200,6 @@ Schema name: `BetaResponseCompletedEvent`
                   - `"xhigh"`
 
                   - `"max"`
-
-          - `LocalShell object { type }`
-
-            A tool that allows the model to execute shell commands in a local environment.
-
-            - `type: "local_shell" (default: "local_shell")`
-
-              The type of the local shell tool. Always `local_shell`.
-
-              - `"local_shell"`
 
           - `Shell object { type, allowed_callers, environment }`
 
@@ -48899,108 +47995,6 @@ Schema name: `BetaResponseCompletedEvent`
           - `agent_name: string`
 
             The canonical name of the agent that produced this item.
-
-      - `LocalShellCall object { id, action, call_id, 3 more }`
-
-        A tool call to run a command on the local shell.
-
-        - `id: string`
-
-          The unique ID of the local shell call.
-
-        - `action: object { command, env, type, 3 more }`
-
-          Execute a shell command on the server.
-
-          - `command: array of string`
-
-            The command to run.
-
-          - `env: map[string]`
-
-            Environment variables to set for the command.
-
-          - `type: "exec" (default: "exec")`
-
-            The type of the local shell action. Always `exec`.
-
-            - `"exec"`
-
-          - `timeout_ms: optional integer or null`
-
-            Optional timeout in milliseconds for the command.
-
-          - `user: optional string or null`
-
-            Optional user to run the command as.
-
-          - `working_directory: optional string or null`
-
-            Optional working directory to run the command in.
-
-        - `call_id: string`
-
-          The unique ID of the local shell tool call generated by the model.
-
-        - `status: "in_progress" or "completed" or "incomplete"`
-
-          The status of the local shell call.
-
-          - `"in_progress"`
-
-          - `"completed"`
-
-          - `"incomplete"`
-
-        - `type: "local_shell_call"`
-
-          The type of the local shell call. Always `local_shell_call`.
-
-          - `"local_shell_call"`
-
-        - `agent: optional object { agent_name }  or null`
-
-          The agent that produced this item.
-
-          - `agent_name: string`
-
-            The canonical name of the agent that produced this item.
-
-      - `LocalShellCallOutput object { id, output, type, 2 more }`
-
-        The output of a local shell tool call.
-
-        - `id: string`
-
-          The unique ID of the local shell tool call generated by the model.
-
-        - `output: string`
-
-          A JSON string of the output of the local shell tool call.
-
-        - `type: "local_shell_call_output"`
-
-          The type of the local shell tool call output. Always `local_shell_call_output`.
-
-          - `"local_shell_call_output"`
-
-        - `agent: optional object { agent_name }  or null`
-
-          The agent that produced this item.
-
-          - `agent_name: string`
-
-            The canonical name of the agent that produced this item.
-
-        - `status: optional "in_progress" or "completed" or "incomplete" or null`
-
-          The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-
-          - `"in_progress"`
-
-          - `"completed"`
-
-          - `"incomplete"`
 
       - `ShellCall object { action, call_id, type, 5 more }`
 
@@ -51107,7 +50101,7 @@ Schema name: `BetaResponseCompletedEvent`
 
         - `"incomplete"`
 
-      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
         The loaded tool definitions returned by tool search.
 
@@ -51855,16 +50849,6 @@ Schema name: `BetaResponseCompletedEvent`
 
                 - `"max"`
 
-        - `LocalShell object { type }`
-
-          A tool that allows the model to execute shell commands in a local environment.
-
-          - `type: "local_shell" (default: "local_shell")`
-
-            The type of the local shell tool. Always `local_shell`.
-
-            - `"local_shell"`
-
         - `Shell object { type, allowed_callers, environment }`
 
           A tool that allows the model to execute shell commands.
@@ -52247,7 +51231,7 @@ Schema name: `BetaResponseCompletedEvent`
 
         - `"tool"`
 
-      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
         The additional tool definitions made available at this item.
 
@@ -52995,16 +51979,6 @@ Schema name: `BetaResponseCompletedEvent`
 
                 - `"max"`
 
-        - `LocalShell object { type }`
-
-          A tool that allows the model to execute shell commands in a local environment.
-
-          - `type: "local_shell" (default: "local_shell")`
-
-            The type of the local shell tool. Always `local_shell`.
-
-            - `"local_shell"`
-
         - `Shell object { type, allowed_callers, environment }`
 
           A tool that allows the model to execute shell commands.
@@ -53623,108 +52597,6 @@ Schema name: `BetaResponseCompletedEvent`
         - `agent_name: string`
 
           The canonical name of the agent that produced this item.
-
-    - `LocalShellCall object { id, action, call_id, 3 more }`
-
-      A tool call to run a command on the local shell.
-
-      - `id: string`
-
-        The unique ID of the local shell call.
-
-      - `action: object { command, env, type, 3 more }`
-
-        Execute a shell command on the server.
-
-        - `command: array of string`
-
-          The command to run.
-
-        - `env: map[string]`
-
-          Environment variables to set for the command.
-
-        - `type: "exec" (default: "exec")`
-
-          The type of the local shell action. Always `exec`.
-
-          - `"exec"`
-
-        - `timeout_ms: optional integer or null`
-
-          Optional timeout in milliseconds for the command.
-
-        - `user: optional string or null`
-
-          Optional user to run the command as.
-
-        - `working_directory: optional string or null`
-
-          Optional working directory to run the command in.
-
-      - `call_id: string`
-
-        The unique ID of the local shell tool call generated by the model.
-
-      - `status: "in_progress" or "completed" or "incomplete"`
-
-        The status of the local shell call.
-
-        - `"in_progress"`
-
-        - `"completed"`
-
-        - `"incomplete"`
-
-      - `type: "local_shell_call"`
-
-        The type of the local shell call. Always `local_shell_call`.
-
-        - `"local_shell_call"`
-
-      - `agent: optional object { agent_name }  or null`
-
-        The agent that produced this item.
-
-        - `agent_name: string`
-
-          The canonical name of the agent that produced this item.
-
-    - `LocalShellCallOutput object { id, output, type, 2 more }`
-
-      The output of a local shell tool call.
-
-      - `id: string`
-
-        The unique ID of the local shell tool call generated by the model.
-
-      - `output: string`
-
-        A JSON string of the output of the local shell tool call.
-
-      - `type: "local_shell_call_output"`
-
-        The type of the local shell tool call output. Always `local_shell_call_output`.
-
-        - `"local_shell_call_output"`
-
-      - `agent: optional object { agent_name }  or null`
-
-        The agent that produced this item.
-
-        - `agent_name: string`
-
-          The canonical name of the agent that produced this item.
-
-      - `status: optional "in_progress" or "completed" or "incomplete" or null`
-
-        The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-
-        - `"in_progress"`
-
-        - `"completed"`
-
-        - `"incomplete"`
 
     - `ShellCall object { id, action, call_id, 6 more }`
 
@@ -54620,7 +53492,7 @@ Schema name: `BetaResponseCompletedEvent`
 
         - `"shell"`
 
-  - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+  - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
     An array of tools the model may call while generating a response. You
     can specify which tool to use by setting the `tool_choice` parameter.
@@ -55383,16 +54255,6 @@ Schema name: `BetaResponseCompletedEvent`
             - `"xhigh"`
 
             - `"max"`
-
-    - `LocalShell object { type }`
-
-      A tool that allows the model to execute shell commands in a local environment.
-
-      - `type: "local_shell" (default: "local_shell")`
-
-        The type of the local shell tool. Always `local_shell`.
-
-        - `"local_shell"`
 
     - `Shell object { type, allowed_callers, environment }`
 
@@ -56681,7 +55543,7 @@ Schema name: `BetaResponseFailedEvent`
 
       - `"steered"`
 
-  - `instructions: string or array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 33 more or null`
+  - `instructions: string or array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 31 more or null`
 
     A system (or developer) message inserted into the model's context.
 
@@ -56694,7 +55556,7 @@ Schema name: `BetaResponseFailedEvent`
       A text input to the model, equivalent to a text input with the
       `developer` role.
 
-    - `InputItemList = array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 33 more`
+    - `InputItemList = array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 31 more`
 
       A list of one or many input items to the model, containing
       different content types.
@@ -58288,7 +57150,7 @@ Schema name: `BetaResponseFailedEvent`
 
       - `ToolSearchOutput object { tools, type, id, 4 more }`
 
-        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
           The loaded tool definitions returned by the tool search output.
 
@@ -59078,16 +57940,6 @@ Schema name: `BetaResponseFailedEvent`
 
                   - `"max"`
 
-          - `LocalShell object { type }`
-
-            A tool that allows the model to execute shell commands in a local environment.
-
-            - `type: "local_shell" (default: "local_shell")`
-
-              The type of the local shell tool. Always `local_shell`.
-
-              - `"local_shell"`
-
           - `Shell object { type, allowed_callers, environment }`
 
             A tool that allows the model to execute shell commands.
@@ -59606,7 +58458,7 @@ Schema name: `BetaResponseFailedEvent`
 
           - `"developer"`
 
-        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
           A list of additional tools made available at this item.
 
@@ -60353,16 +59205,6 @@ Schema name: `BetaResponseFailedEvent`
                   - `"xhigh"`
 
                   - `"max"`
-
-          - `LocalShell object { type }`
-
-            A tool that allows the model to execute shell commands in a local environment.
-
-            - `type: "local_shell" (default: "local_shell")`
-
-              The type of the local shell tool. Always `local_shell`.
-
-              - `"local_shell"`
 
           - `Shell object { type, allowed_callers, environment }`
 
@@ -61158,108 +60000,6 @@ Schema name: `BetaResponseFailedEvent`
           - `agent_name: string`
 
             The canonical name of the agent that produced this item.
-
-      - `LocalShellCall object { id, action, call_id, 3 more }`
-
-        A tool call to run a command on the local shell.
-
-        - `id: string`
-
-          The unique ID of the local shell call.
-
-        - `action: object { command, env, type, 3 more }`
-
-          Execute a shell command on the server.
-
-          - `command: array of string`
-
-            The command to run.
-
-          - `env: map[string]`
-
-            Environment variables to set for the command.
-
-          - `type: "exec" (default: "exec")`
-
-            The type of the local shell action. Always `exec`.
-
-            - `"exec"`
-
-          - `timeout_ms: optional integer or null`
-
-            Optional timeout in milliseconds for the command.
-
-          - `user: optional string or null`
-
-            Optional user to run the command as.
-
-          - `working_directory: optional string or null`
-
-            Optional working directory to run the command in.
-
-        - `call_id: string`
-
-          The unique ID of the local shell tool call generated by the model.
-
-        - `status: "in_progress" or "completed" or "incomplete"`
-
-          The status of the local shell call.
-
-          - `"in_progress"`
-
-          - `"completed"`
-
-          - `"incomplete"`
-
-        - `type: "local_shell_call"`
-
-          The type of the local shell call. Always `local_shell_call`.
-
-          - `"local_shell_call"`
-
-        - `agent: optional object { agent_name }  or null`
-
-          The agent that produced this item.
-
-          - `agent_name: string`
-
-            The canonical name of the agent that produced this item.
-
-      - `LocalShellCallOutput object { id, output, type, 2 more }`
-
-        The output of a local shell tool call.
-
-        - `id: string`
-
-          The unique ID of the local shell tool call generated by the model.
-
-        - `output: string`
-
-          A JSON string of the output of the local shell tool call.
-
-        - `type: "local_shell_call_output"`
-
-          The type of the local shell tool call output. Always `local_shell_call_output`.
-
-          - `"local_shell_call_output"`
-
-        - `agent: optional object { agent_name }  or null`
-
-          The agent that produced this item.
-
-          - `agent_name: string`
-
-            The canonical name of the agent that produced this item.
-
-        - `status: optional "in_progress" or "completed" or "incomplete" or null`
-
-          The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-
-          - `"in_progress"`
-
-          - `"completed"`
-
-          - `"incomplete"`
 
       - `ShellCall object { action, call_id, type, 5 more }`
 
@@ -63366,7 +62106,7 @@ Schema name: `BetaResponseFailedEvent`
 
         - `"incomplete"`
 
-      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
         The loaded tool definitions returned by tool search.
 
@@ -64114,16 +62854,6 @@ Schema name: `BetaResponseFailedEvent`
 
                 - `"max"`
 
-        - `LocalShell object { type }`
-
-          A tool that allows the model to execute shell commands in a local environment.
-
-          - `type: "local_shell" (default: "local_shell")`
-
-            The type of the local shell tool. Always `local_shell`.
-
-            - `"local_shell"`
-
         - `Shell object { type, allowed_callers, environment }`
 
           A tool that allows the model to execute shell commands.
@@ -64506,7 +63236,7 @@ Schema name: `BetaResponseFailedEvent`
 
         - `"tool"`
 
-      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
         The additional tool definitions made available at this item.
 
@@ -65254,16 +63984,6 @@ Schema name: `BetaResponseFailedEvent`
 
                 - `"max"`
 
-        - `LocalShell object { type }`
-
-          A tool that allows the model to execute shell commands in a local environment.
-
-          - `type: "local_shell" (default: "local_shell")`
-
-            The type of the local shell tool. Always `local_shell`.
-
-            - `"local_shell"`
-
         - `Shell object { type, allowed_callers, environment }`
 
           A tool that allows the model to execute shell commands.
@@ -65882,108 +64602,6 @@ Schema name: `BetaResponseFailedEvent`
         - `agent_name: string`
 
           The canonical name of the agent that produced this item.
-
-    - `LocalShellCall object { id, action, call_id, 3 more }`
-
-      A tool call to run a command on the local shell.
-
-      - `id: string`
-
-        The unique ID of the local shell call.
-
-      - `action: object { command, env, type, 3 more }`
-
-        Execute a shell command on the server.
-
-        - `command: array of string`
-
-          The command to run.
-
-        - `env: map[string]`
-
-          Environment variables to set for the command.
-
-        - `type: "exec" (default: "exec")`
-
-          The type of the local shell action. Always `exec`.
-
-          - `"exec"`
-
-        - `timeout_ms: optional integer or null`
-
-          Optional timeout in milliseconds for the command.
-
-        - `user: optional string or null`
-
-          Optional user to run the command as.
-
-        - `working_directory: optional string or null`
-
-          Optional working directory to run the command in.
-
-      - `call_id: string`
-
-        The unique ID of the local shell tool call generated by the model.
-
-      - `status: "in_progress" or "completed" or "incomplete"`
-
-        The status of the local shell call.
-
-        - `"in_progress"`
-
-        - `"completed"`
-
-        - `"incomplete"`
-
-      - `type: "local_shell_call"`
-
-        The type of the local shell call. Always `local_shell_call`.
-
-        - `"local_shell_call"`
-
-      - `agent: optional object { agent_name }  or null`
-
-        The agent that produced this item.
-
-        - `agent_name: string`
-
-          The canonical name of the agent that produced this item.
-
-    - `LocalShellCallOutput object { id, output, type, 2 more }`
-
-      The output of a local shell tool call.
-
-      - `id: string`
-
-        The unique ID of the local shell tool call generated by the model.
-
-      - `output: string`
-
-        A JSON string of the output of the local shell tool call.
-
-      - `type: "local_shell_call_output"`
-
-        The type of the local shell tool call output. Always `local_shell_call_output`.
-
-        - `"local_shell_call_output"`
-
-      - `agent: optional object { agent_name }  or null`
-
-        The agent that produced this item.
-
-        - `agent_name: string`
-
-          The canonical name of the agent that produced this item.
-
-      - `status: optional "in_progress" or "completed" or "incomplete" or null`
-
-        The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-
-        - `"in_progress"`
-
-        - `"completed"`
-
-        - `"incomplete"`
 
     - `ShellCall object { id, action, call_id, 6 more }`
 
@@ -66879,7 +65497,7 @@ Schema name: `BetaResponseFailedEvent`
 
         - `"shell"`
 
-  - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+  - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
     An array of tools the model may call while generating a response. You
     can specify which tool to use by setting the `tool_choice` parameter.
@@ -67642,16 +66260,6 @@ Schema name: `BetaResponseFailedEvent`
             - `"xhigh"`
 
             - `"max"`
-
-    - `LocalShell object { type }`
-
-      A tool that allows the model to execute shell commands in a local environment.
-
-      - `type: "local_shell" (default: "local_shell")`
-
-        The type of the local shell tool. Always `local_shell`.
-
-        - `"local_shell"`
 
     - `Shell object { type, allowed_callers, environment }`
 
@@ -68920,7 +67528,7 @@ Schema name: `BetaResponseIncompleteEvent`
 
       - `"steered"`
 
-  - `instructions: string or array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 33 more or null`
+  - `instructions: string or array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 31 more or null`
 
     A system (or developer) message inserted into the model's context.
 
@@ -68933,7 +67541,7 @@ Schema name: `BetaResponseIncompleteEvent`
       A text input to the model, equivalent to a text input with the
       `developer` role.
 
-    - `InputItemList = array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 33 more`
+    - `InputItemList = array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 31 more`
 
       A list of one or many input items to the model, containing
       different content types.
@@ -70527,7 +69135,7 @@ Schema name: `BetaResponseIncompleteEvent`
 
       - `ToolSearchOutput object { tools, type, id, 4 more }`
 
-        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
           The loaded tool definitions returned by the tool search output.
 
@@ -71317,16 +69925,6 @@ Schema name: `BetaResponseIncompleteEvent`
 
                   - `"max"`
 
-          - `LocalShell object { type }`
-
-            A tool that allows the model to execute shell commands in a local environment.
-
-            - `type: "local_shell" (default: "local_shell")`
-
-              The type of the local shell tool. Always `local_shell`.
-
-              - `"local_shell"`
-
           - `Shell object { type, allowed_callers, environment }`
 
             A tool that allows the model to execute shell commands.
@@ -71845,7 +70443,7 @@ Schema name: `BetaResponseIncompleteEvent`
 
           - `"developer"`
 
-        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
           A list of additional tools made available at this item.
 
@@ -72592,16 +71190,6 @@ Schema name: `BetaResponseIncompleteEvent`
                   - `"xhigh"`
 
                   - `"max"`
-
-          - `LocalShell object { type }`
-
-            A tool that allows the model to execute shell commands in a local environment.
-
-            - `type: "local_shell" (default: "local_shell")`
-
-              The type of the local shell tool. Always `local_shell`.
-
-              - `"local_shell"`
 
           - `Shell object { type, allowed_callers, environment }`
 
@@ -73397,108 +71985,6 @@ Schema name: `BetaResponseIncompleteEvent`
           - `agent_name: string`
 
             The canonical name of the agent that produced this item.
-
-      - `LocalShellCall object { id, action, call_id, 3 more }`
-
-        A tool call to run a command on the local shell.
-
-        - `id: string`
-
-          The unique ID of the local shell call.
-
-        - `action: object { command, env, type, 3 more }`
-
-          Execute a shell command on the server.
-
-          - `command: array of string`
-
-            The command to run.
-
-          - `env: map[string]`
-
-            Environment variables to set for the command.
-
-          - `type: "exec" (default: "exec")`
-
-            The type of the local shell action. Always `exec`.
-
-            - `"exec"`
-
-          - `timeout_ms: optional integer or null`
-
-            Optional timeout in milliseconds for the command.
-
-          - `user: optional string or null`
-
-            Optional user to run the command as.
-
-          - `working_directory: optional string or null`
-
-            Optional working directory to run the command in.
-
-        - `call_id: string`
-
-          The unique ID of the local shell tool call generated by the model.
-
-        - `status: "in_progress" or "completed" or "incomplete"`
-
-          The status of the local shell call.
-
-          - `"in_progress"`
-
-          - `"completed"`
-
-          - `"incomplete"`
-
-        - `type: "local_shell_call"`
-
-          The type of the local shell call. Always `local_shell_call`.
-
-          - `"local_shell_call"`
-
-        - `agent: optional object { agent_name }  or null`
-
-          The agent that produced this item.
-
-          - `agent_name: string`
-
-            The canonical name of the agent that produced this item.
-
-      - `LocalShellCallOutput object { id, output, type, 2 more }`
-
-        The output of a local shell tool call.
-
-        - `id: string`
-
-          The unique ID of the local shell tool call generated by the model.
-
-        - `output: string`
-
-          A JSON string of the output of the local shell tool call.
-
-        - `type: "local_shell_call_output"`
-
-          The type of the local shell tool call output. Always `local_shell_call_output`.
-
-          - `"local_shell_call_output"`
-
-        - `agent: optional object { agent_name }  or null`
-
-          The agent that produced this item.
-
-          - `agent_name: string`
-
-            The canonical name of the agent that produced this item.
-
-        - `status: optional "in_progress" or "completed" or "incomplete" or null`
-
-          The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-
-          - `"in_progress"`
-
-          - `"completed"`
-
-          - `"incomplete"`
 
       - `ShellCall object { action, call_id, type, 5 more }`
 
@@ -75605,7 +74091,7 @@ Schema name: `BetaResponseIncompleteEvent`
 
         - `"incomplete"`
 
-      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
         The loaded tool definitions returned by tool search.
 
@@ -76353,16 +74839,6 @@ Schema name: `BetaResponseIncompleteEvent`
 
                 - `"max"`
 
-        - `LocalShell object { type }`
-
-          A tool that allows the model to execute shell commands in a local environment.
-
-          - `type: "local_shell" (default: "local_shell")`
-
-            The type of the local shell tool. Always `local_shell`.
-
-            - `"local_shell"`
-
         - `Shell object { type, allowed_callers, environment }`
 
           A tool that allows the model to execute shell commands.
@@ -76745,7 +75221,7 @@ Schema name: `BetaResponseIncompleteEvent`
 
         - `"tool"`
 
-      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
         The additional tool definitions made available at this item.
 
@@ -77493,16 +75969,6 @@ Schema name: `BetaResponseIncompleteEvent`
 
                 - `"max"`
 
-        - `LocalShell object { type }`
-
-          A tool that allows the model to execute shell commands in a local environment.
-
-          - `type: "local_shell" (default: "local_shell")`
-
-            The type of the local shell tool. Always `local_shell`.
-
-            - `"local_shell"`
-
         - `Shell object { type, allowed_callers, environment }`
 
           A tool that allows the model to execute shell commands.
@@ -78121,108 +76587,6 @@ Schema name: `BetaResponseIncompleteEvent`
         - `agent_name: string`
 
           The canonical name of the agent that produced this item.
-
-    - `LocalShellCall object { id, action, call_id, 3 more }`
-
-      A tool call to run a command on the local shell.
-
-      - `id: string`
-
-        The unique ID of the local shell call.
-
-      - `action: object { command, env, type, 3 more }`
-
-        Execute a shell command on the server.
-
-        - `command: array of string`
-
-          The command to run.
-
-        - `env: map[string]`
-
-          Environment variables to set for the command.
-
-        - `type: "exec" (default: "exec")`
-
-          The type of the local shell action. Always `exec`.
-
-          - `"exec"`
-
-        - `timeout_ms: optional integer or null`
-
-          Optional timeout in milliseconds for the command.
-
-        - `user: optional string or null`
-
-          Optional user to run the command as.
-
-        - `working_directory: optional string or null`
-
-          Optional working directory to run the command in.
-
-      - `call_id: string`
-
-        The unique ID of the local shell tool call generated by the model.
-
-      - `status: "in_progress" or "completed" or "incomplete"`
-
-        The status of the local shell call.
-
-        - `"in_progress"`
-
-        - `"completed"`
-
-        - `"incomplete"`
-
-      - `type: "local_shell_call"`
-
-        The type of the local shell call. Always `local_shell_call`.
-
-        - `"local_shell_call"`
-
-      - `agent: optional object { agent_name }  or null`
-
-        The agent that produced this item.
-
-        - `agent_name: string`
-
-          The canonical name of the agent that produced this item.
-
-    - `LocalShellCallOutput object { id, output, type, 2 more }`
-
-      The output of a local shell tool call.
-
-      - `id: string`
-
-        The unique ID of the local shell tool call generated by the model.
-
-      - `output: string`
-
-        A JSON string of the output of the local shell tool call.
-
-      - `type: "local_shell_call_output"`
-
-        The type of the local shell tool call output. Always `local_shell_call_output`.
-
-        - `"local_shell_call_output"`
-
-      - `agent: optional object { agent_name }  or null`
-
-        The agent that produced this item.
-
-        - `agent_name: string`
-
-          The canonical name of the agent that produced this item.
-
-      - `status: optional "in_progress" or "completed" or "incomplete" or null`
-
-        The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-
-        - `"in_progress"`
-
-        - `"completed"`
-
-        - `"incomplete"`
 
     - `ShellCall object { id, action, call_id, 6 more }`
 
@@ -79118,7 +77482,7 @@ Schema name: `BetaResponseIncompleteEvent`
 
         - `"shell"`
 
-  - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+  - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
     An array of tools the model may call while generating a response. You
     can specify which tool to use by setting the `tool_choice` parameter.
@@ -79881,16 +78245,6 @@ Schema name: `BetaResponseIncompleteEvent`
             - `"xhigh"`
 
             - `"max"`
-
-    - `LocalShell object { type }`
-
-      A tool that allows the model to execute shell commands in a local environment.
-
-      - `type: "local_shell" (default: "local_shell")`
-
-        The type of the local shell tool. Always `local_shell`.
-
-        - `"local_shell"`
 
     - `Shell object { type, allowed_callers, environment }`
 
@@ -82544,7 +80898,7 @@ Schema name: `BetaResponseOutputItemAddedEvent`
 
       - `"incomplete"`
 
-    - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+    - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
       The loaded tool definitions returned by tool search.
 
@@ -83334,16 +81688,6 @@ Schema name: `BetaResponseOutputItemAddedEvent`
 
               - `"max"`
 
-      - `LocalShell object { type }`
-
-        A tool that allows the model to execute shell commands in a local environment.
-
-        - `type: "local_shell" (default: "local_shell")`
-
-          The type of the local shell tool. Always `local_shell`.
-
-          - `"local_shell"`
-
       - `Shell object { type, allowed_callers, environment }`
 
         A tool that allows the model to execute shell commands.
@@ -83854,7 +82198,7 @@ Schema name: `BetaResponseOutputItemAddedEvent`
 
       - `"tool"`
 
-    - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+    - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
       The additional tool definitions made available at this item.
 
@@ -84602,16 +82946,6 @@ Schema name: `BetaResponseOutputItemAddedEvent`
 
               - `"max"`
 
-      - `LocalShell object { type }`
-
-        A tool that allows the model to execute shell commands in a local environment.
-
-        - `type: "local_shell" (default: "local_shell")`
-
-          The type of the local shell tool. Always `local_shell`.
-
-          - `"local_shell"`
-
       - `Shell object { type, allowed_callers, environment }`
 
         A tool that allows the model to execute shell commands.
@@ -85230,108 +83564,6 @@ Schema name: `BetaResponseOutputItemAddedEvent`
       - `agent_name: string`
 
         The canonical name of the agent that produced this item.
-
-  - `LocalShellCall object { id, action, call_id, 3 more }`
-
-    A tool call to run a command on the local shell.
-
-    - `id: string`
-
-      The unique ID of the local shell call.
-
-    - `action: object { command, env, type, 3 more }`
-
-      Execute a shell command on the server.
-
-      - `command: array of string`
-
-        The command to run.
-
-      - `env: map[string]`
-
-        Environment variables to set for the command.
-
-      - `type: "exec" (default: "exec")`
-
-        The type of the local shell action. Always `exec`.
-
-        - `"exec"`
-
-      - `timeout_ms: optional integer or null`
-
-        Optional timeout in milliseconds for the command.
-
-      - `user: optional string or null`
-
-        Optional user to run the command as.
-
-      - `working_directory: optional string or null`
-
-        Optional working directory to run the command in.
-
-    - `call_id: string`
-
-      The unique ID of the local shell tool call generated by the model.
-
-    - `status: "in_progress" or "completed" or "incomplete"`
-
-      The status of the local shell call.
-
-      - `"in_progress"`
-
-      - `"completed"`
-
-      - `"incomplete"`
-
-    - `type: "local_shell_call"`
-
-      The type of the local shell call. Always `local_shell_call`.
-
-      - `"local_shell_call"`
-
-    - `agent: optional object { agent_name }  or null`
-
-      The agent that produced this item.
-
-      - `agent_name: string`
-
-        The canonical name of the agent that produced this item.
-
-  - `LocalShellCallOutput object { id, output, type, 2 more }`
-
-    The output of a local shell tool call.
-
-    - `id: string`
-
-      The unique ID of the local shell tool call generated by the model.
-
-    - `output: string`
-
-      A JSON string of the output of the local shell tool call.
-
-    - `type: "local_shell_call_output"`
-
-      The type of the local shell tool call output. Always `local_shell_call_output`.
-
-      - `"local_shell_call_output"`
-
-    - `agent: optional object { agent_name }  or null`
-
-      The agent that produced this item.
-
-      - `agent_name: string`
-
-        The canonical name of the agent that produced this item.
-
-    - `status: optional "in_progress" or "completed" or "incomplete" or null`
-
-      The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-
-      - `"in_progress"`
-
-      - `"completed"`
-
-      - `"incomplete"`
 
   - `ShellCall object { id, action, call_id, 6 more }`
 
@@ -87661,7 +85893,7 @@ Schema name: `BetaResponseOutputItemDoneEvent`
 
       - `"incomplete"`
 
-    - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+    - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
       The loaded tool definitions returned by tool search.
 
@@ -88451,16 +86683,6 @@ Schema name: `BetaResponseOutputItemDoneEvent`
 
               - `"max"`
 
-      - `LocalShell object { type }`
-
-        A tool that allows the model to execute shell commands in a local environment.
-
-        - `type: "local_shell" (default: "local_shell")`
-
-          The type of the local shell tool. Always `local_shell`.
-
-          - `"local_shell"`
-
       - `Shell object { type, allowed_callers, environment }`
 
         A tool that allows the model to execute shell commands.
@@ -88971,7 +87193,7 @@ Schema name: `BetaResponseOutputItemDoneEvent`
 
       - `"tool"`
 
-    - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+    - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
       The additional tool definitions made available at this item.
 
@@ -89719,16 +87941,6 @@ Schema name: `BetaResponseOutputItemDoneEvent`
 
               - `"max"`
 
-      - `LocalShell object { type }`
-
-        A tool that allows the model to execute shell commands in a local environment.
-
-        - `type: "local_shell" (default: "local_shell")`
-
-          The type of the local shell tool. Always `local_shell`.
-
-          - `"local_shell"`
-
       - `Shell object { type, allowed_callers, environment }`
 
         A tool that allows the model to execute shell commands.
@@ -90347,108 +88559,6 @@ Schema name: `BetaResponseOutputItemDoneEvent`
       - `agent_name: string`
 
         The canonical name of the agent that produced this item.
-
-  - `LocalShellCall object { id, action, call_id, 3 more }`
-
-    A tool call to run a command on the local shell.
-
-    - `id: string`
-
-      The unique ID of the local shell call.
-
-    - `action: object { command, env, type, 3 more }`
-
-      Execute a shell command on the server.
-
-      - `command: array of string`
-
-        The command to run.
-
-      - `env: map[string]`
-
-        Environment variables to set for the command.
-
-      - `type: "exec" (default: "exec")`
-
-        The type of the local shell action. Always `exec`.
-
-        - `"exec"`
-
-      - `timeout_ms: optional integer or null`
-
-        Optional timeout in milliseconds for the command.
-
-      - `user: optional string or null`
-
-        Optional user to run the command as.
-
-      - `working_directory: optional string or null`
-
-        Optional working directory to run the command in.
-
-    - `call_id: string`
-
-      The unique ID of the local shell tool call generated by the model.
-
-    - `status: "in_progress" or "completed" or "incomplete"`
-
-      The status of the local shell call.
-
-      - `"in_progress"`
-
-      - `"completed"`
-
-      - `"incomplete"`
-
-    - `type: "local_shell_call"`
-
-      The type of the local shell call. Always `local_shell_call`.
-
-      - `"local_shell_call"`
-
-    - `agent: optional object { agent_name }  or null`
-
-      The agent that produced this item.
-
-      - `agent_name: string`
-
-        The canonical name of the agent that produced this item.
-
-  - `LocalShellCallOutput object { id, output, type, 2 more }`
-
-    The output of a local shell tool call.
-
-    - `id: string`
-
-      The unique ID of the local shell tool call generated by the model.
-
-    - `output: string`
-
-      A JSON string of the output of the local shell tool call.
-
-    - `type: "local_shell_call_output"`
-
-      The type of the local shell tool call output. Always `local_shell_call_output`.
-
-      - `"local_shell_call_output"`
-
-    - `agent: optional object { agent_name }  or null`
-
-      The agent that produced this item.
-
-      - `agent_name: string`
-
-        The canonical name of the agent that produced this item.
-
-    - `status: optional "in_progress" or "completed" or "incomplete" or null`
-
-      The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-
-      - `"in_progress"`
-
-      - `"completed"`
-
-      - `"incomplete"`
 
   - `ShellCall object { id, action, call_id, 6 more }`
 
@@ -94117,7 +92227,7 @@ Schema name: `BetaResponseQueuedEvent`
 
       - `"steered"`
 
-  - `instructions: string or array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 33 more or null`
+  - `instructions: string or array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 31 more or null`
 
     A system (or developer) message inserted into the model's context.
 
@@ -94130,7 +92240,7 @@ Schema name: `BetaResponseQueuedEvent`
       A text input to the model, equivalent to a text input with the
       `developer` role.
 
-    - `InputItemList = array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 33 more`
+    - `InputItemList = array of BetaEasyInputMessage or Message { content, role, agent, 2 more }  or BetaResponseOutputMessage or 31 more`
 
       A list of one or many input items to the model, containing
       different content types.
@@ -95724,7 +93834,7 @@ Schema name: `BetaResponseQueuedEvent`
 
       - `ToolSearchOutput object { tools, type, id, 4 more }`
 
-        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
           The loaded tool definitions returned by the tool search output.
 
@@ -96514,16 +94624,6 @@ Schema name: `BetaResponseQueuedEvent`
 
                   - `"max"`
 
-          - `LocalShell object { type }`
-
-            A tool that allows the model to execute shell commands in a local environment.
-
-            - `type: "local_shell" (default: "local_shell")`
-
-              The type of the local shell tool. Always `local_shell`.
-
-              - `"local_shell"`
-
           - `Shell object { type, allowed_callers, environment }`
 
             A tool that allows the model to execute shell commands.
@@ -97042,7 +95142,7 @@ Schema name: `BetaResponseQueuedEvent`
 
           - `"developer"`
 
-        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+        - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
           A list of additional tools made available at this item.
 
@@ -97789,16 +95889,6 @@ Schema name: `BetaResponseQueuedEvent`
                   - `"xhigh"`
 
                   - `"max"`
-
-          - `LocalShell object { type }`
-
-            A tool that allows the model to execute shell commands in a local environment.
-
-            - `type: "local_shell" (default: "local_shell")`
-
-              The type of the local shell tool. Always `local_shell`.
-
-              - `"local_shell"`
 
           - `Shell object { type, allowed_callers, environment }`
 
@@ -98594,108 +96684,6 @@ Schema name: `BetaResponseQueuedEvent`
           - `agent_name: string`
 
             The canonical name of the agent that produced this item.
-
-      - `LocalShellCall object { id, action, call_id, 3 more }`
-
-        A tool call to run a command on the local shell.
-
-        - `id: string`
-
-          The unique ID of the local shell call.
-
-        - `action: object { command, env, type, 3 more }`
-
-          Execute a shell command on the server.
-
-          - `command: array of string`
-
-            The command to run.
-
-          - `env: map[string]`
-
-            Environment variables to set for the command.
-
-          - `type: "exec" (default: "exec")`
-
-            The type of the local shell action. Always `exec`.
-
-            - `"exec"`
-
-          - `timeout_ms: optional integer or null`
-
-            Optional timeout in milliseconds for the command.
-
-          - `user: optional string or null`
-
-            Optional user to run the command as.
-
-          - `working_directory: optional string or null`
-
-            Optional working directory to run the command in.
-
-        - `call_id: string`
-
-          The unique ID of the local shell tool call generated by the model.
-
-        - `status: "in_progress" or "completed" or "incomplete"`
-
-          The status of the local shell call.
-
-          - `"in_progress"`
-
-          - `"completed"`
-
-          - `"incomplete"`
-
-        - `type: "local_shell_call"`
-
-          The type of the local shell call. Always `local_shell_call`.
-
-          - `"local_shell_call"`
-
-        - `agent: optional object { agent_name }  or null`
-
-          The agent that produced this item.
-
-          - `agent_name: string`
-
-            The canonical name of the agent that produced this item.
-
-      - `LocalShellCallOutput object { id, output, type, 2 more }`
-
-        The output of a local shell tool call.
-
-        - `id: string`
-
-          The unique ID of the local shell tool call generated by the model.
-
-        - `output: string`
-
-          A JSON string of the output of the local shell tool call.
-
-        - `type: "local_shell_call_output"`
-
-          The type of the local shell tool call output. Always `local_shell_call_output`.
-
-          - `"local_shell_call_output"`
-
-        - `agent: optional object { agent_name }  or null`
-
-          The agent that produced this item.
-
-          - `agent_name: string`
-
-            The canonical name of the agent that produced this item.
-
-        - `status: optional "in_progress" or "completed" or "incomplete" or null`
-
-          The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-
-          - `"in_progress"`
-
-          - `"completed"`
-
-          - `"incomplete"`
 
       - `ShellCall object { action, call_id, type, 5 more }`
 
@@ -100802,7 +98790,7 @@ Schema name: `BetaResponseQueuedEvent`
 
         - `"incomplete"`
 
-      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
         The loaded tool definitions returned by tool search.
 
@@ -101550,16 +99538,6 @@ Schema name: `BetaResponseQueuedEvent`
 
                 - `"max"`
 
-        - `LocalShell object { type }`
-
-          A tool that allows the model to execute shell commands in a local environment.
-
-          - `type: "local_shell" (default: "local_shell")`
-
-            The type of the local shell tool. Always `local_shell`.
-
-            - `"local_shell"`
-
         - `Shell object { type, allowed_callers, environment }`
 
           A tool that allows the model to execute shell commands.
@@ -101942,7 +99920,7 @@ Schema name: `BetaResponseQueuedEvent`
 
         - `"tool"`
 
-      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+      - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
         The additional tool definitions made available at this item.
 
@@ -102690,16 +100668,6 @@ Schema name: `BetaResponseQueuedEvent`
 
                 - `"max"`
 
-        - `LocalShell object { type }`
-
-          A tool that allows the model to execute shell commands in a local environment.
-
-          - `type: "local_shell" (default: "local_shell")`
-
-            The type of the local shell tool. Always `local_shell`.
-
-            - `"local_shell"`
-
         - `Shell object { type, allowed_callers, environment }`
 
           A tool that allows the model to execute shell commands.
@@ -103318,108 +101286,6 @@ Schema name: `BetaResponseQueuedEvent`
         - `agent_name: string`
 
           The canonical name of the agent that produced this item.
-
-    - `LocalShellCall object { id, action, call_id, 3 more }`
-
-      A tool call to run a command on the local shell.
-
-      - `id: string`
-
-        The unique ID of the local shell call.
-
-      - `action: object { command, env, type, 3 more }`
-
-        Execute a shell command on the server.
-
-        - `command: array of string`
-
-          The command to run.
-
-        - `env: map[string]`
-
-          Environment variables to set for the command.
-
-        - `type: "exec" (default: "exec")`
-
-          The type of the local shell action. Always `exec`.
-
-          - `"exec"`
-
-        - `timeout_ms: optional integer or null`
-
-          Optional timeout in milliseconds for the command.
-
-        - `user: optional string or null`
-
-          Optional user to run the command as.
-
-        - `working_directory: optional string or null`
-
-          Optional working directory to run the command in.
-
-      - `call_id: string`
-
-        The unique ID of the local shell tool call generated by the model.
-
-      - `status: "in_progress" or "completed" or "incomplete"`
-
-        The status of the local shell call.
-
-        - `"in_progress"`
-
-        - `"completed"`
-
-        - `"incomplete"`
-
-      - `type: "local_shell_call"`
-
-        The type of the local shell call. Always `local_shell_call`.
-
-        - `"local_shell_call"`
-
-      - `agent: optional object { agent_name }  or null`
-
-        The agent that produced this item.
-
-        - `agent_name: string`
-
-          The canonical name of the agent that produced this item.
-
-    - `LocalShellCallOutput object { id, output, type, 2 more }`
-
-      The output of a local shell tool call.
-
-      - `id: string`
-
-        The unique ID of the local shell tool call generated by the model.
-
-      - `output: string`
-
-        A JSON string of the output of the local shell tool call.
-
-      - `type: "local_shell_call_output"`
-
-        The type of the local shell tool call output. Always `local_shell_call_output`.
-
-        - `"local_shell_call_output"`
-
-      - `agent: optional object { agent_name }  or null`
-
-        The agent that produced this item.
-
-        - `agent_name: string`
-
-          The canonical name of the agent that produced this item.
-
-      - `status: optional "in_progress" or "completed" or "incomplete" or null`
-
-        The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-
-        - `"in_progress"`
-
-        - `"completed"`
-
-        - `"incomplete"`
 
     - `ShellCall object { id, action, call_id, 6 more }`
 
@@ -104315,7 +102181,7 @@ Schema name: `BetaResponseQueuedEvent`
 
         - `"shell"`
 
-  - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 13 more`
+  - `tools: array of Function { name, parameters, strict, 6 more }  or FileSearch { type, vector_store_ids, filters, 2 more }  or Computer { type }  or 12 more`
 
     An array of tools the model may call while generating a response. You
     can specify which tool to use by setting the `tool_choice` parameter.
@@ -105078,16 +102944,6 @@ Schema name: `BetaResponseQueuedEvent`
             - `"xhigh"`
 
             - `"max"`
-
-    - `LocalShell object { type }`
-
-      A tool that allows the model to execute shell commands in a local environment.
-
-      - `type: "local_shell" (default: "local_shell")`
-
-        The type of the local shell tool. Always `local_shell`.
-
-        - `"local_shell"`
 
     - `Shell object { type, allowed_callers, environment }`
 

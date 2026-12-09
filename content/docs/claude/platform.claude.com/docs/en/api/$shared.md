@@ -105,7 +105,7 @@ url: https://platform.claude.com/docs/en/api/$shared
 
 ### Error Details
 
-- `ErrorDetails = AvailableToolsLimitExceededErrorDetails or ClaudeCodeKeyCreatorNotMemberErrorDetails or ClaudeCodeVersionTooOldErrorDetails or 137 more`
+- `ErrorDetails = AvailableToolsLimitExceededErrorDetails or ClaudeCodeKeyCreatorNotMemberErrorDetails or ClaudeCodeVersionTooOldErrorDetails or 166 more`
 
   - `AvailableToolsLimitExceededErrorDetails object`
 
@@ -199,6 +199,32 @@ url: https://platform.claude.com/docs/en/api/$shared
 
       The position of every image over the limit, in the order you sent them, nested blocks included, such as `messages.0.content.1`, or `messages.0.content.1.content.0` for an image in a `tool_result` block.
 
+  - `InferenceGeoRequiredErrorDetails object`
+
+    The request sets no `inference_geo`, and its workspace has no default inference geo that the request can use. Set `inference_geo` on the request, or set the workspace's default.
+
+    - `error_code: "inference_geo_required"`
+
+  - `MediaDownloadFailedErrorDetails object`
+
+    One or more images or documents in the request could not be downloaded from their URLs, and trying again is not expected to help. Fix the URL of each block in `paths`, send its content another way, or remove it, then retry.
+
+    - `error_code: "media_download_failed"`
+
+    - `paths: array of string`
+
+      The position of every image or document block you sent that failed with this code, in the order you sent them, nested blocks included, such as `messages.0.content.1`, or `messages.0.content.1.content.0` for a block in a `tool_result` block.
+
+  - `MediaProcessingFailedErrorDetails object`
+
+    The content of one or more images or documents in the request is corrupt, is not the kind of file that the block takes, or cannot be rendered. Replace or remove each block in `paths`, then retry. Token counting stops at the first PDF that fails, and then lists only that block.
+
+    - `error_code: "media_processing_failed"`
+
+    - `paths: array of string`
+
+      The position of every image or document block you sent that failed with this code, in the order you sent them, nested blocks included, such as `messages.0.content.1`, or `messages.0.content.1.content.0` for a block in a `tool_result` block.
+
   - `OrganizationOnHoldErrorDetails object`
 
     Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
@@ -224,6 +250,12 @@ url: https://platform.claude.com/docs/en/api/$shared
     The request's `Content-Encoding` is not supported.
 
     - `error_code: "request_body_encoding_unsupported"`
+
+  - `RequestJSONValuesLimitExceededErrorDetails object`
+
+    The request body holds more JSON values than the limit. Each string, number, boolean, null, array and object counts, at any depth; object keys do not. Send a request with fewer values.
+
+    - `error_code: "request_json_values_limit_exceeded"`
 
   - `ThreadAlreadyContinuedErrorDetails object`
 
@@ -295,6 +327,12 @@ url: https://platform.claude.com/docs/en/api/$shared
 
     - `error_code: "linked_organization_spend_limit_reached"`
 
+  - `LinkedBillingRequiredErrorDetails object`
+
+    The organization can only send requests that are billed to a customer through Linked billing. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
+
+    - `error_code: "linked_billing_required"`
+
   - `UserProfileBillingNotAuthorizedErrorDetails object`
 
     The customer that the request's user profile represents has not authorized the caller to bill them, or the authorization that the request's credential uses has ended. The response does not say which applies.
@@ -351,7 +389,7 @@ url: https://platform.claude.com/docs/en/api/$shared
 
   - `StorageNotReadyErrorDetails object`
 
-    This workspace isn't ready yet: it's still being connected to its storage. Try again in a minute.
+    This workspace's storage isn't ready. Try again in a minute. If it still isn't ready after 10 minutes, check its status under Storage destinations in the Claude Console, then contact your Anthropic account team.
 
     - `error_code: "storage_not_ready"`
 
@@ -360,6 +398,12 @@ url: https://platform.claude.com/docs/en/api/$shared
     The compaction could not be completed for a transient server reason. Retry the request.
 
     - `error_code: "compaction_unavailable"`
+
+  - `DocumentTextLimitExceededErrorDetails object`
+
+    The request's PDFs hold too much text, or its cited documents and web search results could be split into too many sentences. Send less text.
+
+    - `error_code: "document_text_limit_exceeded"`
 
   - `WorkspaceHumanReviewDisabledErrorDetails object`
 
@@ -525,6 +569,12 @@ url: https://platform.claude.com/docs/en/api/$shared
 
       ID of the Workspace the request created.
 
+  - `BAAConfirmationRequiredErrorDetails object`
+
+    The organization has a Business Associate Agreement (BAA), which does not cover Enterprise Frontier Safeguards, so the request changed nothing. Make the change in the Claude Console and confirm that no protected health information (PHI) will be sent to the Workspace.
+
+    - `error_code: "baa_confirmation_required"`
+
   - `StorageProfileMismatchErrorDetails object`
 
     The Workspace's storage and its user profile don't match: the Workspace and its storage must have the same user profile, or both have none.
@@ -549,7 +599,7 @@ url: https://platform.claude.com/docs/en/api/$shared
 
   - `StorageAttachedDuringArchiveErrorDetails object`
 
-    The Workspace was archived, but External Storage was attached to it during the archive and is still attached. To detach it, archive the Workspace again as a caller with the `org:external-storage:use` permission.
+    The Workspace was archived, but External Storage was attached to it during the archive and is still attached. To detach it, archive the Workspace again as a caller with the `data-controls:external-storage:attach` permission.
 
     - `error_code: "storage_attached_during_archive"`
 
@@ -558,6 +608,12 @@ url: https://platform.claude.com/docs/en/api/$shared
     The workspace has reached the member limit that Anthropic set for it.
 
     - `error_code: "workspace_member_limit_exceeded"`
+
+  - `ComplianceAPIInUseErrorDetails object`
+
+    The Compliance API can't be disabled because the organization has a feature that requires it. The error message says which feature. For help, contact Anthropic support.
+
+    - `error_code: "compliance_api_in_use"`
 
   - `OrganizationTypeNotSupportedErrorDetails object`
 
@@ -643,6 +699,24 @@ url: https://platform.claude.com/docs/en/api/$shared
 
     - `error_code: "invalid_metadata"`
 
+  - `BetaAuthorizationCheckUnavailableErrorDetails object`
+
+    One of the organization's approvals from Anthropic could not be read right now, so nothing was done. Retry, after the `Retry-After` delay if the response gives one.
+
+    - `error_code: "authorization_check_unavailable"`
+
+  - `BetaEligibilityListNotFoundErrorDetails object`
+
+    No version of an eligibility list that the organization can read has this ID.
+
+    - `error_code: "eligibility_list_not_found"`
+
+  - `BetaEligibilityListFileRetiredErrorDetails object`
+
+    The version's file has been retired. List the versions again and download the newest.
+
+    - `error_code: "eligibility_list_file_retired"`
+
   - `BetaGrantRequiredErrorDetails object`
 
     Anthropic has not approved External Storage for the organization, for the Workspace or, for storage bound to a user profile, for that user profile. Contact your Anthropic account team.
@@ -672,12 +746,6 @@ url: https://platform.claude.com/docs/en/api/$shared
     The organization already has External Storage for this bucket that it has not deleted. List the organization's External Storage to find it.
 
     - `error_code: "storage_already_registered"`
-
-  - `BetaAuthorizationCheckUnavailableErrorDetails object`
-
-    One of the organization's approvals from Anthropic could not be read right now, so nothing was done. Retry after the `Retry-After` delay.
-
-    - `error_code: "authorization_check_unavailable"`
 
   - `BetaInvalidStorageARNErrorDetails object`
 
@@ -1019,7 +1087,7 @@ url: https://platform.claude.com/docs/en/api/$shared
 
   - `BetaSkillNameTakenErrorDetails object`
 
-    One of the Plugin's skills has the name of an organization skill. `skill_name` is that name.
+    One of the Plugin's skills has the name of an organization skill that this API does not list. `skill_name` is that name.
 
     - `error_code: "skill_name_taken"`
 
@@ -1050,6 +1118,82 @@ url: https://platform.claude.com/docs/en/api/$shared
     - `error_code: "scan_pending"`
 
     - `plugin_version_id: string`
+
+  - `BetaTooManyConnectorsErrorDetails object`
+
+    The organization has more connectors than this endpoint can list or, with the `enabled` filter, more connector tool restrictions than it can filter by, and retrying will not help. The message says whether listing without `enabled` will.
+
+    - `error_code: "too_many_connectors"`
+
+  - `BetaTooManyConnectorRequestsErrorDetails object`
+
+    There are more connector requests than this endpoint can read in one call, and retrying will not help. The message says which filter, if any, narrows the call.
+
+    - `error_code: "too_many_connector_requests"`
+
+  - `BetaConnectorPreviouslyRemovedErrorDetails object`
+
+    The organization enabled this connector earlier and has since removed it, and only an owner in claude.ai can enable it again, which approves the Connector Request.
+
+    - `error_code: "connector_previously_removed"`
+
+  - `BetaConnectorRequestDeniedErrorDetails object`
+
+    The Connector Request was denied and no member is waiting on it, so it cannot be approved. Enable the connector in claude.ai's settings, or remove any Connector Request Block and approve after a member asks again.
+
+    - `error_code: "connector_request_denied"`
+
+  - `BetaConnectorRequiresSetupErrorDetails object`
+
+    Enabling the connector needs input that only claude.ai's settings can take, so it cannot be enabled through this API. An owner who enables it in claude.ai approves the Connector Request.
+
+    - `error_code: "connector_requires_setup"`
+
+    - `setup: "install_settings" or "oauth_client" or "organization_url" or 3 more`
+
+      The input the connector needs: `url_choice`, a choice of URL; `organization_url`, an organization-specific URL; `oauth_client`, the organization's own OAuth client; `install_settings`, a choice of sign-in method or other install settings; `publisher_confirmation`, an owner's confirmation of its unverified publisher; `owner_account`, a signed-in owner's account. Values may be added, and any value means that an owner must enable the connector in claude.ai.
+
+      - `"install_settings"`
+
+      - `"oauth_client"`
+
+      - `"organization_url"`
+
+      - `"owner_account"`
+
+      - `"publisher_confirmation"`
+
+      - `"url_choice"`
+
+  - `BetaConnectorUnavailableErrorDetails object`
+
+    The connector cannot be enabled for the organization, through this API or in claude.ai: for example, the connector directory no longer lists it or does not offer it to the organization. Deny the Connector Request so that the members waiting on it are answered.
+
+    - `error_code: "connector_unavailable"`
+
+  - `BetaLegalAttestationRequiredErrorDetails object`
+
+    The organization must accept legal terms each time it enables a connector, which only a signed-in owner can do, so the connector cannot be enabled through this API. An owner who enables it in claude.ai approves the Connector Request.
+
+    - `error_code: "legal_attestation_required"`
+
+  - `BetaBlockNotRemovedErrorDetails object`
+
+    The connector was enabled and the Connector Request approved, but its Connector Request Block could not be removed. Repeat the request, or delete the block, to finish.
+
+    - `error_code: "block_not_removed"`
+
+  - `BetaConnectorRequestApprovedErrorDetails object`
+
+    The Connector Request is already approved and no member is waiting on it, so it cannot be denied. Set a Connector Request Block if members should not be able to ask for the connector again.
+
+    - `error_code: "connector_request_approved"`
+
+  - `BetaBlockNotRecordedErrorDetails object`
+
+    The members waiting on the connector were denied, but the Connector Request Block could not be recorded. Repeat the request to finish.
+
+    - `error_code: "block_not_recorded"`
 
   - `BetaRequestBodyTimeoutErrorDetails object`
 
@@ -1159,15 +1303,85 @@ url: https://platform.claude.com/docs/en/api/$shared
 
   - `BetaBundleAttachmentNotSupportedErrorDetails object`
 
-    The Bundle has an attachment this API does not support editing, so its instructions can be changed only in claude.ai.
+    The Bundle has an attachment this API does not support editing, so the Bundle can be changed only in claude.ai.
 
     - `error_code: "bundle_attachment_not_supported"`
 
   - `BetaBundleOnCallErrorDetails object`
 
-    This Bundle's instructions are managed in claude.ai and can't be changed through the API.
+    This Bundle is managed in claude.ai and can't be changed through the API.
 
     - `error_code: "bundle_on_call"`
+
+  - `BetaCMEKNotRuledOutErrorDetails object`
+
+    The request is not supported for an organization that may use customer-managed encryption keys.
+
+    - `error_code: "cmek_not_ruled_out"`
+
+  - `BetaCMEKOperationUnsupportedErrorDetails object`
+
+    The request is not supported for an organization that uses customer-managed encryption keys.
+
+    - `error_code: "cmek_operation_unsupported"`
+
+  - `BetaPluginLimitExceededErrorDetails object`
+
+    The update adds an entry, and the list would hold more distinct entries than the limit.
+
+    - `error_code: "plugin_limit_exceeded"`
+
+  - `BetaPluginNotAvailableErrorDetails object`
+
+    The update adds a Plugin that is not available to the organization.
+
+    - `error_code: "plugin_not_available"`
+
+    - `plugin_ids: array of string`
+
+      Each identifier of the request that names no Plugin available to the organization, in the order sent.
+
+  - `BetaRemoteSessionsNotEnabledErrorDetails object`
+
+    Remote sessions are not enabled for the organization.
+
+    - `error_code: "remote_sessions_not_enabled"`
+
+  - `BetaRepositoryLimitExceededErrorDetails object`
+
+    The update adds an entry, and the request or the Bundle would hold more than the limit.
+
+    - `error_code: "repository_limit_exceeded"`
+
+  - `BetaRepositoryNotAvailableErrorDetails object`
+
+    An added entry names nothing available to the organization.
+
+    - `error_code: "repository_not_available"`
+
+    - `repositories: array of string`
+
+      Each such entry as sent, in the order sent.
+
+  - `BetaRepositoryReadOnlyErrorDetails object`
+
+    An added entry would raise read-only access that the Bundle grants. Read-only access is changed in claude.ai.
+
+    - `error_code: "repository_read_only"`
+
+    - `repositories: array of string`
+
+      Each such entry as sent, in the order sent.
+
+  - `BetaRepositoryRenamedErrorDetails object`
+
+    An added entry is a former name of a repository that is available to the organization.
+
+    - `current_names: map[string]`
+
+      Each such entry as sent, mapped to the repository's current entry.
+
+    - `error_code: "repository_renamed"`
 
 ### Error Object
 
@@ -1481,6 +1695,12 @@ url: https://platform.claude.com/docs/en/api/$shared
 
     default: Request timeout
 
+### Inference Geo Required Error Details
+
+- `InferenceGeoRequiredErrorDetails object`
+
+  - `error_code: "inference_geo_required"`
+
 ### Invalid Request Error Object
 
 - `InvalidRequestErrorObject object`
@@ -1496,6 +1716,12 @@ url: https://platform.claude.com/docs/en/api/$shared
     A human-readable explanation of the error. Its wording can change, so don't match on it.
 
     default: Invalid request
+
+### Linked Billing Required Error Details
+
+- `LinkedBillingRequiredErrorDetails object`
+
+  - `error_code: "linked_billing_required"`
 
 ### Linked Organization Billing Unavailable Error Details
 
@@ -1623,6 +1849,12 @@ url: https://platform.claude.com/docs/en/api/$shared
 
   - `error_code: "request_body_too_large_after_decoding"`
 
+### Request JSON Values Limit Exceeded Error Details
+
+- `RequestJSONValuesLimitExceededErrorDetails object`
+
+  - `error_code: "request_json_values_limit_exceeded"`
+
 ### Sandbox Egress Restricted Error Details
 
 - `SandboxEgressRestrictedErrorDetails object`
@@ -1690,6 +1922,18 @@ HTTP status 400
   - `details: CMEKKeyNetworkBlockedErrorDetails`
 
     - `error_code: "cmek_key_network_blocked"`
+
+### inference_geo_required
+
+HTTP status 400
+
+- `error_code: "inference_geo_required"`
+
+  The request sets no `inference_geo`, and its workspace has no default inference geo that the request can use. Set `inference_geo` on the request, or set the workspace's default.
+
+  - `details: InferenceGeoRequiredErrorDetails`
+
+    - `error_code: "inference_geo_required"`
 
 ### organization_on_hold
 
@@ -1765,6 +2009,18 @@ HTTP status 400
 
     - `error_code: "request_body_encoding_unsupported"`
 
+### request_json_values_limit_exceeded
+
+HTTP status 400
+
+- `error_code: "request_json_values_limit_exceeded"`
+
+  The request body holds more JSON values than the limit. Each string, number, boolean, null, array and object counts, at any depth; object keys do not. Send a request with fewer values.
+
+  - `details: RequestJSONValuesLimitExceededErrorDetails`
+
+    - `error_code: "request_json_values_limit_exceeded"`
+
 ### workspace_human_review_disabled
 
 HTTP status 400
@@ -1800,6 +2056,18 @@ HTTP status 402
   - `details: LinkedOrganizationSpendLimitReachedErrorDetails`
 
     - `error_code: "linked_organization_spend_limit_reached"`
+
+### linked_billing_required
+
+HTTP status 403
+
+- `error_code: "linked_billing_required"`
+
+  The organization can only send requests that are billed to a customer through Linked billing. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
+
+  - `details: LinkedBillingRequiredErrorDetails`
+
+    - `error_code: "linked_billing_required"`
 
 ### sandbox_egress_restricted
 
@@ -1891,7 +2159,7 @@ HTTP status 503
 
 - `error_code: "storage_not_ready"`
 
-  This workspace isn't ready yet: it's still being connected to its storage. Try again in a minute.
+  This workspace's storage isn't ready. Try again in a minute. If it still isn't ready after 10 minutes, check its status under Storage destinations in the Claude Console, then contact your Anthropic account team.
 
   - `details: StorageNotReadyErrorDetails`
 

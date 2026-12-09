@@ -80,7 +80,7 @@ Content type: `multipart/form-data`
 
 ### Returns
 
-- `ImagesResponse object { created, background, data, 6 more }`
+- `ImagesResponse object { created, background, data, 7 more }`
 
   The response from the image generation endpoint.
 
@@ -115,6 +115,10 @@ Content type: `multipart/form-data`
       The URL of the generated image when `response_format` is set to `url` for models that support that parameter. Unsupported for GPT image models.
 
       `format: uri`
+
+  - `model: optional string`
+
+    The image model ID for this request. For some model names, the API returns a dated version. For example, requesting `gpt-image-2` returns `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or the endpoint’s default model ID.
 
   - `output_format: optional "png" or "webp" or "jpeg" or 2 more`
 
@@ -521,7 +525,7 @@ Content type: `application/json`
 
 ### Returns
 
-- `ImagesResponse object { created, background, data, 6 more }`
+- `ImagesResponse object { created, background, data, 7 more }`
 
   The response from the image generation endpoint.
 
@@ -556,6 +560,10 @@ Content type: `application/json`
       The URL of the generated image when `response_format` is set to `url` for models that support that parameter. Unsupported for GPT image models.
 
       `format: uri`
+
+  - `model: optional string`
+
+    The image model ID for this request. For some model names, the API returns a dated version. For example, requesting `gpt-image-2` returns `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or the endpoint’s default model ID.
 
   - `output_format: optional "png" or "webp" or "jpeg" or 2 more`
 
@@ -691,6 +699,7 @@ curl https://api.openai.com/v1/images/edits \
       "url": "https://example.com"
     }
   ],
+  "model": "string",
   "output_format": "png",
   "quality": "low",
   "safety_identifier": "safety_identifier",
@@ -1057,7 +1066,7 @@ Content type: `application/json`
 
 ### Returns
 
-- `ImagesResponse object { created, background, data, 6 more }`
+- `ImagesResponse object { created, background, data, 7 more }`
 
   The response from the image generation endpoint.
 
@@ -1092,6 +1101,10 @@ Content type: `application/json`
       The URL of the generated image when `response_format` is set to `url` for models that support that parameter. Unsupported for GPT image models.
 
       `format: uri`
+
+  - `model: optional string`
+
+    The image model ID for this request. For some model names, the API returns a dated version. For example, requesting `gpt-image-2` returns `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or the endpoint’s default model ID.
 
   - `output_format: optional "png" or "webp" or "jpeg" or 2 more`
 
@@ -1220,6 +1233,7 @@ curl https://api.openai.com/v1/images/generations \
       "url": "https://example.com"
     }
   ],
+  "model": "string",
   "output_format": "png",
   "quality": "low",
   "safety_identifier": "safety_identifier",
@@ -1333,7 +1347,7 @@ data: {"type":"image_generation.completed","b64_json":"...","usage":{"total_toke
 
 ### Image Edit Completed Event
 
-- `ImageEditCompletedEvent object { b64_json, background, created_at, 6 more }`
+- `ImageEditCompletedEvent object { b64_json, background, created_at, 7 more }`
 
   Emitted when image editing has completed and the final image is available.
 
@@ -1434,6 +1448,10 @@ data: {"type":"image_generation.completed","b64_json":"...","usage":{"total_toke
     - `total_tokens: integer`
 
       The total number of tokens (images and text) used for the image generation.
+
+  - `model: optional string`
+
+    The image model ID for this request. For some model names, the API returns a dated version. For example, requesting `gpt-image-2` returns `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or the endpoint’s default model ID.
 
   - `safety_identifier: optional string or null`
 
@@ -1603,7 +1621,7 @@ data: {"type":"image_generation.completed","b64_json":"...","usage":{"total_toke
 
       - `"image_edit.partial_image"`
 
-  - `ImageEditCompletedEvent object { b64_json, background, created_at, 6 more }`
+  - `ImageEditCompletedEvent object { b64_json, background, created_at, 7 more }`
 
     Emitted when image editing has completed and the final image is available.
 
@@ -1705,13 +1723,17 @@ data: {"type":"image_generation.completed","b64_json":"...","usage":{"total_toke
 
         The total number of tokens (images and text) used for the image generation.
 
+    - `model: optional string`
+
+      The image model ID for this request. For some model names, the API returns a dated version. For example, requesting `gpt-image-2` returns `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or the endpoint’s default model ID.
+
     - `safety_identifier: optional string or null`
 
       The effective safety identifier used for safety monitoring and abuse detection. This is the non-empty `safety_identifier` from the request, or the deprecated `user` value when `safety_identifier` is omitted, null, or empty.
 
 ### Image Gen Completed Event
 
-- `ImageGenCompletedEvent object { b64_json, background, created_at, 6 more }`
+- `ImageGenCompletedEvent object { b64_json, background, created_at, 7 more }`
 
   Emitted when image generation has completed and the final image is available.
 
@@ -1812,6 +1834,10 @@ data: {"type":"image_generation.completed","b64_json":"...","usage":{"total_toke
     - `total_tokens: integer`
 
       The total number of tokens (images and text) used for the image generation.
+
+  - `model: optional string`
+
+    The image model ID for this request. For some model names, the API returns a dated version. For example, requesting `gpt-image-2` returns `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or the endpoint’s default model ID.
 
   - `safety_identifier: optional string or null`
 
@@ -1981,7 +2007,7 @@ data: {"type":"image_generation.completed","b64_json":"...","usage":{"total_toke
 
       - `"image_generation.partial_image"`
 
-  - `ImageGenCompletedEvent object { b64_json, background, created_at, 6 more }`
+  - `ImageGenCompletedEvent object { b64_json, background, created_at, 7 more }`
 
     Emitted when image generation has completed and the final image is available.
 
@@ -2083,6 +2109,10 @@ data: {"type":"image_generation.completed","b64_json":"...","usage":{"total_toke
 
         The total number of tokens (images and text) used for the image generation.
 
+    - `model: optional string`
+
+      The image model ID for this request. For some model names, the API returns a dated version. For example, requesting `gpt-image-2` returns `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or the endpoint’s default model ID.
+
     - `safety_identifier: optional string or null`
 
       The effective safety identifier used for safety monitoring and abuse detection. This is the non-empty `safety_identifier` from the request, or the deprecated `user` value when `safety_identifier` is omitted, null, or empty.
@@ -2121,7 +2151,7 @@ data: {"type":"image_generation.completed","b64_json":"...","usage":{"total_toke
 
 ### Images Response
 
-- `ImagesResponse object { created, background, data, 6 more }`
+- `ImagesResponse object { created, background, data, 7 more }`
 
   The response from the image generation endpoint.
 
@@ -2156,6 +2186,10 @@ data: {"type":"image_generation.completed","b64_json":"...","usage":{"total_toke
       The URL of the generated image when `response_format` is set to `url` for models that support that parameter. Unsupported for GPT image models.
 
       `format: uri`
+
+  - `model: optional string`
+
+    The image model ID for this request. For some model names, the API returns a dated version. For example, requesting `gpt-image-2` returns `gpt-image-2-2026-04-21`. Otherwise, the API returns the requested model ID or the endpoint’s default model ID.
 
   - `output_format: optional "png" or "webp" or "jpeg" or 2 more`
 
